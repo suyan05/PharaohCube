@@ -17,7 +17,7 @@ using UnityEngine;
 // - 메인 실패(게이지 가득 / 저울 기울어짐)는 Failed 이벤트 -> AnubisTrialDirector가 암무트 연출과 부활을 맡음
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AnubisTrialView))]
-public class AnubisTrialBoard : MonoBehaviour
+public class AnubisTrialBoard : MonoBehaviour, IAnimalHintSource // [수정] 자칼 힌트
 {
     public enum Cell { Wall, Void, Floor, Start, Goal, Check, DarkFloor, Fake, ConfTrue, ConfFalse, Beam, Fulcrum, Lever, Pedestal, Device }
 
@@ -135,6 +135,112 @@ public class AnubisTrialBoard : MonoBehaviour
 
     public AnubisTrialData Data => data;
     public bool IsActive => active;
+
+    // ================= [추가] 자칼 힌트 (H) =================
+    private static readonly string[] DirWords = { "위", "오른쪽", "아래", "왼쪽" }; // Dirs 순서와 같음
+    public bool HintActive => active && !failing && data != null && !IsSolved;
+    public string HintKey => data != null ? data.TrialId : name;
+
+    public string GetHint(int stage)
+    {
+        if (data == null) return null;
+        switch (data.Kind)
+        {
+            case AnubisTrialKind.Canopic: return HintCanopic(stage);
+            case AnubisTrialKind.Confession: return HintConfession(stage);
+            case AnubisTrialKind.Balance: return HintBalance(stage);
+            case AnubisTrialKind.JackalPath: return HintJackal(stage);
+            default: return HintMain(stage);
+        }
+    }
+
+    private const string SonsRule = "나일은 남에서 북으로 흘러. 개코원숭이는 흘러가는 쪽, 사람은 흘러오는 쪽, 자칼은 해 뜨는 쪽, 매는 해 지는 쪽을 지켜.";
+    private const string SonsAnswer = "원판은 북 하피, 동 두아무테프, 남 임세티, 서 케베세누에프야.";
+
+    private string HintCanopic(int stage)
+    {
+        if (stage == 0) return "케프리: 단지는 밀 수만 있고 당길 수 없어. 벽에 붙이면 다시 못 떼니까, 밀기 전에 길을 먼저 그려 보자.";
+        if (!PedestalsShown) return "케프리: 받침이 잠들어 있어. 입구 옆 네 아들의 원판부터 맞추자. " + (stage == 1 ? SonsRule : SonsAnswer);
+        if (stage == 1) return "케프리: 받침에 새겨진 그림과 같은 단지를 찾아. 받침에서 먼 단지부터, 다른 단지의 길을 막지 않게 밀자.";
+        TrialObj stuck = FindCorneredJar();
+        if (stuck != null) return "케프리: 구석에 박힌 단지가 있어. 그 단지는 이제 못 움직여. Z로 몇 걸음 되돌리자.";
+        return $"케프리: 지금 제자리에 놓인 단지는 {JarsHomeCount()}개야. 받침 바로 옆 칸까지 단지를 밀고 간 다음, 받침 반대편에 서서 밀어 넣자.";
+    }
+
+    private string HintConfession(int stage)
+    {
+        if (stage == 0) return "케프리: 참된 고백만 밟아야 해. 기록에 있는 죄는 '했다', 없는 죄는 '하지 않았다'가 참이야. 방향키를 한 번만 누르면 앞 칸 글귀를 먼저 볼 수 있어.";
+        if (!RecordShown) return "케프리: 입구 옆 기록 조각 장치에서 앞 조각과 뒤 조각을 맞춰 망자의 기록부터 완성하자.";
+        if (stage == 1) return "케프리: 망자의 기록: " + AnubisConfessions.RecordText(sins);
+        return "케프리: " + SafeDirections(c => c == Cell.ConfTrue, "참된 고백");
+    }
+
+    private string HintBalance(int stage)
+    {
+        if (stage == 0) return "케프리: 무게 x 받침점에서 떨어진 칸 수가 양쪽 같아야 수평이야. 추는 모두 올려야 하고 한 칸에 하나씩만 놓여.";
+        if (stage == 1) return "케프리: 입구 옆 토트의 저울로 추 두 개씩 달아 보자. 가벼운 쪽과 무거운 쪽을 이어 가면 순서가 나와. 다는 횟수는 정해져 있어.";
+        Torque(out int l, out int r);
+        string side = l == r ? "지금은 양쪽이 같아. 추가 모두 올라갔다면 레버를 밀자." : (l > r ? $"왼쪽이 {l - r}만큼 무거워." : $"오른쪽이 {r - l}만큼 무거워.");
+        return $"케프리: 지금 저울대는 왼쪽 {l}, 오른쪽 {r}. {side}";
+    }
+
+    private string HintJackal(int stage)
+    {
+        if (stage == 0) return "케프리: 자칼이 달린 발자국만 밟아야 해. 발자국은 곧 사라지니까 갈림길의 방향만 말로 외워 두자. Q로 자칼을 다시 부를 수 있어.";
+        if (!JackalAwake) return stage == 1
+            ? "케프리: 입구 옆 사흐의 별자리 고리부터 맞춰 자칼을 깨우자. 고리 하나를 돌리면 이어진 고리도 같이 돌아."
+            : "케프리: 별자리 고리는 가장 덜 엮인 고리를 마지막에 맞추면 쉬워. 먼저 많이 엮인 고리부터 맞추자.";
+        if (stage == 1) return "케프리: 확인 지점에 서면 자칼이 다음 길을 보여 줘. 놓쳤다면 Q로 다시 부르거나, R로 확인 지점에 돌아가자.";
+        return "케프리: " + SafeDirections(c => c == Cell.DarkFloor || c == Cell.Check || c == Cell.Goal, "자칼이 밟은 바닥");
+    }
+
+    private string HintMain(int stage)
+    {
+        if (stage == 0) return "케프리: 어둠은 자칼, 고백 바닥은 기록, 심장의 저울은 토트의 저울로 풀어. 실수가 다섯 번이면 암무트가 깨어나.";
+        if (devicesIn.Contains(DevStars) && !JackalAwake) return HintJackal(stage);
+        if (devicesIn.Contains(DevRecord) && !RecordShown) return HintConfession(stage);
+        if (IsDarkAt(playerCell)) return HintJackal(stage);
+        foreach (Vector2Int d in Dirs)
+        {
+            Cell n = CellAt(playerCell + d);
+            if (n == Cell.ConfTrue || n == Cell.ConfFalse) return HintConfession(stage);
+        }
+        return HintBalance(stage);
+    }
+
+    // 앞뒤좌우 중 조건에 맞는 칸의 방향
+    private string SafeDirections(Func<Cell, bool> ok, string what)
+    {
+        var sb = new StringBuilder();
+        for (int d = 0; d < 4; d++)
+        {
+            if (!ok(CellAt(playerCell + Dirs[d]))) continue;
+            if (sb.Length > 0) sb.Append(", ");
+            sb.Append(DirWords[d]);
+        }
+        return sb.Length > 0 ? $"바로 옆에서 {what}은 {sb} 쪽이야." : $"바로 옆에는 {what}이 없어. 확인 지점으로 돌아가 다시 보자.";
+    }
+
+    // [추가] 단지 막힘: 제 받침이 아닌 구석(위아래 하나 + 좌우 하나가 막힘)에 박힌 단지
+    private TrialObj FindCorneredJar()
+    {
+        if (data == null || data.Kind != AnubisTrialKind.Canopic) return null;
+        foreach (var o in objs)
+        {
+            if (o.Kind != ObjKind.Jar || o.Carried) continue;
+            if (CellAt(o.Cell) == Cell.Pedestal && pedestal[o.Cell.x, o.Cell.y] == o.Index) continue;
+            bool v = JarBlock(o.Cell + Dirs[0]) || JarBlock(o.Cell + Dirs[2]);
+            bool h = JarBlock(o.Cell + Dirs[1]) || JarBlock(o.Cell + Dirs[3]);
+            if (v && h) return o;
+        }
+        return null;
+    }
+
+    private bool JarBlock(Vector2Int c)
+    {
+        Cell t = CellAt(c);
+        return t == Cell.Wall || t == Cell.Void || t == Cell.Device || t == Cell.Lever;
+    }
     public bool IsBusy => busy || failing || (mover != null && mover.IsStepping);
     public int Mistakes => mistakes;
     public int MistakeLimit => data != null ? data.MaxMistakes + (AnubisSecondChance.Has(AnubisSecondChance.SobekTooth) ? 1 : 0) : 0;
@@ -578,6 +684,13 @@ public class AnubisTrialBoard : MonoBehaviour
         {
             if (CellAt(pushed.Cell) == Cell.Beam) AnubisToast.Show($"{JarNames[Mathf.Clamp(pushed.Index, 0, 3)]}({pushed.Weight}kg)이 저울대 {Mathf.Abs(pushed.Cell.x - fulcrumX)}칸에 놓였다.", 2.5f);
             if (data.Kind == AnubisTrialKind.Canopic && AllJarsHome()) { yield return ClearRoutine(); yield break; }
+            // [추가] 단지가 구석에 박히면 바로 알려 줌 (소코반 막힘)
+            if (FindCorneredJar() == pushed)
+            {
+                AnubisToast.Show("단지가 구석에 박혔다. 이제 움직이지 않는다. Z로 되돌리거나 R로 처음부터.", 3f);
+                AnimalHint.ReportFail(HintKey);
+                Debug.Log($"[AnubisTrialBoard] {data.TrialId} 단지 막힘 {pushed.Cell}", this);
+            }
         }
         UpdateHud();
     }
@@ -624,6 +737,7 @@ public class AnubisTrialBoard : MonoBehaviour
         GameAudio.Play("sfx_sand_collapse", 0.7f);
         Shake(0.35f, 0.12f);
         if (data.IsMain) mistakes++;
+        AnimalHint.ReportFail(HintKey); // [추가] 실패가 쌓이면 자칼 힌트 자동
         AnubisToast.Show(data.IsMain ? message + "\n" + GaugeLine() : message, 3f);
         Debug.Log($"[AnubisTrialBoard] {data.TrialId} 실수 -> 확인 지점으로 ({mistakes}/{MistakeLimit})", this);
 
@@ -718,6 +832,7 @@ public class AnubisTrialBoard : MonoBehaviour
         GameAudio.Play("sfx_th_wrong", 0.6f);
         wrongJudges++;
         AnubisToast.Show("저울이 기울었다. 토트의 추가 모두 처음 자리로 굴러간다.", 3f);
+        AnimalHint.ReportFail(HintKey); // [추가]
         Debug.Log($"[AnubisTrialBoard] {data.TrialId} 판결 틀림 {wrongJudges}번 (왼쪽 {left} / 오른쪽 {right})", this);
         ResetObjects();
         history.Clear();
@@ -913,7 +1028,7 @@ public class AnubisTrialBoard : MonoBehaviour
     {
         busy = true;
         Shake(0.4f, 0.08f);
-        GameAudio.Play("sfx_puzzle_solved", 0.8f);
+        RoomSolveFx.Play(0f); // [수정] 종소리 + 금빛 번쩍 (흔들림은 위에서)
         view.SetLeverGlow(0.8f);
         Debug.Log($"[AnubisTrialBoard] {data.TrialId} 통과 (세트 {AnubisTrialState.SetLabel})", this);
 
@@ -1082,7 +1197,7 @@ public class AnubisTrialBoard : MonoBehaviour
         if (hud == null || !active || data == null) return;
         var sb = new StringBuilder();
         sb.Append("<b>").Append(data.DisplayName).Append("</b>  <size=80%>세트 ").Append(AnubisTrialState.SetLabel).Append("</size>\n");
-        sb.Append("<size=78%>방향키: 처음 누르면 바라보기, 한 번 더 누르면 이동 - E 들기/놓기/살피기 - Z 되돌리기 - R 다시 - X 나가기");
+        sb.Append("<size=78%>방향키: 처음 누르면 바라보기, 한 번 더 누르면 이동 - E 들기/놓기/살피기 - Z 되돌리기 - R 다시 - H 힌트 - X 나가기");
         if (chain.Count > 0) sb.Append(data.HowlUses > 0 ? (data.IsMain ? $" - Q 우아스 지팡이({howlLeft})" : $" - Q 자칼 부르기({howlLeft})") : " - Q 자칼 다시 부르기");
         sb.Append("</size>\n");
 
