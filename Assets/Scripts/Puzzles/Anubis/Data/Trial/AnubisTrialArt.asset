@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bf6c1748bd96794995cbb9a1655c038, type: 3}
+  m_Name: AnubisTrialArt
+  m_EditorClassIdentifier: Assembly-CSharp::AnubisTrialArt
+  floors:
+  - {fileID: 21300000, guid: 1fdfb305a4ca59a4eabe2c40e90a4f34, type: 3}
+  - {fileID: 21300000, guid: bf46e19eba97b234daae3e3ea8242a66, type: 3}
+  - {fileID: 21300000, guid: 547520dad79d8b643ae02f1057354ba9, type: 3}
+  - {fileID: 21300000, guid: cc2a76952e56ad84bbd96ba002d88926, type: 3}
+  - {fileID: 21300000, guid: a9534891f4fdcbd4a9c907bef2102d29, type: 3}
+  wall: {fileID: 21300000, guid: 3222b2437358236449f4adfaaf8df212, type: 3}
+  voidTile: {fileID: 21300000, guid: 551e6528af84554498907a73bb44822a, type: 3}
+  jars:
+  - {fileID: 2828578195175077869, guid: bbffa536feb1e0348a196945505212b2, type: 3}
+  - {fileID: 4171181971637091675, guid: 7042e042dd6a5e74eb6b52c2fa1cfbee, type: 3}
+  - {fileID: 1979175268515244410, guid: 0ea0a8af20ff7d4479d4391da3a9ee38, type: 3}
+  - {fileID: -5802417815392546059, guid: 92546f38e50126046b566c250585800b, type: 3}
+  pedestal: {fileID: 2318881259572514506, guid: 4b1d518022d32c3498f673e60422876a, type: 3}
+  tablets:
+  - {fileID: 4758121959370822667, guid: b927ddba9d221894886d2500e7a2de70, type: 3}
+  - {fileID: -2389165631716039390, guid: 5a0a63e12230cbf4c95800765c7f4faf, type: 3}
+  - {fileID: 3950710884736436984, guid: 918a5ce547dfd2541b6a9ae74c262a81, type: 3}
+  - {fileID: 7276736081272190407, guid: 49e0e41df29bbd842a65f057d7674b2f, type: 3}
+  - {fileID: -4579306995582604571, guid: a6bbef239ce9a874d93799f86a839ee8, type: 3}
+  - {fileID: 5018214405244216726, guid: 240ad590d6c51214a84e573b4362cb8b, type: 3}
+  - {fileID: -5514719996092592660, guid: d906dba2f1af7e14483cc6768d35c225, type: 3}
+  - {fileID: -6616081528967647911, guid: 2dc9021546783fe47b70989253e85d76, type: 3}
+  - {fileID: -2838318158251773160, guid: 057a75fd502372b4d85ba30a4ceb3fe9, type: 3}
+  load: {fileID: -4445194403655850133, guid: d7fb87ecc0ef8c74a82d19c1a145e750, type: 3}
+  heart: {fileID: 21300000, guid: 3056a5be90b8f214c9a01f53eb2dbc62, type: 3}
+  feather: {fileID: 21300000, guid: 9a8f42490b412a349bb624428e0ad183, type: 3}
+  beam: {fileID: 21300000, guid: 4d9a1156483385e4983c1972f1d58b34, type: 3}
+  fulcrum: {fileID: 21300000, guid: b094b19c489dcf14baed98a459146d20, type: 3}
+  lever: {fileID: -5865912273200745938, guid: 4850c1492bf3d1d40afdfc920c3f0c10, type: 3}
+  jackalRun:
+  - {fileID: -4550029765729293223, guid: 9a5c0f8276268914bb28fbbce75c9a0b, type: 3}
+  - {fileID: 8297012521729346705, guid: f11337b0ff285fa4a807c6dc954e6413, type: 3}
+  jackalSignal: {fileID: -3932926242306322190, guid: 1046878eef4d9b340b04b8932f6debd7, type: 3}
+  ammitIdle:
+  - {fileID: -6276644449267069922, guid: 97c40d3a9ea244448a04284e2e37243f, type: 3}
+  - {fileID: 7101570691091922143, guid: 00c36fcd2f1954a4d9ecc713a27dc843, type: 3}
+  ammitMove:
+  - {fileID: -2754740562311306540, guid: eeb7e2b8a0444c944a4d4d3b6bed6d43, type: 3}
+  - {fileID: 6839522529623722808, guid: eac503b71c78f964ca8a9748cd6da7d4, type: 3}
+  ammitOpen:
+  - {fileID: -6040116710699932680, guid: a306a83b93790484488e7243923b858a, type: 3}
+  - {fileID: 750188804901735438, guid: ae9d006d40fc7764e9b7796f62e3debd, type: 3}
+  - {fileID: 4325790164665249025, guid: 6762adedce5fc6f4b8de471b3f0ace3c, type: 3}
+  unlitMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  font: {fileID: 11400000, guid: 54d78516cfeaa85489ea08fa83cb9b4f, type: 2}

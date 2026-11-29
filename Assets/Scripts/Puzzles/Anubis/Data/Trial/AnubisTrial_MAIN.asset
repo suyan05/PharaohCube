@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf22425de78788b42b3b10e3b4cad01d, type: 3}
+  m_Name: AnubisTrial_MAIN
+  m_EditorClassIdentifier: Assembly-CSharp::AnubisTrialData
+  kind: 4
+  trialId: MAIN
+  displayName: "\uB450 \uC9C4\uB9AC\uC758 \uBC29"
+  intro: "\uB450 \uC9C4\uB9AC\uC758 \uBC29: \uC790\uCE7C\uC758 \uC5B4\uB460 -> \uC9C4\uC2E4\uC758
+    \uBC14\uB2E5 -> \uC2EC\uC7A5\uC758 \uC800\uC6B8. \uC2E4\uC218\uD560 \uB54C\uB9C8\uB2E4
+    \uC554\uBB34\uD2B8\uAC00 \uAE68\uC5B4\uB09C\uB2E4. \uB2E4\uC12F \uBC88\uC774\uBA74
+    \uB05D\uC774\uB2E4."
+  controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, E \uB4E4\uAE30/\uB193\uAE30, Q \uC6B0\uC544\uC2A4
+    \uC9C0\uD321\uC774, Z \uB418\uB3CC\uB9AC\uAE30, R \uD655\uC778 \uC9C0\uC810\uC73C\uB85C,
+    X \uB098\uAC00\uAE30"
+  rewardItemId: 
+  scrollId: 
+  darkAll: 0
+  footprintSeconds: 3
+  howlUses: 1
+  maxMistakes: 5
+  variants:
+  - label: "\uAC00"
+    map: '#############
+
+      #==H==F=M===#
+
+      #.....#.....#
+
+      #.b.d.#.w.w.#
+
+      #a#.#.#.....#
+
+      #.c...#..w..#
+
+      #........K..#
+
+      ######k######
+
+      #ffftftfftft#
+
+      #tfftttffttf#
+
+      #ffffttfffff#
+
+      #fftffttttff#
+
+      #fffffftttff#
+
+      #fftttttffff#
+
+      ###k#########
+
+      # 
+      ,   xxx  #
+
+      #  ,,,,,c,,,#
+
+      #   xxxxx x,#
+
+      # xxx xx  xc#
+
+      #    
+      xxx x,#
+
+      #  xxxx,c,,,#
+
+      #   ,,,,xx  #
+
+      ####p########
+
+      #############'
+    tabletWeights: 020000000300000004000000
+    loadWeights: 06000000
+    jarWeights: 03000000010000000200000005000000
+    heartWeight: 4
+    featherWeight: 1
+    sins: 000000000300000006000000090000000b000000
+    scrollText: 
+  - label: "\uB098"
+    map: '#############
+
+      #==H==F==M==#
+
+      #.....#.....#
+
+      #.dc..#.w.w.#
+
+      ##....#.....#
+
+      #.#b#a#..w..#
+
+      #........K..#
+
+      ######k######
+
+      #tfftfttftff#
+
+      #tttfttfffff#
+
+      #tfffttttttf#
+
+      #fffftftttff#
+
+      #fftttttftff#
+
+      #ftttftffftf#
+
+      ##k##########
+
+      #
+      , xxxxx   #
+
+      # ,c,,xxx xx#
+
+      #  xx,,c,, x#
+
+      #     xx ,,c#
+
+      #    
+      xxx  ,#
+
+      #       x,,,#
+
+      #   ,,,,,cxx#
+
+      ####p########
+
+      #############'
+    tabletWeights: 020000000300000004000000
+    loadWeights: 06000000
+    jarWeights: 03000000010000000200000005000000
+    heartWeight: 4
+    featherWeight: 1
+    sins: 0100000004000000070000000a0000000d000000
+    scrollText: 
+  - label: "\uB2E4"
+    map: '#############
+
+      #==H==F====M#
+
+      #.....#.....#
+
+      #.bd.a#.w.w.#
+
+      ##c...#.....#
+
+      #...###..w..#
+
+      #........K..#
+
+      ######k######
+
+      #fffffttftft#
+
+      #tttfttttftt#
+
+      #tfttfttttft#
+
+      #tfffttftfff#
+
+      #ftffttffftt#
+
+      #tttttffffff#
+
+      #k###########
+
+      #,  
+      x      #
+
+      #, xxx xxx x#
+
+      #c,,,,c,,,,x#
+
+      #    xxx  c #
+
+      #   
+      xxx,,, #
+
+      #     xx, x #
+
+      #  ,,,,,c x #
+
+      ###p#########
+
+      #############'
+    tabletWeights: 020000000300000005000000
+    loadWeights: 06000000
+    jarWeights: 03000000010000000200000005000000
+    heartWeight: 4
+    featherWeight: 1
+    sins: 0200000005000000080000000c00000000000000
+    scrollText: 
