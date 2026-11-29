@@ -3,9 +3,103 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.InputSystem;
 
-public class BastetNecklacePuzzle : PuzzleBase
+public class BastetNecklacePuzzle : PuzzleBase, IAnimalHintSource // [수정] 고양이 힌트 + Z/R
 {
+    // ================= [추가] Z 되돌리기 / R 처음으로 / H 힌트 =================
+    private readonly Stack<int> pressHistory = new Stack<int>(); // 누른 조각 번호
+    private static readonly Color HintColor = new Color(0.55f, 1f, 0.6f, 1f);
+
+    public bool HintActive => isActiveAndEnabled && !IsCleared && (puzzleUIRoot == null || puzzleUIRoot.activeInHierarchy);
+    public string HintKey => "목걸이 대칭";
+
+    public string GetHint(int stage)
+    {
+        if (stage == 0) return "케프리: 가운데 선을 거울로 생각해. 왼쪽 조각과 마주 보는 오른쪽 조각이 거울에 비친 모양이어야 해. 조각 하나를 누르면 이어진 조각도 같이 돌아.";
+        int[] presses = SolvePresses();
+        if (presses == null) return "케프리: 이상하네, 길이 안 보여. R로 처음부터 다시 해 보자.";
+        int first = -1, total = 0;
+        var sb = new System.Text.StringBuilder();
+        for (int b = 0; b < presses.Length; b++)
+        {
+            if (presses[b] == 0) continue;
+            if (first < 0) first = b;
+            total += presses[b];
+            if (sb.Length > 0) sb.Append(", ");
+            sb.Append(b + 1).Append("번 조각 ").Append(presses[b]).Append("번");
+        }
+        if (first < 0) return "케프리: 이미 대칭이야! 확인 버튼을 누르자.";
+        StartCoroutine(BlinkPiece(first));
+        return stage == 1
+            ? $"케프리: 고양이가 {first + 1}번 조각을 앞발로 톡 건드렸어. 초록으로 깜빡인 조각부터 눌러 보자."
+            : $"케프리: 남은 누르기 {total}번 - {sb}. 누르는 순서는 상관없어.";
+    }
+
+    // 지금 각도에서 대칭이 되는 가장 적은 누르기 (조각마다 0~3번, 4^8 = 65536가지)
+    private int[] SolvePresses()
+    {
+        int n = pieces.Length;
+        int[] best = null, c = new int[n], rot = new int[n];
+        int bestSum = int.MaxValue, combos = 1;
+        for (int i = 0; i < n; i++) combos *= 4;
+        for (int code = 0; code < combos; code++)
+        {
+            int x = code, sum = 0;
+            for (int b = 0; b < n; b++) { c[b] = x & 3; x >>= 2; sum += c[b]; }
+            if (sum >= bestSum) continue;
+            for (int i = 0; i < n; i++) rot[i] = pieces[i].currentRotStep;
+            for (int b = 0; b < n; b++) if (c[b] > 0) foreach (int t in chainMatrix[b]) rot[t] = (rot[t] + c[b]) % 4;
+            bool ok = true;
+            for (int p = 0; p < 4 && ok; p++) ok = rot[symmetryPairs[p, 1]] == (4 - rot[symmetryPairs[p, 0]]) % 4;
+            if (!ok) continue;
+            bestSum = sum;
+            best = (int[])c.Clone();
+        }
+        Debug.Log($"[{name}] 힌트 계산: 최소 {(best == null ? -1 : bestSum)}번", this);
+        return best;
+    }
+
+    private IEnumerator BlinkPiece(int i)
+    {
+        Image img = pieces[i].pieceImage;
+        if (img == null) yield break;
+        for (int k = 0; k < 3; k++)
+        {
+            img.color = HintColor;
+            yield return new WaitForSecondsRealtime(0.25f); // 시간 정지 중에도
+            UpdatePieceVisual(pieces[i]);
+            yield return new WaitForSecondsRealtime(0.2f);
+        }
+    }
+
+    private void Update()
+    {
+        if (!HintActive || isChecking) return;
+        Keyboard kb = Keyboard.current;
+        if (kb == null) return;
+        if (kb.zKey.wasPressedThisFrame) UndoPress();
+        else if (kb.rKey.wasPressedThisFrame)
+        {
+            Reset();
+            Debug.Log($"[{name}] R: 처음 배치로", this);
+        }
+    }
+
+    // 마지막으로 누른 조각을 거꾸로 (+3 = -1)
+    private void UndoPress()
+    {
+        if (pressHistory.Count == 0) { if (textStatusNotice != null) textStatusNotice.text = "더 되돌릴 수 없습니다."; return; }
+        int idx = pressHistory.Pop();
+        foreach (int t in chainMatrix[idx])
+        {
+            pieces[t].currentRotStep = (pieces[t].currentRotStep + 3) % 4;
+            UpdatePieceVisual(pieces[t]);
+        }
+        BastetSfx.Press();
+        Debug.Log($"[{name}] Z: {idx + 1}번 조각 되돌림 (남은 기록 {pressHistory.Count})", this);
+    }
+
     [System.Serializable]
     public class NecklacePiece
     {
@@ -152,6 +246,7 @@ public class BastetNecklacePuzzle : PuzzleBase
             pieces[targetIdx].currentRotStep = (pieces[targetIdx].currentRotStep + 1) % 4;
             UpdatePieceVisual(pieces[targetIdx]);
         }
+        pressHistory.Push(clickedIdx); // [추가] Z 되돌리기용
         BastetSfx.Press(); // [추가] 조각 도는 소리
     }
 
@@ -214,6 +309,7 @@ public class BastetNecklacePuzzle : PuzzleBase
         if (centerEyeGem != null) centerEyeGem.color = HasArt(centerEyeGem) ? Color.white : colGold; // [수정]
         if (centerLine != null) centerLine.color = HasArt(centerLine) ? Color.white : colGold;
         BastetSfx.RoundClear(); // [추가]
+        RoomSolveFx.Play(0f, false); // [추가] 금빛 번쩍 (퍼즐 창이라 흔들지 않음)
 
         if (textStatusNotice != null)
             textStatusNotice.text = "<color=#FFD700>목걸이의 8개 문양이 완벽한 대칭을 이룹니다! (세 번째 패턴 기록)</color>";
@@ -262,6 +358,7 @@ public class BastetNecklacePuzzle : PuzzleBase
     {
         if (!Application.isPlaying) return; // [추가] 에디터 Reset 가드
         base.Reset();
+        pressHistory.Clear(); // [추가]
 
         // [수정] 처음 방향과 섞는 순서를 Inspector 값으로
         for (int i = 0; i < pieces.Length; i++)
@@ -294,7 +391,7 @@ public class BastetNecklacePuzzle : PuzzleBase
         if (centerLine != null) centerLine.color = HasArt(centerLine) ? artGemIdle : new Color(0.5f, 0.4f, 0.6f, 0.4f);
 
         if (textStatusNotice != null)
-            textStatusNotice.text = "조각을 회전시켜 중앙선을 기준으로 좌우 대칭을 만드십시오.";
+            textStatusNotice.text = "조각을 회전시켜 중앙선을 기준으로 좌우 대칭을 만드십시오. (Z 되돌리기, R 처음으로, H 힌트)"; // [수정] 키 안내
     }
 
     // [추가] 창이 꺼지면 틀림 연출이 멈추므로 잠금도 풀어 둠

@@ -78,6 +78,30 @@ public class BastetEyeStatueRing : BastetWalkPuzzleBase, IBastetStatueOwner
         AllOff();
     }
 
+    // ================= [추가] 고양이 힌트 =================
+    protected override bool IsShowing => state == State.Showing;
+
+    protected override string HintText(int stage)
+    {
+        if (stage == 0) return "케프리: 고양이는 뒤를 돌아봐. 마지막에 빛난 석상부터 거꾸로 눌러야 해. 같이 빛난 석상끼리는 아무 순서나 괜찮아. 잊었으면 R로 다시 보자.";
+        if (state == State.Showing) return "케프리: 지금 눈빛을 보여 주는 중이야. 끝까지 잘 보자.";
+        if (state != State.Input) return "케프리: 먼저 큰 고양이 석상 앞에서 E를 눌러 눈을 깨우자.";
+        var order = new List<int>();
+        foreach (int i in pending) order.Add(i);                                       // 지금 묶음
+        if (stage == 2) for (int k = step + 1; k < StepCount && k <= step + 2; k++) order.AddRange(ReverseGroup(k)); // 다음 묶음들
+        StartCoroutine(HintBlink((i, on) => { if (Valid(i)) statues[i].SetEyes(on, on ? hintColor : showColor); }, order.ToArray(), RestoreEyes));
+        return stage == 1
+            ? "케프리: 고양이가 지금 눌러야 할 석상 쪽으로 고개를 돌렸어. 초록으로 깜빡인 석상이야."
+            : $"케프리: 고양이가 남은 석상을 차례로 쳐다봤어. 초록으로 깜빡인 순서대로 E를 누르자.";
+    }
+
+    // 힌트 깜빡임 뒤: 이미 누른 석상만 금색으로
+    private void RestoreEyes()
+    {
+        for (int i = 0; i < statues.Length; i++)
+            if (Valid(i)) statues[i].SetEyes(state == State.Cleared || (lit != null && lit[i]), doneColor);
+    }
+
     // ================= 진행 =================
     public override void Begin()
     {
@@ -175,6 +199,7 @@ public class BastetEyeStatueRing : BastetWalkPuzzleBase, IBastetStatueOwner
         state = State.Cleared;
         for (int i = 0; i < statues.Length; i++) if (statues[i] != null) statues[i].SetEyes(true, doneColor);
         BastetSfx.RoundClear(); // [추가]
+        RoomSolveFx.Play(RoomSolveFx.ShakeStrength, false); // [추가] 금빛 번쩍 + 흔들림
         Toast(clearMessage);
     }
 

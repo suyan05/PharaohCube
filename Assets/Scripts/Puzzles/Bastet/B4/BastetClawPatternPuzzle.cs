@@ -3,9 +3,54 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.InputSystem;
 
-public class BastetClawPatternPuzzle : PuzzleBase
+public class BastetClawPatternPuzzle : PuzzleBase, IAnimalHintSource // [수정] 고양이 힌트 + Z/R
 {
+    // ================= [추가] Z 되돌리기 / R 빈칸 비우기 / H 힌트 =================
+    private readonly Stack<(int slot, int before)> fillHistory = new Stack<(int, int)>();
+    private static readonly string[] ClawWords = { "빈칸", "발톱 1줄", "발톱 2줄", "발톱 3줄" };
+
+    public bool HintActive => isActiveAndEnabled && !IsCleared && (puzzleUIRoot == null || puzzleUIRoot.activeInHierarchy);
+    public string HintKey => "발톱 문양";
+
+    public string GetHint(int stage)
+    {
+        if (stage == 0) return "케프리: 한 줄은 가운데를 기준으로 좌우가 같아. 세로로는 위에서 아래로 1줄, 2줄, 3줄, 다시 1줄 순서로 바뀌어.";
+        int target = -1;
+        for (int i = 0; i < patternSlots.Length; i++)
+            if (patternSlots[i].isBlank && patternSlots[i].currentValue != patternSlots[i].targetValue) { target = i; break; }
+        if (target < 0) return "케프리: 빈칸이 다 맞았어! 확인 버튼을 누르자.";
+
+        selectedBlankSlotIndex = target; // 그 칸을 골라 둠
+        UpdateSlotVisuals();
+        int row = target / 4, col = target % 4, mirror = row * 4 + (3 - col);
+        if (stage == 2) return $"케프리: 고양이가 {target + 1}번 빈칸에 {ClawWords[patternSlots[target].targetValue]} 자국을 그었어.";
+        if (!patternSlots[mirror].isBlank)
+            return $"케프리: 고양이가 {target + 1}번 빈칸을 앞발로 가리켰어. 같은 줄 반대편 칸과 같은 문양이야.";
+        return $"케프리: 고양이가 {target + 1}번 빈칸을 앞발로 가리켰어. 바로 위 칸 다음 순서(1줄 > 2줄 > 3줄 > 1줄)를 넣어 보자.";
+    }
+
+    private void Update()
+    {
+        if (!HintActive || isChecking) return;
+        Keyboard kb = Keyboard.current;
+        if (kb == null) return;
+        if (kb.zKey.wasPressedThisFrame) UndoFill();
+        else if (kb.rKey.wasPressedThisFrame) ResetBlanks();
+    }
+
+    private void UndoFill()
+    {
+        if (fillHistory.Count == 0) { if (textStatusNotice != null) textStatusNotice.text = "더 되돌릴 수 없습니다."; return; }
+        var (slot, before) = fillHistory.Pop();
+        patternSlots[slot].currentValue = before;
+        selectedBlankSlotIndex = -1;
+        UpdateSlotVisuals();
+        BastetSfx.Press();
+        Debug.Log($"[{name}] Z: {slot + 1}번 칸 되돌림 (남은 기록 {fillHistory.Count})", this);
+    }
+
     [System.Serializable]
     public class PatternSlot
     {
@@ -146,6 +191,7 @@ public class BastetClawPatternPuzzle : PuzzleBase
 
         if (selectedBlankSlotIndex != -1)
         {
+            fillHistory.Push((selectedBlankSlotIndex, patternSlots[selectedBlankSlotIndex].currentValue)); // [추가] Z용
             patternSlots[selectedBlankSlotIndex].currentValue = value;
             selectedBlankSlotIndex = -1;
             UpdateSlotVisuals();
@@ -246,6 +292,7 @@ public class BastetClawPatternPuzzle : PuzzleBase
 
         if (successNotice != null) successNotice.SetActive(true);
         BastetSfx.RoundClear(); // [추가]
+        RoomSolveFx.Play(0f, false); // [추가] 금빛 번쩍
     }
 
     private IEnumerator FailRoutine()
@@ -288,6 +335,7 @@ public class BastetClawPatternPuzzle : PuzzleBase
         }
 
         selectedBlankSlotIndex = -1;
+        fillHistory.Clear(); // [추가]
         UpdateSlotVisuals();
 
         if (textStatusNotice != null)
@@ -315,10 +363,11 @@ public class BastetClawPatternPuzzle : PuzzleBase
         }
 
         selectedBlankSlotIndex = -1;
+        fillHistory.Clear(); // [추가]
         UpdateSlotVisuals();
 
         if (textStatusNotice != null)
-            textStatusNotice.text = $"가로 대칭과 세로 순환 규칙을 분석하여 {blankIndices.Length}개의 빈칸(?)을 채우십시오.";
+            textStatusNotice.text = $"가로 대칭과 세로 순환 규칙을 분석하여 {blankIndices.Length}개의 빈칸(?)을 채우십시오. (Z 되돌리기, R 비우기, H 힌트)"; // [수정] 키 안내
     }
 
     // [추가] 그림 모드 꾸미기: 후보 버튼 = 발톱 1~3줄 그림, 칸 색 = 흰색(그림 색 그대로), 글자 = 갈색

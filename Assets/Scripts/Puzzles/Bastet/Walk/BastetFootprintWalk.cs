@@ -70,6 +70,31 @@ public class BastetFootprintWalk : BastetWalkPuzzleBase
         foreach (var p in plates) if (p != null) p.OnStepped -= HandleStep;
     }
 
+    // ================= [추가] 고양이 힌트 =================
+    protected override bool IsShowing => state == State.Showing;
+
+    protected override string HintText(int stage)
+    {
+        if (stage == 0) return $"케프리: 석상이 보여 준 순서 그대로 발자국을 밟아야 해. 모두 {sequence.Length}개야. 잊었으면 R로 다시 보자.";
+        if (state == State.Showing) return "케프리: 지금 순서를 보여 주는 중이야. 끝까지 잘 보자.";
+        if (state != State.Input) return "케프리: 먼저 큰 고양이 석상 앞에서 E를 눌러 발자국을 깨우자.";
+        int count = stage == 1 ? 1 : Mathf.Min(3, sequence.Length - step);
+        var order = new int[count];
+        for (int k = 0; k < count; k++) order[k] = sequence[step + k];
+        StartCoroutine(HintBlink((i, on) => { if (Valid(i)) plates[i].SetGlow(on, hintColor); }, order, RestorePlates));
+        return stage == 1
+            ? $"케프리: 고양이가 {step + 1}번째 발자국 위에 앉았다 갔어. 초록으로 깜빡인 곳이야."
+            : $"케프리: 고양이가 다음 발자국 {count}개를 차례로 밟아 보였어. 같은 순서로 따라가자.";
+    }
+
+    // 힌트 깜빡임 뒤: 이미 밟은 발자국만 금색으로
+    private void RestorePlates()
+    {
+        AllOff();
+        if (state == State.Cleared) { foreach (int i in sequence) if (Valid(i)) plates[i].SetGlow(true, doneColor); return; }
+        for (int k = 0; k < step && k < sequence.Length; k++) if (Valid(sequence[k])) plates[sequence[k]].SetGlow(true, doneColor);
+    }
+
     // ================= 진행 =================
     public override void Begin()
     {
@@ -153,6 +178,7 @@ public class BastetFootprintWalk : BastetWalkPuzzleBase
         state = State.Cleared;
         foreach (int i in sequence) if (Valid(i)) plates[i].SetGlow(true, doneColor);
         BastetSfx.RoundClear(); // [추가]
+        RoomSolveFx.Play(RoomSolveFx.ShakeStrength, false); // [추가] 금빛 번쩍 + 흔들림 (소리는 위에서)
         Toast(clearMessage);
     }
 

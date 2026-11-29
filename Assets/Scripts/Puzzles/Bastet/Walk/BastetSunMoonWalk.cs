@@ -132,6 +132,45 @@ public class BastetSunMoonWalk : BastetWalkPuzzleBase, IBastetStatueOwner
         for (int i = 0; i < Count; i++) if (plates[i] != null) plates[i].OnStepped -= HandleStep;
     }
 
+    // ================= [추가] 고양이 힌트 =================
+    protected override bool IsShowing => state == State.Showing || state == State.Changing;
+
+    protected override string HintText(int stage)
+    {
+        if (stage == 0) return inMoon
+            ? "케프리: 밤에는 석상의 눈이 빛나. 마지막에 빛난 석상부터 거꾸로 E를 눌러야 해. 잊었으면 R로 다시 보자."
+            : "케프리: 낮에는 발자국이 하나씩 늘어나며 빛나. 빛난 순서 그대로 밟자. 잊었으면 R로 다시 보자.";
+        if (IsShowing) return "케프리: 지금 순서를 보여 주는 중이야. 끝까지 잘 보자.";
+        if (!started || state == State.Idle) return "케프리: 먼저 바스테트 신상 앞에서 E를 눌러 시험을 시작하자.";
+        int left = state == State.MoonInput ? MoonCount - inputIndex : round - inputIndex;
+        int count = stage == 1 ? 1 : Mathf.Min(3, left);
+        var order = new int[count];
+        for (int k = 0; k < count; k++)
+            order[k] = state == State.MoonInput ? moonSeq[MoonCount - 1 - (inputIndex + k)] : sunSeq[inputIndex + k];
+
+        if (state == State.MoonInput)
+            StartCoroutine(HintBlink((i, on) => { if (statues[i] != null) statues[i].SetEyes(on, hintColor); }, order, RestoreMoon));
+        else
+            StartCoroutine(HintBlink((i, on) => { if (plates[i] != null) plates[i].SetGlow(on, hintColor); }, order, RestoreSun));
+        string what = state == State.MoonInput ? "석상" : "발자국";
+        return stage == 1
+            ? $"케프리: 고양이가 다음 {what} 쪽으로 꼬리를 흔들었어. 초록으로 깜빡인 곳이야."
+            : $"케프리: 고양이가 다음 {what} {count}개를 차례로 짚었어. 같은 순서로 따라가자.";
+    }
+
+    private void RestoreSun()
+    {
+        AllOff();
+        if (state == State.SunInput) for (int k = 0; k < inputIndex; k++) if (plates[sunSeq[k]] != null) plates[sunSeq[k]].SetGlow(true, data.GoldColor);
+    }
+
+    private void RestoreMoon()
+    {
+        AllOffEyes();
+        if (state == State.MoonInput)
+            for (int k = 0; k < inputIndex; k++) { int b = moonSeq[MoonCount - 1 - k]; if (statues[b] != null) statues[b].SetEyes(true, data.GoldColor); }
+    }
+
     // ================= 시작 / 다시 보기 =================
     public override void Begin()
     {
@@ -328,6 +367,7 @@ public class BastetSunMoonWalk : BastetWalkPuzzleBase, IBastetStatueOwner
         if (restoreDayOnClear) StartCoroutine(FadeGlobal(dayColor, dayIntensity, data.PhaseChangeTime));
         Toast(data.ClearMessage);
         BastetSfx.Clear(); // [추가]
+        RoomSolveFx.Play(0.1f, false); // [추가] 메인: 조금 더 센 흔들림 + 금빛 번쩍
         Debug.Log("[BastetB5] 해와 달의 기억 클리어!", this);
         if (ending == null) ending = FindFirstObjectByType<BastetEnding>(FindObjectsInactive.Include); // [추가]
         if (ending == null) ending = BastetEnding.CreateRuntime(); // [수정] 엔딩이 없으면 북쪽 문으로 바로 넘어가던 문제 -> 항상 스토리 연출 -> 중앙 홀
