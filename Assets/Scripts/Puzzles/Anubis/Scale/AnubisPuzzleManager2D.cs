@@ -67,13 +67,14 @@ public class AnubisPuzzleManager2D : MonoBehaviour, IAnubisRetryable
 
     private int fails;          // [추가] 이번 판에서 틀린 횟수
     private string lastWeightLine = "";
-    public int ChancesLeft => Mathf.Max(0, maxChances - fails);
+    public int ChancesLeft => Mathf.Max(0, TotalChances - fails);
+    private int TotalChances => maxChances + AnubisSecondChance.ExtraChances; // [추가] 소베크의 이빨이 있으면 +1
 
     // [추가] 깃털 무게 + 남은 기회 + (호루스의 축복) 왼쪽 접시 무게
     private void Update()
     {
         if (weightText == null) return;
-        string line = AnubisSecondChance.WeightLine(targetFeatherWeight, LeftWeight, ChancesLeft, maxChances);
+        string line = AnubisSecondChance.WeightLine(targetFeatherWeight, LeftWeight, ChancesLeft, TotalChances);
         if (line == lastWeightLine) return;
         lastWeightLine = line;
         weightText.text = line;
@@ -83,7 +84,7 @@ public class AnubisPuzzleManager2D : MonoBehaviour, IAnubisRetryable
     private bool TrySpendChance()
     {
         fails++;
-        if (fails < maxChances)
+        if (fails < TotalChances)
         {
             StartCoroutine(SoftRetry(AnubisSecondChance.FailLine(ChancesLeft)));
             return true;

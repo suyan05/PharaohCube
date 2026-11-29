@@ -70,7 +70,7 @@ public static class GameCheats
     private static void SobekHub()
     {
         foreach (string f in SobekIds.AmuletClearFlags) SetFlag(f);
-        foreach (string id in new[] { "S2", "S3", "S4" }) SetFlag($"F_SOBEK_LOCK_{id}_OPEN");
+        foreach (string id in new[] { "S2", "S3", "S4" }) { SetFlag($"F_SOBEK_LOCK_{id}_OPEN"); SetFlag($"F_SOBEK_ISLAND_{id}_UP"); } // 통나무(예전) + 떠오른 섬
         foreach (string id in SobekIds.Amulets) Grant(id);
         CheatRunner.Toast("[치트] 소베크 서브 퍼즐 4개 완료 + 부적 4개 -> 큰 문(소베크의 입)으로");
         ReloadScene();
@@ -102,7 +102,7 @@ public static class GameCheats
             if (GameManager.Instance != null && GameManager.Instance.HasFlag(SobekIds.FlagMainDone)) { CheatRunner.Toast("소베크 메인 퍼즐은 이미 끝났습니다"); return; }
             // 서브 4개 + 통나무 + 큰 문에 부적을 넣은 것까지 -> 메인 클리어
             foreach (string f in SobekIds.AmuletClearFlags) SetFlag(f);
-            foreach (string id in new[] { "S2", "S3", "S4" }) SetFlag($"F_SOBEK_LOCK_{id}_OPEN");
+            foreach (string id in new[] { "S2", "S3", "S4" }) { SetFlag($"F_SOBEK_LOCK_{id}_OPEN"); SetFlag($"F_SOBEK_ISLAND_{id}_UP"); } // 통나무(예전) + 떠오른 섬
             SetFlag(SobekIds.FlagDoorOpen);
             SetFlag(SobekIds.FlagMainADone);
             for (int i = 0; i < 3; i++) SetFlag("F_SOBEK_MAIN_STAGE_" + i);

@@ -154,13 +154,14 @@ public class PlayerTorchTemp : MonoBehaviour, ITorchLight
 
         // 라의 불씨로 다시 켜기 (E 길게)
         // [수정] 대사창·획득 팝업·연출 중(PlayerLock)에는 E가 다른 용도라 막음
+        // [수정] 앞에 E로 조사할 물건이 있으면 그 물건의 E가 우선 (빈 곳에서 E 누를 때만 불씨로 다시 붙이기)
         bool canHold = !lit && torchOwned && HasEmber && !PuzzleOverlayFocus.IsActive && !PlayerLock.IsLocked
-                       && !DialogueBox.IsOpen && !ItemPopup.IsShowing && Keyboard.current != null;
+                       && !DialogueBox.IsOpen && !ItemPopup.IsShowing && Keyboard.current != null && !NearInteractable();
         if (canHold && Keyboard.current.eKey.isPressed)
         {
             holdTimer += Time.deltaTime;
             HoldRingUI.Show(transform.position, holdTimer / emberRelightHold); // [수정] 팀 공용 길게 누르기 링
-            if (holdTimer >= emberRelightHold) { HoldRingUI.Hide(); Relight("라의 불씨가 횃불에 옮겨붙었다."); }
+            if (holdTimer >= emberRelightHold) { HoldRingUI.Hide(); Relight("품속의 라의 불씨로 꺼진 횃불을 다시 붙였다."); } // [수정] 불씨를 새로 얻은 것처럼 보이지 않게
         }
         else if (holdTimer > 0f)
         {
@@ -273,6 +274,15 @@ public class PlayerTorchTemp : MonoBehaviour, ITorchLight
         if (!string.IsNullOrEmpty(message)) AnubisToast.Show(message, 2.5f);
         Debug.Log("[PlayerTorchTemp] 다시 켜짐", this);
         OnLitChanged?.Invoke(true);
+    }
+
+    // [추가] 플레이어 앞에 E 대상이 있는지 (InteractionSystem이 고른 대상)
+    private InteractionSystem interaction;
+    private bool NearInteractable()
+    {
+        if (interaction == null) interaction = GetComponentInParent<InteractionSystem>();
+        if (interaction == null) interaction = GetComponentInChildren<InteractionSystem>();
+        return interaction != null && interaction.CurrentTargetTransform != null;
     }
 
     private static bool HasItem(string id) =>
