@@ -42,6 +42,7 @@ public class YSortSystem : MonoBehaviour
         public bool isPlayer;
         public bool solid;                       // 막히는 충돌 상자가 있음 (실제로 서 있는 물건)
         public Entry anchor;                     // 붙어 있는 큰 물건 (없으면 자기 발밑으로)
+        public int lastOrder = int.MinValue;     // [최적화] 마지막으로 넣은 순서 (같으면 다시 안 넣음)
     }
 
     // 전체 끄기 스위치: 문제가 생기면 false로 바꾸면 예전처럼 직접 정한 순서로 돌아감
@@ -51,6 +52,7 @@ public class YSortSystem : MonoBehaviour
 
     private readonly List<Entry> entries = new List<Entry>();
     private readonly HashSet<Transform> roots = new HashSet<Transform>();
+    private readonly HashSet<int> seen = new HashSet<int>(); // [최적화] 이미 살펴본 그림 (1초마다 다시 찾을 때 부모 따라가기를 건너뜀)
     private int layerId;
     private bool ready;
     private float rescanTimer;
@@ -134,7 +136,11 @@ public class YSortSystem : MonoBehaviour
                 entries.RemoveAt(i);
                 continue;
             }
-            if (e.kind == Kind.Sorted) e.group.sortingOrder = OrderOf(e);
+            if (e.kind != Kind.Sorted) continue;
+            int order = OrderOf(e);
+            if (order == e.lastOrder) continue; // [최적화] 안 움직인 물건은 정렬 값을 다시 안 씀 (렌더러 갱신 줄임)
+            e.group.sortingOrder = order;
+            e.lastOrder = order;
         }
     }
 
@@ -174,7 +180,8 @@ public class YSortSystem : MonoBehaviour
         bool added = false;
         foreach (SpriteRenderer sr in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
         {
-            if (sr == null || sr.sortingLayerID != layerId) continue;
+            if (sr == null || !seen.Add(sr.GetInstanceID())) continue; // [최적화] 처음 본 그림만 (예전: 1초마다 모든 그림의 부모를 다시 따라감)
+            if (sr.sortingLayerID != layerId) continue;
             Transform root = RootOf(sr.transform);
             if (root == null || roots.Contains(root)) continue;
             Register(root);
