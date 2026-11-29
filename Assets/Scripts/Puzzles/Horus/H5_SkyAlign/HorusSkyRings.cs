@@ -248,6 +248,8 @@ public class HorusSkyRings : PuzzleBase, IInteractable
 
     // ================= 레버 (HorusRingLever가 부름) =================
     public bool CanPull => IsAwake && !done && !busy;
+    private const int PullsPerFail = 6;
+    private int pullsWithoutSolve;
 
     public void Pull(int lever)
     {
@@ -259,7 +261,9 @@ public class HorusSkyRings : PuzzleBase, IInteractable
         if (shown[rings.y] > offset[rings.y]) shown[rings.y] -= Steps;
         GameAudio.Play("sfx_rumble", 0.25f, 1.6f);
         CloseUp(2.2f);
-        if (Validate()) Submit();
+        if (Validate()) { Submit(); return; }
+        pullsWithoutSolve++;
+        if (pullsWithoutSolve % PullsPerFail == 0) FailHint.Report("HorusSkyRings"); // [추가] 틀린 판정이 없는 퍼즐: 레버 6번 = 1번 틀림 (18번이면 첫 힌트)
     }
 
     // 지금 북쪽 선 위에 선 별 (고리 i)
