@@ -94,8 +94,8 @@ public static class AnubisTrialSetup
         if (art.beam == null) art.beam = S(P + "A_P2/A_P2_02.png");
         if (art.fulcrum == null) art.fulcrum = S(P + "A_P2/A_P2_01.png");
         if (art.lever == null) art.lever = S(P + "A4/A4_btn_judge.png");
-        if (art.device == null) art.device = S(P + "A_P6/A_P6_01.png");   // [추가] 장치 (꺼짐)
-        if (art.deviceOn == null) art.deviceOn = S(P + "A_P6/A_P6_02.png"); // [추가] 장치 (풀림)
+        if (art.device == null) art.device = S("Assets/image/Anubis/World/Anubis_Obj_Device.png");   // [추가] 장치 (꺼짐, 도트 그림)
+        if (art.deviceOn == null) art.deviceOn = S("Assets/image/Anubis/World/Anubis_Obj_Device_On.png"); // [추가] 장치 (풀림)
         if (IsEmpty(art.jackalRun)) art.jackalRun = Sprites(A + "A-06-MOVE-01.png", A + "A-06-MOVE-02.png");
         if (art.jackalSignal == null) art.jackalSignal = S(A + "A-06-SIGNAL.png");
         if (IsEmpty(art.ammitIdle)) art.ammitIdle = Sprites(A + "A-07-IDLE-01.png", A + "A-07-IDLE-02.png");

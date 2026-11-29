@@ -15,10 +15,11 @@ MonoBehaviour:
   kind: 4
   trialId: MAIN
   displayName: "\uB450 \uC9C4\uB9AC\uC758 \uBC29"
-  intro: "\uB450 \uC9C4\uB9AC\uC758 \uBC29: \uC790\uCE7C\uC758 \uC5B4\uB460 -> \uC9C4\uC2E4\uC758
-    \uBC14\uB2E5 -> \uC2EC\uC7A5\uC758 \uC800\uC6B8. \uC2E4\uC218\uD560 \uB54C\uB9C8\uB2E4
-    \uC554\uBB34\uD2B8\uAC00 \uAE68\uC5B4\uB09C\uB2E4. \uB2E4\uC12F \uBC88\uC774\uBA74
-    \uB05D\uC774\uB2E4."
+  intro: "\uB450 \uC9C4\uB9AC\uC758 \uBC29: \uBCC4\uC790\uB9AC\uB85C \uC790\uCE7C\uC744
+    \uAE68\uC6CC \uC5B4\uB460\uC744 \uC9C0\uB098\uACE0, \uAE30\uB85D\uC744 \uB9DE\uCDB0
+    \uC9C4\uC2E4\uC758 \uBC14\uB2E5\uC744 \uAC74\uB108\uACE0, \uD1A0\uD2B8\uC758
+    \uC800\uC6B8\uB85C \uCD94\uB97C \uC7AC\uC5B4 \uC2EC\uC7A5\uC758 \uC800\uC6B8\uC744
+    \uB9DE\uCDB0\uB77C. \uC2E4\uC218 \uB2E4\uC12F \uBC88\uC774\uBA74 \uB05D\uC774\uB2E4."
   controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, E \uB4E4\uAE30/\uB193\uAE30, Q \uC6B0\uC544\uC2A4
     \uC9C0\uD321\uC774, Z \uB418\uB3CC\uB9AC\uAE30, R \uD655\uC778 \uC9C0\uC810\uC73C\uB85C,
     X \uB098\uAC00\uAE30"
@@ -45,7 +46,7 @@ MonoBehaviour:
 
       #........K..#
 
-      ######k######
+      #####3k######
 
       #ffffftftfff#
 
@@ -61,7 +62,7 @@ MonoBehaviour:
 
       #fffftttffft#
 
-      #######k#####
+      ######2k#####
 
       #     
       ,    #
@@ -81,7 +82,7 @@ MonoBehaviour:
 
       #xx,,;,,,,, #
 
-      ##########p##
+      #########4p##
 
       #############'
     tabletWeights: 01000000020000000300000005000000
@@ -106,7 +107,7 @@ MonoBehaviour:
 
       #........K..#
 
-      ######k######
+      #####3k######
 
       #tfftfttftff#
 
@@ -122,7 +123,7 @@ MonoBehaviour:
 
       #tftffftfftt#
 
-      ##########k##
+      #########2k##
 
       #   
       xxx  , #
@@ -142,7 +143,7 @@ MonoBehaviour:
 
       #xxx,,,,    #
 
-      #######p#####
+      ######4p#####
 
       #############'
     tabletWeights: 01000000020000000300000005000000
@@ -167,7 +168,7 @@ MonoBehaviour:
 
       #........K..#
 
-      ######k######
+      #####3k######
 
       #fffffttffff#
 
@@ -183,7 +184,7 @@ MonoBehaviour:
 
       #ttffttttttf#
 
-      #####k#######
+      ####2k#######
 
       #x  
       ,      #
@@ -203,7 +204,7 @@ MonoBehaviour:
 
       # x  ,,     #
 
-      #####p#######
+      ####4p#######
 
       #############'
     tabletWeights: 01000000020000000400000006000000

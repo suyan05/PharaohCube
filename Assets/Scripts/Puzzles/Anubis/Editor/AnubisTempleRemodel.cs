@@ -70,6 +70,25 @@ public static class AnubisTempleRemodel
         Debug.Log("[AnubisTempleRemodel] 완료 -> Ctrl+S로 저장\n- " + string.Join("\n- ", log));
     }
 
+    // [추가] 맵, 복도, 이야기는 건드리지 않고 그림 교체 + 비석 글만 (이미 넓힌 씬에서 쓰기)
+    [MenuItem("Tools/Anubis/걷는 시험/4. 그림 교체 + 비석 글만 (맵은 그대로)", priority = 4)]
+    public static void ArtAndStelesOnly()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (!scene.name.Contains("Anubis_Tilemap"))
+        {
+            EditorUtility.DisplayDialog("그림 교체 + 비석 글", "Puzzle_Test_Anubis_Tilemap 씬을 먼저 열어 주세요.", "확인");
+            return;
+        }
+        var log = new List<string>();
+        ReplaceArt(log);
+        RewriteSteles(log);
+        FixTrialArt(log);
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("[AnubisTempleRemodel] 그림 교체 + 비석 글만 적용 -> Ctrl+S로 저장\n- " + string.Join("\n- ", log));
+    }
+
     // ================= 1) 맵 1.5배 + 벽화 복도 =================
     private static Vector3 RebuildMap(List<string> log)
     {
@@ -255,20 +274,27 @@ public static class AnubisTempleRemodel
     }
 
     // ================= 2) 그림 바꾸기 =================
+    // [수정] 아트팀 그림 대신 타일과 같은 도트 그림(Tools/AnubisArt/anubis_props.py, 24px = 1칸)으로 교체
+    //  - 처음 임시 그림(image/Test/Object)이든, 지난번에 바꾼 아트팀 그림이든 모두 찾아서 바꿈
+    //  - 도트 그림은 크기 배율 1 그대로 (픽셀이 고르게 보이게)
+    private const string W = "Assets/image/Anubis/World/";
+
     private static void ReplaceArt(List<string> log)
     {
         Sprite sconce = S("Assets/Resources/Horus/PixelFx/HO_Sconce_Base.png");
-        Sprite stele = S("Assets/image/Anubis/World/Anubis_Obj_Stele.png");
-        Sprite altar = S("Assets/image/A_P/A_P6/A_P6_01.png");
-        Sprite gateAnubis = S("Assets/image/Ra/Object/The Gate of Anubis.png");
-        Sprite pillar = S("Assets/image/Ra/Object/pillar-Anubis.png");
-        Sprite statue = S("Assets/image/Ra/Object/Ob_00.png");
-        Sprite scarab = S("Assets/image/A/A-01-IDLE-01.png");
-        Sprite seal = S("Assets/image/Bastet/Bastet_Obj/Bastet_Obj_SealStone_H.png");
-        var parch = new Sprite[5];
-        for (int i = 0; i < 5; i++) parch[i] = S($"Assets/image/A_P/A_parchment/A_parchment_{i + 2}.png");
+        Sprite stele = S(W + "Anubis_Obj_Stele.png");
+        Sprite altar = S(W + "Anubis_Obj_Altar.png");
+        Sprite gate = S(W + "Anubis_Obj_JudgeGate.png");
+        Sprite pillar = S(W + "Anubis_Obj_Pillar.png");
+        Sprite statue = S(W + "Anubis_Obj_Statue.png");
+        Sprite scarab = S(W + "Anubis_Obj_Scarab.png");
+        Sprite seal = S(W + "Anubis_Obj_SealStone.png");
+        Sprite floorSeal = S(W + "Anubis_Obj_FloorSeal.png");
+        var scrolls = new[] { S(W + "Anubis_Obj_Scroll1.png"), S(W + "Anubis_Obj_Scroll2.png"), S(W + "Anubis_Obj_Scroll3.png") };
+        var jars = new[] { S(W + "Anubis_Obj_Jar1.png"), S(W + "Anubis_Obj_Jar2.png"), S(W + "Anubis_Obj_Jar3.png"), S(W + "Anubis_Obj_Jar4.png") };
+        if (pillar == null) log.Add("경고: Assets/image/Anubis/World 도트 그림이 없음 -> anubis_props.py 그림이 프로젝트에 있는지 확인");
 
-        int torches = 0, steles = 0, altars = 0, misc = 0, pieces = 0;
+        int torches = 0, steles = 0, altars = 0, misc = 0, pieces = 0, decor = 0;
         // 부모부터 처리 (부모 크기가 바뀌어도 자식은 자기 차례에 다시 맞춤)
         var list = new List<SpriteRenderer>(Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None));
         list.Sort((a, b) => Depth(a.transform).CompareTo(Depth(b.transform)));
@@ -276,7 +302,7 @@ public static class AnubisTempleRemodel
         {
             if (sr.gameObject.scene != SceneManager.GetActiveScene() || sr.GetComponentInParent<Canvas>(true) != null) continue;
             if (sr.transform.root.name == "AnubisTrials" || sr.transform.root.name == "Grid_Backup") continue;
-            // [수정] 임시 그림은 Sprite Mode가 Multiple이라 조각 이름이 "Pillar_0"처럼 _0이 붙음 -> 그림 파일(텍스처) 이름으로 비교
+            // 임시 그림은 조각 이름이 "Pillar_0"처럼 _0이 붙음 -> 그림 파일(텍스처) 이름으로 비교
             string sp = sr.sprite == null ? "" : (sr.sprite.texture != null ? sr.sprite.texture.name : sr.sprite.name);
             string go = sr.gameObject.name;
 
@@ -287,28 +313,44 @@ public static class AnubisTempleRemodel
                 AddFlame(sr.gameObject, sconce);
                 torches++;
             }
-            else if (sp == "Slate" && stele != null) { Swap(sr, stele, 1.6f); steles++; }
-            else if ((sp == "situation_off" || sp == "situation_on") && altar != null) { Swap(sr, altar, 1.5f); altars++; }
-            else if ((sp == "P5_off" || sp == "P5_on") && gateAnubis != null) { Swap(sr, gateAnubis, 3.4f); altars++; }
-            else if (sp == "Pillar" && pillar != null) { Swap(sr, pillar, 3.2f); misc++; }
-            else if (sp == "statue" && statue != null) { Swap(sr, statue, 2.4f); misc++; }
-            else if (sp == "Scarab" && scarab != null) { Swap(sr, scarab, 0.8f); misc++; }
-            else if (go == "Gate_G" && seal != null) { SwapWidth(sr, seal, 7f); misc++; }
+            else if (Is(sp, "Slate", "Anubis_Obj_Stele") && stele != null) { Native(sr, stele); steles++; }
+            else if (Is(sp, "situation_off", "situation_on", "A_P6_01", "A_P6_02", "Anubis_Obj_Altar") && altar != null) { Native(sr, altar); altars++; }
+            else if (Is(sp, "P5_off", "P5_on", "The Gate of Anubis", "Anubis_Obj_JudgeGate") && gate != null) { Native(sr, gate); altars++; }
+            else if (Is(sp, "Pillar", "pillar-Anubis", "Anubis_Obj_Pillar") && pillar != null) { Native(sr, pillar); misc++; }
+            else if (Is(sp, "statue", "Ob_00", "Anubis_Obj_Statue") && statue != null) { Native(sr, statue); misc++; }
+            else if ((Is(sp, "Scarab", "Anubis_Obj_Scarab") || sp.StartsWith("A-01")) && scarab != null) { Native(sr, scarab); misc++; }
+            else if (go == "Gate_G" && seal != null) { Native(sr, seal); misc++; }
+            else if (go == "Floor_AnubisMotif" && floorSeal != null) { Native(sr, floorSeal); sr.color = Color.white; decor++; }
+            else if (go.StartsWith("Deco_Jar_"))
+            {
+                Sprite j = jars[Mathf.Abs(go.GetHashCode()) % jars.Length];
+                if (j == null) continue;
+                Native(sr, j);
+                decor++;
+            }
             else if (go.StartsWith("ScrollPiece_"))
             {
                 int k = 0;
                 int.TryParse(go.Substring("ScrollPiece_".Length), out k);
-                Sprite p = parch[Mathf.Clamp(k - 1, 0, 4)];
+                Sprite p = scrolls[Mathf.Abs(k - 1) % scrolls.Length];
                 if (p == null) continue;
-                Swap(sr, p, 0.55f);
+                Native(sr, p);
                 Undo.RecordObject(sr, "Scroll Piece");
                 sr.color = Color.white;
                 pieces++;
             }
         }
-        log.Add($"그림 교체: 횃불 {torches}, 비석 {steles}, 제단 {altars}, 기둥/석상/스카라베/석문 {misc}, 양피지 조각 {pieces}");
-        if (scarab == null) log.Add("참고: 예림님 스카라베(A-01) 그림을 못 찾아 스카라베는 그대로 (image/A 그림이 있는지 확인)");
+        log.Add($"그림 교체(도트): 횃불 {torches}, 비석 {steles}, 제단 {altars}, 기둥/석상/스카라베/석문 {misc}, 양피지 조각 {pieces}, 장식 {decor}");
     }
+
+    private static bool Is(string name, params string[] options)
+    {
+        foreach (string o in options) if (name == o) return true;
+        return false;
+    }
+
+    // 도트 그림 원래 크기 그대로 (24px = 1칸, 배율 1)
+    private static void Native(SpriteRenderer sr, Sprite sprite) => Swap(sr, sprite, sprite.bounds.size.y);
 
     // 그림을 바꾸고, 세상 크기(높이)를 맞추고, 같은 오브젝트의 BoxCollider2D 세상 크기는 그대로 유지
     private static void Swap(SpriteRenderer sr, Sprite sprite, float worldHeight)
@@ -602,7 +644,11 @@ public static class AnubisTempleRemodel
     private static void FixTrialArt(List<string> log)
     {
         var art = AssetDatabase.LoadAssetAtPath<AnubisTrialArt>("Assets/Scripts/Puzzles/Anubis/Data/Trial/AnubisTrialArt.asset");
-        if (art == null || art.ammitOpen == null) return;
+        if (art == null) return;
+        // [추가] 시험 판 장치도 도트 그림으로
+        Sprite dev = S(W + "Anubis_Obj_Device.png"), devOn = S(W + "Anubis_Obj_Device_On.png");
+        if (dev != null && art.device != dev) { art.device = dev; art.deviceOn = devOn; EditorUtility.SetDirty(art); log.Add("시험 판 장치 그림 -> 도트 그림"); }
+        if (art.ammitOpen == null) return;
         var keep = new List<Sprite>();
         foreach (Sprite s in art.ammitOpen) if (s != null && s.name != "A-07-SPECIAL" && (s.texture == null || s.texture.name != "A-07-SPECIAL")) keep.Add(s);
         if (keep.Count == art.ammitOpen.Length) return;

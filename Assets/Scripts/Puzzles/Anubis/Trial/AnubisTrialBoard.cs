@@ -8,6 +8,7 @@ using UnityEngine;
 // [추가] 아누비스 걷는 시험 한 판 (서브 A1~A4, 메인 "두 진리의 방" 모두 이 컴포넌트 하나)
 // - 판의 왼쪽 아래 모서리 = 이 오브젝트 위치, 1칸 = 1유닛. 방 바깥(빈 공간)에 두고 제단(AnubisTrialAltar)에서 순간이동해 들어옴
 // - 규칙
+//   이동: 방향키를 처음 누르면 그쪽을 바라보기만 함 (앞 칸 확인), 한 번 더 누르면 걸음
 //   A1 밀기: 단지(a~d)를 밀어 제 받침(A~D)에. 당길 수 없음 / Z 되돌리기 / R 처음으로
 //   A2 밟기: 망자의 기록과 맞는 고백 칸(참)만 밟음. 거짓 칸은 무너져 확인 지점으로
 //   A3 나르고 놓기: 토트의 추를 E로 들어 저울대에. 왼쪽(무게 x 거리) = 오른쪽이 되면 레버(K)
@@ -458,10 +459,26 @@ public class AnubisTrialBoard : MonoBehaviour
     }
 
     // ================= 걷기 =================
-    public void RequestStep(int dir)
+    // [수정] fresh = 이번 프레임에 새로 누름 / false = 누르고 있는 중
+    // 다른 방향을 새로 누르면 바라보기만 함 -> 앞 칸 글귀, 물건, 장치를 확인한 뒤 같은 방향을 한 번 더 눌러야 움직임
+    private bool holdWalk;
+
+    public void StopHoldWalk() => holdWalk = false;
+
+    public void RequestStep(int dir, bool fresh = true)
     {
         if (!active || IsBusy) return;
-        facingDir = dir;
+        if (dir != facingDir)
+        {
+            if (!fresh) return;
+            facingDir = dir;
+            holdWalk = false;
+            UpdateFacing();
+            GameAudio.PlayThrottled("sfx_step_stone_1", 0.1f, 0.15f);
+            return;
+        }
+        if (!fresh && !holdWalk) return; // 돌아본 뒤 손을 떼지 않고 누르고만 있으면 움직이지 않음
+        holdWalk = true;
         Vector2Int next = playerCell + Dirs[dir];
         Cell t = CellAt(next);
 
@@ -602,6 +619,7 @@ public class AnubisTrialBoard : MonoBehaviour
     private IEnumerator Fall(string message)
     {
         busy = true;
+        holdWalk = false; // [추가] 떨어진 뒤에는 다시 눌러야 걸음
         history.Clear();
         GameAudio.Play("sfx_sand_collapse", 0.7f);
         Shake(0.35f, 0.12f);
@@ -1064,7 +1082,7 @@ public class AnubisTrialBoard : MonoBehaviour
         if (hud == null || !active || data == null) return;
         var sb = new StringBuilder();
         sb.Append("<b>").Append(data.DisplayName).Append("</b>  <size=80%>세트 ").Append(AnubisTrialState.SetLabel).Append("</size>\n");
-        sb.Append("<size=78%>방향키 이동 - E 들기/놓기/살피기 - Z 되돌리기 - R 다시 - X 나가기");
+        sb.Append("<size=78%>방향키: 처음 누르면 바라보기, 한 번 더 누르면 이동 - E 들기/놓기/살피기 - Z 되돌리기 - R 다시 - X 나가기");
         if (chain.Count > 0) sb.Append(data.HowlUses > 0 ? (data.IsMain ? $" - Q 우아스 지팡이({howlLeft})" : $" - Q 자칼 부르기({howlLeft})") : " - Q 자칼 다시 부르기");
         sb.Append("</size>\n");
 

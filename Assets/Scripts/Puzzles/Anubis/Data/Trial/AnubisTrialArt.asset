@@ -42,6 +42,8 @@ MonoBehaviour:
   beam: {fileID: 21300000, guid: 4d9a1156483385e4983c1972f1d58b34, type: 3}
   fulcrum: {fileID: 21300000, guid: b094b19c489dcf14baed98a459146d20, type: 3}
   lever: {fileID: -5865912273200745938, guid: 4850c1492bf3d1d40afdfc920c3f0c10, type: 3}
+  device: {fileID: 21300000, guid: 58771ea49bcf459f9dede85817467969, type: 3}
+  deviceOn: {fileID: 21300000, guid: 3377b19eb5a34293b36d234b16ca2ef0, type: 3}
   jackalRun:
   - {fileID: -4550029765729293223, guid: 9a5c0f8276268914bb28fbbce75c9a0b, type: 3}
   - {fileID: 8297012521729346705, guid: f11337b0ff285fa4a807c6dc954e6413, type: 3}
@@ -55,6 +57,5 @@ MonoBehaviour:
   ammitOpen:
   - {fileID: -6040116710699932680, guid: a306a83b93790484488e7243923b858a, type: 3}
   - {fileID: 750188804901735438, guid: ae9d006d40fc7764e9b7796f62e3debd, type: 3}
-  - {fileID: 4325790164665249025, guid: 6762adedce5fc6f4b8de471b3f0ace3c, type: 3}
   unlitMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   font: {fileID: 11400000, guid: 54d78516cfeaa85489ea08fa83cb9b4f, type: 2}
