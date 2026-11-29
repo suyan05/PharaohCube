@@ -21,6 +21,8 @@ public class AnubisTrialView : MonoBehaviour
     private SpriteRenderer jackal;
     private readonly Dictionary<Vector2Int, SpriteRenderer> paws = new Dictionary<Vector2Int, SpriteRenderer>();
     private readonly List<SpriteRenderer> leverGlow = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> pedestalGhosts = new List<SpriteRenderer>();
+    private readonly Dictionary<Vector2Int, SpriteRenderer> devices = new Dictionary<Vector2Int, SpriteRenderer>();
     private Coroutine pawRoutine;
 
     public Material Mat => art != null ? art.unlitMaterial : null;
@@ -31,8 +33,8 @@ public class AnubisTrialView : MonoBehaviour
     public Vector3 CellWorld(Vector2Int c) => transform.TransformPoint(CellLocal(c));
 
     // ================= 만들기 =================
-    public void Build(AnubisTrialArt artSet, AnubisTrialBoard.Cell[,] cells, int[,] pedestal, int w, int h,
-        List<AnubisTrialBoard.TrialObj> objs, int beamY, int fulcrumX, List<Vector2Int> chain)
+    public void Build(AnubisTrialArt artSet, AnubisTrialBoard.Cell[,] cells, bool[,] dark, int[,] pedestal, int w, int h,
+        List<AnubisTrialBoard.TrialObj> objs, int beamY, int fulcrumX, List<Vector2Int> chain, int[,] device)
     {
         art = artSet;
         width = w;
@@ -48,13 +50,26 @@ public class AnubisTrialView : MonoBehaviour
             {
                 var c = new Vector2Int(x, y);
                 AnubisTrialBoard.Cell t = cells[x, y];
+                if (t == AnubisTrialBoard.Cell.Device)
+                {
+                    // [추가] 장치: 벽 자리에 바닥 + 장치 그림 + 은은한 빛
+                    Make(root, "Floor", FloorSprite(x, y), c, GroundLayer, -30, 1f, Color.white);
+                    Make(root, "DeviceGlow", AnubisTrialArt.Circle, c, GroundLayer, -29, 1.4f, new Color(0.5f, 0.85f, 1f, 0.3f));
+                    Sprite ds = art != null && art.device != null ? art.device : AnubisTrialArt.Square;
+                    devices[c] = Make(root, "Device_" + device[x, y], ds, c, ObjectLayer, -2, 0.95f, art != null && art.device != null ? Color.white : new Color(0.4f, 0.7f, 0.9f));
+                    var lab = MakeLabel(root, device[x, y].ToString(), c);
+                    if (lab != null) { lab.transform.localPosition = CellLocal(c) + new Vector3(0f, 0.55f, 0f); lab.color = new Color(0.6f, 0.9f, 1f); }
+                    continue;
+                }
                 if (t == AnubisTrialBoard.Cell.Beam || t == AnubisTrialBoard.Cell.Fulcrum)
                 {
                     // 저울대 아래도 바닥을 깔아 둠
                     Make(root, "Floor", FloorSprite(x, y), c, GroundLayer, -30, 1f, Color.white);
                     continue;
                 }
-                Make(root, $"C{x}_{y}", CellSprite(t, x, y), c, GroundLayer, -30, 1f, CellTint(t));
+                // 어둠 속 확인 지점은 보통 바닥과 같은 색 (길을 미리 알려 주지 않게)
+                AnubisTrialBoard.Cell look = (t == AnubisTrialBoard.Cell.Check && dark[x, y]) ? AnubisTrialBoard.Cell.Floor : t;
+                Make(root, $"C{x}_{y}", CellSprite(look, x, y), c, GroundLayer, -30, 1f, CellTint(look));
                 if (t == AnubisTrialBoard.Cell.Pedestal) DrawPedestal(c, pedestal[x, y]);
                 if (t == AnubisTrialBoard.Cell.Goal) Make(root, "GoalMark", AnubisTrialArt.Outline, c, GroundLayer, -28, 0.9f, new Color(1f, 0.82f, 0.35f, 0.9f));
                 if (t == AnubisTrialBoard.Cell.Lever)
@@ -72,7 +87,7 @@ public class AnubisTrialView : MonoBehaviour
         foreach (var o in objs)
         {
             o.Sr = Make(root, $"{o.Kind}_{o.Index}", ObjSprite(o), o.Cell, ObjectLayer, -1, ObjSize(o), ObjTint(o));
-            o.Label = MakeLabel(o.Sr.transform.parent, o.Weight.ToString(), o.Cell);
+            o.Label = MakeLabel(o.Sr.transform.parent, o.Hidden ? o.Name : o.Weight.ToString(), o.Cell); // [수정] 숨긴 추는 이름만
         }
 
         // ---- 발자국 (미리 만들어 두고 꺼 둠) ----
@@ -111,6 +126,8 @@ public class AnubisTrialView : MonoBehaviour
         }
         paws.Clear();
         leverGlow.Clear();
+        pedestalGhosts.Clear();
+        devices.Clear();
         jackal = null;
         facing = null;
     }
@@ -155,7 +172,7 @@ public class AnubisTrialView : MonoBehaviour
             switch (o.Kind)
             {
                 case AnubisTrialBoard.ObjKind.Jar: s = AnubisTrialArt.Pick(art.jars, o.Index); break;
-                case AnubisTrialBoard.ObjKind.Tablet: s = AnubisTrialArt.Pick(art.tablets, o.Weight - 1); break;
+                case AnubisTrialBoard.ObjKind.Tablet: s = o.Hidden ? (art.load != null ? art.load : null) : AnubisTrialArt.Pick(art.tablets, o.Weight - 1); break;
                 case AnubisTrialBoard.ObjKind.Heart: s = art.heart; break;
                 case AnubisTrialBoard.ObjKind.Feather: s = art.feather; break;
                 case AnubisTrialBoard.ObjKind.Load: s = art.load; break;
@@ -167,6 +184,7 @@ public class AnubisTrialView : MonoBehaviour
 
     private Color ObjTint(AnubisTrialBoard.TrialObj o)
     {
+        if (o.Kind == AnubisTrialBoard.ObjKind.Tablet && o.Hidden) return new Color(0.95f, 0.82f, 0.55f); // [추가] 숨긴 추는 금빛 (고정 짐과 구별)
         if (ObjSprite(o) != AnubisTrialArt.Circle && ObjSprite(o) != AnubisTrialArt.Square) return Color.white;
         switch (o.Kind)
         {
@@ -209,6 +227,21 @@ public class AnubisTrialView : MonoBehaviour
         var g = Make(root, "Ghost", ghost != null ? ghost : AnubisTrialArt.Circle, c, GroundLayer, -28, 0.6f,
             ghost != null ? new Color(1f, 1f, 1f, 0.35f) : new Color(JarColor(jarIndex).r, JarColor(jarIndex).g, JarColor(jarIndex).b, 0.35f));
         g.transform.localPosition += new Vector3(0f, 0.05f, 0f);
+        pedestalGhosts.Add(g);
+    }
+
+    // [추가] 받침의 단지 그림 보이기 (네 아들의 원판을 풀면)
+    public void SetPedestalHints(bool on)
+    {
+        foreach (var g in pedestalGhosts) if (g != null) g.enabled = on;
+    }
+
+    // [추가] 장치를 풀면 켜진 그림으로
+    public void SetDeviceLit(Vector2Int c, bool lit)
+    {
+        if (!devices.TryGetValue(c, out SpriteRenderer sr) || sr == null) return;
+        if (lit && art != null && art.deviceOn != null) { sr.sprite = art.deviceOn; AnubisTrialArt.Fit(sr, 0.95f); }
+        sr.color = lit ? Color.white : sr.color;
     }
 
     private void DrawBeam(AnubisTrialBoard.Cell[,] cells, int w, int beamY, int fulcrumX)

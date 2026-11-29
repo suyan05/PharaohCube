@@ -18,7 +18,12 @@ using UnityEngine;
 [RequireComponent(typeof(AnubisTrialView))]
 public class AnubisTrialBoard : MonoBehaviour
 {
-    public enum Cell { Wall, Void, Floor, Start, Goal, Check, DarkFloor, Fake, ConfTrue, ConfFalse, Beam, Fulcrum, Lever, Pedestal }
+    public enum Cell { Wall, Void, Floor, Start, Goal, Check, DarkFloor, Fake, ConfTrue, ConfFalse, Beam, Fulcrum, Lever, Pedestal, Device }
+
+    // [추가] 판 안의 장치 (마우스 퍼즐). 지도 글자 1~4
+    public const int DevSons = 1, DevRecord = 2, DevWeigh = 3, DevStars = 4;
+    public static readonly string[] DeviceNames = { "", "네 아들의 원판", "망자의 기록 조각", "토트의 저울", "사흐의 별자리 고리" };
+    private static readonly string[] TabletNames = { "앙크", "우제트", "깃털", "스카라베", "갈대", "태양" };
     public enum ObjKind { Jar, Tablet, Heart, Feather, Load }
 
     public class TrialObj
@@ -31,6 +36,8 @@ public class AnubisTrialBoard : MonoBehaviour
         public bool Carried;
         public SpriteRenderer Sr;
         public TextMeshPro Label;
+        public string Name = "";   // [추가] 무게를 숨긴 추의 이름 (앙크, 우제트...)
+        public bool Hidden;        // [추가] true면 무게를 보여 주지 않음 (토트의 저울 장치가 있는 판)
     }
 
     private struct Snap
@@ -108,6 +115,21 @@ public class AnubisTrialBoard : MonoBehaviour
     private int builtSet = -1;
     private int mistakes;
     private int howlLeft;
+    private int wrongJudges;
+    // [추가] 장치
+    private int[,] device;
+    private readonly HashSet<int> devicesIn = new HashSet<int>();
+    private readonly HashSet<int> devicesSolved = new HashSet<int>();
+    private int weighLeft;
+    [Header("[추가] 장치")]
+    [Tooltip("토트의 저울 장치로 달아 볼 수 있는 횟수 (판에 들어올 때마다 다시 채움)")]
+    [Range(1, 10)] [SerializeField] private int weighUses = 5; // 추 4개 순서를 다 알려면 비교 5번이면 충분
+
+    private bool HasDevice(int k) => devicesIn.Contains(k);
+    private bool DeviceDone(int k) => !devicesIn.Contains(k) || devicesSolved.Contains(k);
+    private bool PedestalsShown => DeviceDone(DevSons);
+    private bool RecordShown => DeviceDone(DevRecord);
+    private bool JackalAwake => DeviceDone(DevStars);
     private string lastStepLine;
 
     public AnubisTrialData Data => data;
@@ -168,7 +190,9 @@ public class AnubisTrialBoard : MonoBehaviour
         AnubisTrialVariant v = data.GetVariant(AnubisTrialState.SetIndex);
         if (v == null) { Debug.LogError($"[AnubisTrialBoard] {data.TrialId}: 문제 세트가 없음", this); return; }
         Parse(v);
-        view.Build(art, cells, pedestal, width, height, objs, beamY, fulcrumX, chain);
+        devicesSolved.Clear(); // [추가] 세트가 바뀌면 장치도 처음부터
+        view.Build(art, cells, dark, pedestal, width, height, objs, beamY, fulcrumX, chain, device);
+        view.SetPedestalHints(PedestalsShown);
         builtSet = AnubisTrialState.SetIndex;
         dirty = false;
         Debug.Log($"[AnubisTrialBoard] {data.TrialId} 세트 {AnubisTrialState.SetLabel} 그림 ({width}x{height}, 물건 {objs.Count}, 자칼 길 {chain.Count}칸)", this);
@@ -183,6 +207,8 @@ public class AnubisTrialBoard : MonoBehaviour
         cells = new Cell[width, height];
         dark = new bool[width, height];
         pedestal = new int[width, height];
+        device = new int[width, height];
+        devicesIn.Clear();
         objs.Clear();
         lines.Clear();
         sins.Clear();
@@ -206,7 +232,7 @@ public class AnubisTrialBoard : MonoBehaviour
                     case ' ': c = Cell.Void; break;
                     case 'P': case 'p': c = Cell.Start; startCell = at; break;
                     case 'G': c = Cell.Goal; break;
-                    case 'k': case 'c': c = Cell.Check; break;
+                    case 'k': case ';': c = Cell.Check; break; // ; = 어둠 속 확인 지점 (c는 단지)
                     case ',': c = Cell.DarkFloor; break;
                     case 'x': c = Cell.Fake; break;
                     case 't': c = Cell.ConfTrue; break;
@@ -214,6 +240,7 @@ public class AnubisTrialBoard : MonoBehaviour
                     case '=': c = Cell.Beam; break;
                     case 'F': c = Cell.Fulcrum; fulcrumX = x; beamY = y; break;
                     case 'K': c = Cell.Lever; break;
+                    case '1': case '2': case '3': case '4': c = Cell.Device; device[x, y] = ch - '0'; devicesIn.Add(ch - '0'); break; // [추가] 장치
                     case 'H': c = Cell.Beam; AddObj(ObjKind.Heart, 0, v.heartWeight, at); break;
                     case 'M': c = Cell.Beam; AddObj(ObjKind.Feather, 0, v.featherWeight, at); break;
                     case 'o': c = Cell.Beam; AddObj(ObjKind.Load, load, Weight(v.loadWeights, load, 5), at); load++; break;
@@ -224,17 +251,34 @@ public class AnubisTrialBoard : MonoBehaviour
                         break;
                 }
                 cells[x, y] = c;
-                dark[x, y] = data.DarkAll || ch == ',' || ch == 'x' || ch == 'c' || ch == 'p';
+                dark[x, y] = data.DarkAll || ch == ',' || ch == 'x' || ch == ';' || ch == 'p';
             }
         }
 
         // 고백 칸 글귀 (참 칸 = 참인 글귀, 거짓 칸 = 거짓 글귀). 도전 차수마다 배치가 섞임
         var rnd = new System.Random(AnubisTrialState.Seed + data.TrialId.GetHashCode());
-        bool mixed = data.IsMain;
+        bool mixed = data.MixedLines;
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
                 if (cells[x, y] == Cell.ConfTrue || cells[x, y] == Cell.ConfFalse)
                     lines[new Vector2Int(x, y)] = AnubisConfessions.Pick(cells[x, y] == Cell.ConfTrue, sins, mixed, rnd);
+
+        // [추가] 토트의 저울 장치가 있으면 추의 무게를 숨기고, 어느 추가 몇 kg인지 섞음 (도전마다 다름)
+        if (devicesIn.Contains(DevWeigh))
+        {
+            var tabs = new List<TrialObj>();
+            foreach (var o in objs) if (o.Kind == ObjKind.Tablet) tabs.Add(o);
+            var w = new List<int>();
+            foreach (var o in tabs) w.Add(o.Weight);
+            var wr = new System.Random(AnubisTrialState.Seed * 31 + data.TrialId.GetHashCode());
+            for (int i = w.Count - 1; i > 0; i--) { int j = wr.Next(i + 1); (w[i], w[j]) = (w[j], w[i]); }
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                tabs[i].Weight = w[i];
+                tabs[i].Hidden = true;
+                tabs[i].Name = TabletNames[i % TabletNames.Length];
+            }
+        }
 
         BuildChain();
     }
@@ -332,7 +376,8 @@ public class AnubisTrialBoard : MonoBehaviour
         checkpoint = startCell;
         facingDir = 0;
         seenCheckpoints.Clear();
-        if (data.IsMain && howlLeft <= 0 && mistakes == 0) howlLeft = data.HowlUses;
+        weighLeft = weighUses; // [추가]
+        if (!data.IsMain || (howlLeft <= 0 && mistakes == 0)) howlLeft = data.HowlUses; // 서브는 들어올 때마다 다시 채움
         mover.Attach(this, CellToWorld(playerCell));
         active = true;
 
@@ -421,11 +466,18 @@ public class AnubisTrialBoard : MonoBehaviour
         Cell t = CellAt(next);
 
         if (t == Cell.Lever) { UpdateFacing(); Judge(); return; }
+        if (t == Cell.Device) { UpdateFacing(); OpenDevice(next); return; } // [추가]
 
         TrialObj o = ObjAt(next);
         if (o != null)
         {
             UpdateFacing();
+            if (o.Kind == ObjKind.Jar && !PedestalsShown)
+            {
+                // [추가] 네 아들의 원판을 풀기 전에는 단지가 바닥에 붙어 있음
+                AnubisToast.Show("단지가 바닥에 붙은 듯 꿈쩍하지 않는다. 먼저 네 아들의 원판을 풀자.", 2f);
+                return;
+            }
             if (o.Kind == ObjKind.Jar && CellAt(o.Cell) != Cell.Beam)
             {
                 Vector2Int beyond = next + Dirs[dir];
@@ -523,12 +575,18 @@ public class AnubisTrialBoard : MonoBehaviour
         if (!chainIndex.ContainsKey(at)) return;
         // 서브: 확인 지점에 설 때마다 / 메인: 처음 설 때만 (다시 보려면 Q = 우아스 지팡이)
         if (first || data.HowlUses == 0) ShowSegmentFrom(at);
-        if (entering && data.DarkAll) AnubisToast.Show("자칼이 어둠 속으로 달려간다. 발자국을 기억하라.", 3f);
+        if (entering && data.DarkAll && JackalAwake) AnubisToast.Show("자칼이 어둠 속으로 달려간다. 발자국을 기억하라.", 3f);
     }
 
     private void ShowSegmentFrom(Vector2Int at)
     {
         if (!chainIndex.TryGetValue(at, out int i)) return;
+        if (!JackalAwake)
+        {
+            // [추가] 별자리 고리를 풀기 전에는 자칼이 잠들어 있음
+            AnubisToast.Show("자칼이 잠들어 있다. 옆 벽의 별자리 고리를 맞춰 깨우자.", 2.5f);
+            return;
+        }
         if (i >= chain.Count - 1) return; // 자칼 길의 끝 (밝은 곳)
         var seg = new List<Vector2Int> { chain[i] };
         for (int k = i + 1; k < chain.Count; k++)
@@ -638,8 +696,14 @@ public class AnubisTrialBoard : MonoBehaviour
             BeginFail(left > right ? "저울이 심장 쪽으로 기울었다. 심장이 깃털보다 무겁다." : "저울이 깃털 쪽으로 기울었다. 마아트의 균형이 깨졌다.");
             return;
         }
+        // 서브: 어느 쪽이 무거운지 알려 주지 않고 추를 처음 자리로 (직접 계산해야 풀림)
         GameAudio.Play("sfx_th_wrong", 0.6f);
-        AnubisToast.Show(left > right ? "저울이 왼쪽으로 기울었다. 왼쪽이 더 무겁다." : "저울이 오른쪽으로 기울었다. 오른쪽이 더 무겁다.", 3f);
+        wrongJudges++;
+        AnubisToast.Show("저울이 기울었다. 토트의 추가 모두 처음 자리로 굴러간다.", 3f);
+        Debug.Log($"[AnubisTrialBoard] {data.TrialId} 판결 틀림 {wrongJudges}번 (왼쪽 {left} / 오른쪽 {right})", this);
+        ResetObjects();
+        history.Clear();
+        UpdateHud();
     }
 
     // 오른쪽 + / 왼쪽 - (무게 x 받침점에서 칸 수)
@@ -659,6 +723,7 @@ public class AnubisTrialBoard : MonoBehaviour
 
     private bool AllJarsHome()
     {
+        if (!PedestalsShown) return false;
         bool any = false;
         foreach (var o in objs)
         {
@@ -685,13 +750,14 @@ public class AnubisTrialBoard : MonoBehaviour
             carried.Cell = f;
             view.PlaceObj(carried);
             GameAudio.Play("sfx_th_stone", 0.45f, 1.1f);
-            if (t == Cell.Beam) AnubisToast.Show($"토트의 추({carried.Weight}kg)를 저울대 {Mathf.Abs(f.x - fulcrumX)}칸에 놓았다.", 2f);
+            if (t == Cell.Beam) AnubisToast.Show($"{ObjName(carried)}를 저울대 {Mathf.Abs(f.x - fulcrumX)}칸에 놓았다.", 2f);
             carried = null;
             UpdateHud();
             return;
         }
 
         if (t == Cell.Lever) { Judge(); return; }
+        if (t == Cell.Device) { OpenDevice(f); return; } // [추가]
         TrialObj o = ObjAt(f);
         if (o == null) return;
         if (o.Kind == ObjKind.Tablet)
@@ -712,7 +778,7 @@ public class AnubisTrialBoard : MonoBehaviour
         switch (o.Kind)
         {
             case ObjKind.Jar: return JarNames[Mathf.Clamp(o.Index, 0, 3)];
-            case ObjKind.Tablet: return "토트의 추";
+            case ObjKind.Tablet: return o.Hidden ? $"토트의 추 '{o.Name}'" : "토트의 추";
             case ObjKind.Heart: return "망자의 심장";
             case ObjKind.Feather: return "마아트의 깃털";
             default: return "망자의 짐";
@@ -813,11 +879,12 @@ public class AnubisTrialBoard : MonoBehaviour
         if (!active || IsBusy) return;
         if (chain.Count == 0) return;
         if (!chainIndex.ContainsKey(checkpoint)) { AnubisToast.Show("이곳에서는 자칼을 부를 수 없다.", 1.5f); return; }
+        if (!JackalAwake) { AnubisToast.Show("자칼이 잠들어 있다. 별자리 고리를 먼저 맞추자.", 2f); return; } // [추가]
         if (data.HowlUses > 0)
         {
-            if (howlLeft <= 0) { AnubisToast.Show("우아스 지팡이의 힘이 다했다.", 1.5f); return; }
+            if (howlLeft <= 0) { AnubisToast.Show(data.IsMain ? "우아스 지팡이의 힘이 다했다." : "자칼이 더는 대답하지 않는다. (다시 들어오면 3번)", 1.8f); return; }
             howlLeft--;
-            AnubisToast.Show($"우아스 지팡이를 들자 자칼이 다시 길을 보여 준다. (남은 횟수 {howlLeft})", 2.5f);
+            AnubisToast.Show(data.IsMain ? $"우아스 지팡이를 들자 자칼이 다시 길을 보여 준다. (남은 횟수 {howlLeft})" : $"자칼을 불렀다. (남은 횟수 {howlLeft})", 2.5f);
         }
         ShowSegmentFrom(checkpoint);
         UpdateHud();
@@ -851,6 +918,69 @@ public class AnubisTrialBoard : MonoBehaviour
         busy = false;
         view.SetLeverGlow(0.25f);
         yield return ExitRoutine(true);
+    }
+
+    // ================= [추가] 장치 (마우스 퍼즐) =================
+    private static string WeightText(TrialObj o) => o.Hidden ? "(무게 모름)" : o.Weight + "kg";
+
+    private string TabletWeightSet()
+    {
+        var w = new List<int>();
+        foreach (var o in objs) if (o.Kind == ObjKind.Tablet) w.Add(o.Weight);
+        w.Sort();
+        return string.Join(", ", w) + "kg";
+    }
+
+    private void OpenDevice(Vector2Int at)
+    {
+        if (!active || IsBusy || AnubisTrialDevicePanel.IsOpen) return;
+        int kind = device[at.x, at.y];
+        var panel = AnubisTrialDevicePanel.Get(art != null ? art.font : null);
+        int seed = AnubisTrialState.Seed + kind * 977 + data.TrialId.GetHashCode();
+        Debug.Log($"[AnubisTrialBoard] {data.TrialId} 장치 열기: {DeviceNames[kind]}", this);
+        Action closed = () => { UpdateHud(); };
+        switch (kind)
+        {
+            case DevSons:
+                if (devicesSolved.Contains(kind)) { AnubisToast.Show("원판은 이미 풀렸다. 받침의 그림을 보고 단지를 밀자.", 2f); return; }
+                panel.OpenSons(seed, () => SolveDevice(kind, at), closed);
+                break;
+            case DevRecord:
+                if (devicesSolved.Contains(kind)) { AnubisToast.Show("기록은 이미 맞춰졌다: " + AnubisConfessions.RecordText(sins), 3f); return; }
+                var list = new List<int>(sins);
+                panel.OpenRecord(list.ToArray(), seed, null, () => SolveDevice(kind, at), closed);
+                break;
+            case DevWeigh:
+            {
+                var tabs = new List<TrialObj>();
+                foreach (var o in objs) if (o.Kind == ObjKind.Tablet) tabs.Add(o);
+                var names = new string[tabs.Count];
+                var weights = new int[tabs.Count];
+                for (int i = 0; i < tabs.Count; i++) { names[i] = tabs[i].Name; weights[i] = tabs[i].Weight; }
+                panel.OpenWeigh(names, weights, () => weighLeft, () => weighLeft--, closed);
+                break;
+            }
+            case DevStars:
+                if (devicesSolved.Contains(kind)) { AnubisToast.Show("별자리는 이미 맞춰졌다. 자칼이 깨어 있다.", 2f); return; }
+                panel.OpenStars(seed, () => SolveDevice(kind, at), closed);
+                break;
+        }
+    }
+
+    private void SolveDevice(int kind, Vector2Int at)
+    {
+        devicesSolved.Add(kind);
+        view.SetDeviceLit(at, true);
+        Debug.Log($"[AnubisTrialBoard] {data.TrialId} 장치 풀림: {DeviceNames[kind]}", this);
+        if (kind == DevSons) view.SetPedestalHints(true);
+        if (kind == DevStars && chainIndex.ContainsKey(checkpoint)) StartCoroutine(WakeJackal());
+        UpdateHud();
+    }
+
+    private IEnumerator WakeJackal()
+    {
+        while (AnubisTrialDevicePanel.IsOpen) yield return null; // 창이 닫힌 뒤 달려 나감
+        ShowSegmentFrom(checkpoint);
     }
 
     // ================= 감독(부활)용 =================
@@ -935,7 +1065,7 @@ public class AnubisTrialBoard : MonoBehaviour
         var sb = new StringBuilder();
         sb.Append("<b>").Append(data.DisplayName).Append("</b>  <size=80%>세트 ").Append(AnubisTrialState.SetLabel).Append("</size>\n");
         sb.Append("<size=78%>방향키 이동 - E 들기/놓기/살피기 - Z 되돌리기 - R 다시 - X 나가기");
-        if (chain.Count > 0) sb.Append(data.HowlUses > 0 ? $" - Q 우아스 지팡이({howlLeft})" : " - Q 자칼 다시 부르기");
+        if (chain.Count > 0) sb.Append(data.HowlUses > 0 ? (data.IsMain ? $" - Q 우아스 지팡이({howlLeft})" : $" - Q 자칼 부르기({howlLeft})") : " - Q 자칼 다시 부르기");
         sb.Append("</size>\n");
 
         // 바라보는 칸 / 밟고 있는 칸
@@ -943,8 +1073,9 @@ public class AnubisTrialBoard : MonoBehaviour
         if (lines.TryGetValue(f, out var fl)) sb.Append("<color=#FFE6A0>앞 칸 글귀: ").Append(fl.Text).Append("</color>\n");
         if (lines.TryGetValue(playerCell, out var here)) sb.Append("<size=85%>밟고 있는 칸: ").Append(here.Text).Append("</size>\n");
         TrialObj fo = ObjAt(f);
-        if (fo != null) sb.Append("<size=85%>앞: ").Append(ObjName(fo)).Append(' ').Append(fo.Weight).Append("kg</size>\n");
-        if (carried != null) sb.Append("<size=85%>들고 있음: 토트의 추 ").Append(carried.Weight).Append("kg</size>\n");
+        if (fo != null) sb.Append("<size=85%>앞: ").Append(ObjName(fo)).Append(' ').Append(WeightText(fo)).Append("</size>\n");
+        if (carried != null) sb.Append("<size=85%>들고 있음: ").Append(ObjName(carried)).Append(' ').Append(WeightText(carried)).Append("</size>\n");
+        if (CellAt(f) == Cell.Device) sb.Append("<color=#9FE0FF>앞: ").Append(DeviceNames[device[f.x, f.y]]).Append(devicesSolved.Contains(device[f.x, f.y]) ? " (풀림)" : " - E로 살피기").Append("</color>\n");
 
         switch (data.Kind)
         {
@@ -952,7 +1083,7 @@ public class AnubisTrialBoard : MonoBehaviour
                 sb.Append("<size=85%>제자리에 놓인 단지: ").Append(JarsHomeCount()).Append('/').Append(JarCount()).Append("</size>");
                 break;
             case AnubisTrialKind.Confession:
-                sb.Append("<size=85%>망자의 기록(지은 죄): ").Append(AnubisConfessions.RecordText(sins)).Append("</size>");
+                sb.Append("<size=85%>망자의 기록(지은 죄): ").Append(RecordShown ? AnubisConfessions.RecordText(sins) : "??? (기록 조각 장치를 맞추자)").Append("</size>");
                 break;
             case AnubisTrialKind.Balance:
                 AppendScale(sb);
@@ -962,7 +1093,7 @@ public class AnubisTrialBoard : MonoBehaviour
                 break;
             case AnubisTrialKind.Judgment:
                 sb.Append("<color=#FF9C8A>").Append(GaugeLine()).Append("</color>\n");
-                sb.Append("<size=85%>심장의 기록(지은 죄): ").Append(AnubisConfessions.RecordText(sins)).Append("</size>\n");
+                sb.Append("<size=85%>심장의 기록(지은 죄): ").Append(RecordShown ? AnubisConfessions.RecordText(sins) : "??? (기록 조각 장치를 맞추자)").Append("</size>\n");
                 sb.Append("<size=85%>횃불 빛: ").Append(TorchRadius.ToString("0")).Append("칸").Append(TorchNote()).Append("</size>\n");
                 AppendScale(sb);
                 sb.Append("\n<size=80%>").Append(AmuletLine()).Append("</size>");
@@ -976,6 +1107,7 @@ public class AnubisTrialBoard : MonoBehaviour
         int tablets = 0, placed = 0;
         foreach (var o in objs) if (o.Kind == ObjKind.Tablet) { tablets++; if (!o.Carried && CellAt(o.Cell) == Cell.Beam) placed++; }
         sb.Append("<size=85%>저울대 위 토트의 추: ").Append(placed).Append('/').Append(tablets);
+        if (HasDevice(DevWeigh)) sb.Append("   (추 무게 ").Append(TabletWeightSet()).Append(", 어느 추인지는 토트의 저울로)");
         if (data.IsMain) sb.Append("   저울대 위 단지: ").Append(JarsOnBeam()).Append('/').Append(JarCount());
         sb.Append("</size>");
         if (AnubisSecondChance.Has(AnubisSecondChance.HorusBlessing))
@@ -1077,7 +1209,7 @@ public class AnubisTrialBoard : MonoBehaviour
             case 't': return new Color(0.4f, 0.9f, 0.4f, 0.45f);
             case 'f': return new Color(0.9f, 0.3f, 0.3f, 0.45f);
             case 'x': return new Color(0.8f, 0.2f, 0.6f, 0.45f);
-            case ',': case 'c': case 'p': return new Color(0.3f, 0.3f, 0.6f, 0.45f);
+            case ',': case ';': case 'p': return new Color(0.3f, 0.3f, 0.6f, 0.45f);
             case '=': case 'F': case 'H': case 'M': case 'o': return new Color(0.9f, 0.7f, 0.2f, 0.5f);
             case 'K': case 'G': return new Color(1f, 0.85f, 0.3f, 0.7f);
             default:

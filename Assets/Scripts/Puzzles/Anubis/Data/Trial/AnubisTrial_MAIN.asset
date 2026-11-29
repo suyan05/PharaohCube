@@ -25,61 +25,66 @@ MonoBehaviour:
   rewardItemId: 
   scrollId: 
   darkAll: 0
-  footprintSeconds: 3
+  footprintSeconds: 2.5
   howlUses: 1
+  mixedLines: 1
   maxMistakes: 5
   variants:
   - label: "\uAC00"
     map: '#############
 
-      #==H==F=M===#
+      #==H==F===M=#
 
-      #.....#.....#
+      #...c.#.....#
 
-      #.b.d.#.w.w.#
+      #...b.#.w.w.#
 
-      #a#.#.#.....#
+      #.#d.##.....#
 
-      #.c...#..w..#
+      #..a.##.w.w.#
 
       #........K..#
 
       ######k######
 
-      #ffftftfftft#
+      #ffffftftfff#
 
-      #tfftttffttf#
+      #ftffttfffff#
 
-      #ffffttfffff#
+      #ffffftttttf#
 
-      #fftffttttff#
+      #ffffffffftt#
 
-      #fffffftttff#
+      #fffffffffft#
 
-      #fftttttffff#
+      #ffftffttttt#
 
-      ###k#########
+      #fffftttffft#
+
+      #######k#####
+
+      #     
+      ,    #
+
+      #      ,;xx #
+
+      #  x xxx,,x #
+
+      #  xxx   ,  #
 
       # 
-      ,   xxx  #
+      xx ,,;,xx#
 
-      #  ,,,,,c,,,#
+      #  ,;,,x x  #
 
-      #   xxxxx x,#
+      #xx,xxxx x  #
 
-      # xxx xx  xc#
+      #xx,,;,,,,, #
 
-      #    
-      xxx x,#
-
-      #  xxxx,c,,,#
-
-      #   ,,,,xx  #
-
-      ####p########
+      ##########p##
 
       #############'
-    tabletWeights: 020000000300000004000000
+    tabletWeights: 01000000020000000300000005000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
@@ -89,15 +94,15 @@ MonoBehaviour:
   - label: "\uB098"
     map: '#############
 
-      #==H==F==M==#
+      #H====F===M=#
 
-      #.....#.....#
+      #..b..#.....#
 
-      #.dc..#.w.w.#
+      #.c..a#.w.w.#
 
-      ##....#.....#
+      #..#..#.....#
 
-      #.#b#a#..w..#
+      ##..d##.w.w.#
 
       #........K..#
 
@@ -105,38 +110,42 @@ MonoBehaviour:
 
       #tfftfttftff#
 
-      #tttfttfffff#
+      #ffftfttttff#
 
-      #tfffttttttf#
+      #fftffftttft#
 
-      #fffftftttff#
+      #fffftfttttf#
 
-      #fftttttftff#
+      #ttffffffftt#
 
-      #ftttftffftf#
+      #ftffffffttt#
 
-      ##k##########
+      #tftffftfftt#
 
+      ##########k##
+
+      #   
+      xxx  , #
+
+      #      x,;, #
+
+      # x  ;,,,xx #
+
+      # x,,,xxx   #
+
+      #,;,xxx    
       #
-      , xxxxx   #
 
-      # ,c,,xxx xx#
+      #,xxxxx     #
 
-      #  xx,,c,, x#
+      #,,;,xx     #
 
-      #     xx ,,c#
+      #xxx,,,,    #
 
-      #    
-      xxx  ,#
-
-      #       x,,,#
-
-      #   ,,,,,cxx#
-
-      ####p########
+      #######p#####
 
       #############'
-    tabletWeights: 020000000300000004000000
+    tabletWeights: 01000000020000000300000005000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
@@ -146,54 +155,58 @@ MonoBehaviour:
   - label: "\uB2E4"
     map: '#############
 
-      #==H==F====M#
+      #=H===F====M#
 
       #.....#.....#
 
-      #.bd.a#.w.w.#
+      #..d.b#.w.w.#
 
-      ##c...#.....#
+      #.#a#.#.....#
 
-      #...###..w..#
+      #.c.#.#.w.w.#
 
       #........K..#
 
       ######k######
 
-      #fffffttftft#
+      #fffffttffff#
 
-      #tttfttttftt#
+      #fttfftfffff#
 
-      #tfttfttttft#
+      #fftfftftfff#
 
-      #tfffttftfff#
+      #ffffftttttf#
 
-      #ftffttffftt#
+      #fftfffffftt#
 
-      #tttttffffff#
+      #ffffttffttt#
 
-      #k###########
+      #ttffttttttf#
 
-      #,  
-      x      #
+      #####k#######
 
-      #, xxx xxx x#
+      #x  
+      ,      #
 
-      #c,,,,c,,,,x#
+      #x   ,  x   #
 
-      #    xxx  c #
+      #,,,;, xx   #
 
-      #   
-      xxx,,, #
+      #, xxxxxx   #
 
-      #     xx, x #
+      #;,,,,;,,,xx#
 
-      #  ,,,,,c x #
+      #
+      x xxxxx,xx#
 
-      ###p#########
+      # xxx ,,,;xx#
+
+      # x  ,,     #
+
+      #####p#######
 
       #############'
-    tabletWeights: 020000000300000005000000
+    tabletWeights: 01000000020000000400000006000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4

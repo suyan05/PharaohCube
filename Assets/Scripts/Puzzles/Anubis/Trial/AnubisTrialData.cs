@@ -8,7 +8,7 @@ using UnityEngine;
 // - 지도 글자 (위가 북쪽)
 //   #  벽            (공백) 구덩이(못 감)     .  바닥
 //   P  시작(밝음)      p  시작(어둠)          G  출구(밟으면 통과)
-//   k  확인 지점(밝음)  c  확인 지점(어둠, 자칼이 다음 길을 보여 줌)
+//   k  확인 지점(밝음)  ;  확인 지점(어둠, 자칼이 다음 길을 보여 줌) - 단지 c와 겹치지 않게 ; 를 씀
 //   ,  어둠 속 진짜 바닥  x  어둠 속 가짜 바닥(밟으면 무너짐)
 //   t  참 고백 칸       f  거짓 고백 칸(밟으면 무너짐)
 //   a~d  밀 수 있는 단지  A~D  단지 받침(a는 A에)
@@ -84,6 +84,10 @@ public class AnubisTrialData : ScriptableObject
     [Tooltip("우아스 지팡이(Q)로 발자국을 다시 부르는 횟수 (메인). 0이면 확인 지점을 다시 밟을 때마다 보여 줌")]
     [Range(0, 5)] [SerializeField] private int howlUses = 0;
 
+    [Header("고백 (A2, 메인)")]
+    [Tooltip("켜면 '했다'와 '하지 않았다' 고백이 섞임 (기록에 있는 죄를 '했다'고 하면 참)")]
+    [SerializeField] private bool mixedLines;
+
     [Header("암무트 각성 (메인)")]
     [Tooltip("실수 몇 번이면 심판 실패인지. 0이면 게이지 없음 (서브)")]
     [Range(0, 10)] [SerializeField] private int maxMistakes = 0;
@@ -103,6 +107,7 @@ public class AnubisTrialData : ScriptableObject
     public int HowlUses => howlUses;
     public int MaxMistakes => maxMistakes;
     public bool IsMain => kind == AnubisTrialKind.Judgment;
+    public bool MixedLines => mixedLines || IsMain;
     public int VariantCount => variants != null ? variants.Count : 0;
 
     public AnubisTrialVariant GetVariant(int index)
@@ -114,8 +119,9 @@ public class AnubisTrialData : ScriptableObject
 
 #if UNITY_EDITOR
     public void EditorFill(AnubisTrialKind k, string id, string title, string introText, string controlText,
-        string reward, string scroll, bool dark, float footprint, int howl, int mistakes, List<AnubisTrialVariant> sets)
+        string reward, string scroll, bool dark, float footprint, int howl, int mistakes, bool mixed, List<AnubisTrialVariant> sets)
     {
+        mixedLines = mixed;
         kind = k;
         trialId = id;
         displayName = title;

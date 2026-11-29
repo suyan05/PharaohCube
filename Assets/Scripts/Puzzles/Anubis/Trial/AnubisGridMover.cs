@@ -98,6 +98,7 @@ public class AnubisGridMover : MonoBehaviour
 
         if (PlayerLock.IsLocked || stepping || board.IsBusy) return;
 
+        if (AnubisTrialDevicePanel.IsOpen || AnubisTrialDevicePanel.ClosedFrame == Time.frameCount) return; // [추가] 장치 창을 닫은 그 키는 무시
         if (kb.xKey.wasPressedThisFrame) { board.LeaveByPlayer(); return; }
         if (kb.eKey.wasPressedThisFrame) { board.UseByPlayer(); return; }
         if (kb.rKey.wasPressedThisFrame) { board.ResetByPlayer(); return; }

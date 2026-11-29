@@ -24,6 +24,9 @@ public class AnubisTrialArt : ScriptableObject
     public Sprite beam;
     public Sprite fulcrum;
     public Sprite lever;
+    [Tooltip("[추가] 판 안의 장치 (꺼짐 / 풀림)")]
+    public Sprite device;
+    public Sprite deviceOn;
 
     [Header("자칼 (A-06) / 암무트 (A-07)")]
     public Sprite[] jackalRun;

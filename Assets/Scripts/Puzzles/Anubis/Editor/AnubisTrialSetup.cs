@@ -94,11 +94,13 @@ public static class AnubisTrialSetup
         if (art.beam == null) art.beam = S(P + "A_P2/A_P2_02.png");
         if (art.fulcrum == null) art.fulcrum = S(P + "A_P2/A_P2_01.png");
         if (art.lever == null) art.lever = S(P + "A4/A4_btn_judge.png");
+        if (art.device == null) art.device = S(P + "A_P6/A_P6_01.png");   // [추가] 장치 (꺼짐)
+        if (art.deviceOn == null) art.deviceOn = S(P + "A_P6/A_P6_02.png"); // [추가] 장치 (풀림)
         if (IsEmpty(art.jackalRun)) art.jackalRun = Sprites(A + "A-06-MOVE-01.png", A + "A-06-MOVE-02.png");
         if (art.jackalSignal == null) art.jackalSignal = S(A + "A-06-SIGNAL.png");
         if (IsEmpty(art.ammitIdle)) art.ammitIdle = Sprites(A + "A-07-IDLE-01.png", A + "A-07-IDLE-02.png");
         if (IsEmpty(art.ammitMove)) art.ammitMove = Sprites(A + "A-07-MOVE-01.png", A + "A-07-MOVE-02.png");
-        if (IsEmpty(art.ammitOpen)) art.ammitOpen = Sprites(A + "A-07-SPECIAL-01.png", A + "A-07-SPECIAL-02.png", A + "A-07-SPECIAL.png");
+        if (IsEmpty(art.ammitOpen) || HasBordered(art.ammitOpen)) art.ammitOpen = Sprites(A + "A-07-SPECIAL-01.png", A + "A-07-SPECIAL-02.png"); // A-07-SPECIAL.png는 테두리가 있어 뺌
         if (art.unlitMaterial == null) art.unlitMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitPath);
         if (art.font == null) art.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         EditorUtility.SetDirty(art);
@@ -107,6 +109,12 @@ public static class AnubisTrialSetup
         if (art.font == null) log.Add("경고: MonoplexKR 폰트를 못 찾음 -> 무게 숫자가 안 보임");
         if (IsEmpty(art.jackalRun) || IsEmpty(art.ammitIdle)) log.Add("경고: 예림님 동물 그림(A-06 자칼, A-07 암무트)을 못 찾음 -> 임시 도형으로 나옴 (image/A 그림을 Sprite로 가져왔는지 확인)");
         return art;
+    }
+
+    private static bool HasBordered(Sprite[] a)
+    {
+        foreach (var s in a) if (s != null && (s.name == "A-07-SPECIAL" || (s.texture != null && s.texture.name == "A-07-SPECIAL"))) return true;
+        return false;
     }
 
     private static bool IsEmpty(Sprite[] a)
@@ -151,13 +159,14 @@ public static class AnubisTrialSetup
                 label = AnubisTrialState.SetLabelOf(i),
                 map = Join(AnubisTrialDesigns.A1[i]),
                 scrollText = "방부사의 창고 (세트 " + AnubisTrialState.SetLabelOf(i) + ")\n" +
-                             "흩어진 보물 단지를 같은 그림이 새겨진 받침에 돌려놓아라.\n" +
+                             "흩어진 보물 단지 넷을 같은 그림이 흐리게 새겨진 받침에 돌려놓아라.\n" +
                              "단지는 밀 수만 있고 당길 수 없다. 벽에 붙은 단지는 다시 떼어 낼 수 없으니, 밀기 전에 길을 생각하라.\n" +
-                             "심판의 방에서도 단지는 이렇게 밀어서 저울에 올린다.",
+                             "받침은 입구의 네 아들 원판을 맞춰야 깨어난다. 개코원숭이는 나일이 흘러가는 쪽을, 사람은 나일이 흘러오는 쪽을,\n" +
+                             "자칼은 해가 뜨는 쪽을, 매는 해가 지는 쪽을 지킨다. (나일은 남에서 북으로 흐른다)",
             });
         result[0] = Save("A1", AnubisTrialKind.Canopic, "카노푸스 단지의 방",
-            "카노푸스 단지의 방: 보물 단지를 밀어서 같은 그림의 받침에 올려라. 당길 수는 없다.",
-            ctlMove, AnubisItemIds.GoldJar, "SCROLL_ANUBIS_1", false, 4f, 0, 0, a1, log);
+            "카노푸스 단지의 방: 먼저 입구 옆 네 아들의 원판(E)을 맞춰 받침을 깨워라. 그다음 단지 넷을 밀어 같은 그림의 받침에 올려라.",
+            ctlMove, AnubisItemIds.GoldJar, "SCROLL_ANUBIS_1", false, 4f, 0, 0, false, a1, log);
 
         // ---- A2 42 심판관의 회랑 (밟기) ----
         int[][] a2Sins = { new[] { 0, 1, 4, 8, 12 }, new[] { 2, 3, 5, 9, 13 }, new[] { 1, 6, 7, 10, 11 } };
@@ -169,16 +178,17 @@ public static class AnubisTrialSetup
                 map = Join(AnubisTrialDesigns.A2[i]),
                 sins = a2Sins[i],
                 scrollText = "망자 네페르의 기록 (세트 " + AnubisTrialState.SetLabelOf(i) + ")\n" +
-                             "이 자는 살아서 " + AnubisConfessions.RecordText(a2Sins[i]) + ".\n" +
-                             "42 심판관 앞에서는 참된 고백만이 발을 받쳐 준다. 기록에 없는 죄를 '하지 않았다'고 한 바닥만 밟아라.",
+                             "망자의 기록은 찢어져 회랑 입구의 장치에 흩어져 있다. 앞 조각과 뒤 조각을 맞추면 기록이 된다.\n" +
+                             "42 심판관 앞에서는 참된 고백만이 발을 받쳐 준다. 기록에 있는 죄는 '했다', 없는 죄는 '하지 않았다'고 한 바닥만 밟아라.",
             });
         result[1] = Save("A2", AnubisTrialKind.Confession, "42 심판관의 회랑",
-            "42 심판관의 회랑: 바라보는 칸의 고백이 왼쪽 위에 보인다. 망자의 기록과 맞는 참된 고백만 밟아라.",
-            ctlMove, AnubisItemIds.ClayPot, "SCROLL_ANUBIS_2", false, 4f, 0, 0, a2, log);
+            "42 심판관의 회랑: 입구 옆 기록 조각 장치(E)로 망자의 기록부터 맞춰라. 바라보는 칸의 고백이 왼쪽 위에 보인다. 거짓을 밟으면 처음으로 떨어진다.",
+            ctlMove, AnubisItemIds.ClayPot, "SCROLL_ANUBIS_2", false, 4f, 0, 0, true, a2, log);
 
         // ---- A3 저울추의 방 (나르고 놓기) ----
-        int[][] a3Tablets = { new[] { 1, 2, 3 }, new[] { 1, 2, 3 }, new[] { 2, 3, 4 } };
-        int[] a3Load = { 6, 5, 6 };
+        // 추 4개 + 고정 짐 2개 (왼쪽 짐, 오른쪽 짐 순서). 정답 1 / 1 / 2가지
+        int[][] a3Tablets = { new[] { 1, 2, 3, 4 }, new[] { 1, 2, 3, 4 }, new[] { 2, 4, 5, 6 } };
+        int[][] a3Load = { new[] { 7, 1 }, new[] { 8, 2 }, new[] { 8, 1 } };
         var a3 = new List<AnubisTrialVariant>();
         for (int i = 0; i < 3; i++)
             a3.Add(new AnubisTrialVariant
@@ -186,15 +196,17 @@ public static class AnubisTrialSetup
                 label = AnubisTrialState.SetLabelOf(i),
                 map = Join(AnubisTrialDesigns.A3[i]),
                 tabletWeights = a3Tablets[i],
-                loadWeights = new[] { a3Load[i] },
+                loadWeights = a3Load[i],
                 scrollText = "토트의 저울 (세트 " + AnubisTrialState.SetLabelOf(i) + ")\n" +
                              "저울대는 무게만 보지 않는다. 무게 x 받침점에서 떨어진 칸 수가 양쪽 같아야 수평이 된다.\n" +
-                             "토트의 추는 모두 저울대에 올려야 하며, 한 칸에는 하나만 놓인다. 수평이 되었다고 믿을 때 레버를 당겨라.",
+                             "토트의 추는 모두 저울대에 올려야 하며, 한 칸에는 하나만 놓인다. 양쪽 끝의 짐도 잊지 마라.\n" +
+                             "추는 생김새가 같아 무게를 알 수 없다. 입구 옆 토트의 저울(E)로 서로 달아 보아 어느 추가 몇 kg인지 밝혀라.\n" +
+                             "틀리면 추가 모두 처음 자리로 굴러간다. 당기기 전에 계산하라.",
             });
         result[2] = Save("A3", AnubisTrialKind.Balance, "저울추의 방",
-            "저울추의 방: E로 토트의 추를 들어 저울대에 놓아라. 무게 x 칸 수가 양쪽 같아지면 가운데 레버를 당겨라.",
+            "저울추의 방: 추 넷은 무게가 숨겨져 있다. 입구 옆 토트의 저울(E)로 달아 보고, E로 추를 들어 저울대에 놓아라. 양쪽이 같아지면 레버.",
             "방향키 이동, E 들기/놓기, 레버에 부딪히기 = 판결, Z 되돌리기, R 처음으로, X 나가기",
-            AnubisItemIds.Obsidian, "SCROLL_ANUBIS_3", false, 4f, 0, 0, a3, log);
+            AnubisItemIds.Obsidian, "SCROLL_ANUBIS_3", false, 4f, 0, 0, false, a3, log);
 
         // ---- A4 자칼의 길 (어둠) ----
         var a4 = new List<AnubisTrialVariant>();
@@ -205,16 +217,17 @@ public static class AnubisTrialSetup
                 map = Join(AnubisTrialDesigns.A4[i]),
                 scrollText = "자칼의 길 (세트 " + AnubisTrialState.SetLabelOf(i) + ")\n" +
                              "두아트의 어둠에서는 아누비스의 자칼만이 길을 안다. 갈림길마다 자칼이 한 번 앞서 달린다.\n" +
-                             "빛나는 발자국은 곧 사라진다. 자칼이 밟지 않은 바닥은 무너진다. 횃불이 밝을수록 멀리 보인다.",
+                             "자칼은 잠들어 있다. 입구 옆 사흐의 별자리 고리(E)를 맞춰야 깨어난다.\n" +
+                             "빛나는 발자국은 곧 사라진다. 자칼은 세 번까지만 다시 불러 준다. 자칼이 밟지 않은 바닥은 무너진다. 횃불이 밝을수록 멀리 보인다.",
             });
         result[3] = Save("A4", AnubisTrialKind.JackalPath, "자칼의 길",
-            "자칼의 길: 횃불 빛만큼만 보인다. 확인 지점에서 자칼이 다음 길을 보여 준다. 발자국을 기억하라.",
-            "방향키 이동, Q 자칼 다시 부르기, R 확인 지점으로, X 나가기",
-            AnubisItemIds.BronzeBowl, "SCROLL_ANUBIS_4", true, 4f, 0, 0, a4, log);
+            "자칼의 길: 먼저 입구 옆 별자리 고리(E)로 잠든 자칼을 깨워라. 확인 지점에서 자칼이 다음 길을 보여 준다. 발자국을 기억하라.",
+            "방향키 이동, Q 자칼 부르기(3번), R 확인 지점으로, X 나가기",
+            AnubisItemIds.BronzeBowl, "SCROLL_ANUBIS_4", true, 2.5f, 3, 0, false, a4, log);
 
         // ---- 메인 두 진리의 방 ----
         int[][] mSins = { new[] { 0, 3, 6, 9, 11 }, new[] { 1, 4, 7, 10, 13 }, new[] { 2, 5, 8, 12, 0 } };
-        int[][] mTablets = { new[] { 2, 3, 4 }, new[] { 2, 3, 4 }, new[] { 2, 3, 5 } };
+        int[][] mTablets = { new[] { 1, 2, 3, 5 }, new[] { 1, 2, 3, 5 }, new[] { 1, 2, 4, 6 } };
         var m = new List<AnubisTrialVariant>();
         for (int i = 0; i < 3; i++)
             m.Add(new AnubisTrialVariant
@@ -228,16 +241,16 @@ public static class AnubisTrialSetup
                 featherWeight = 1,
             });
         result[4] = Save("MAIN", AnubisTrialKind.Judgment, "두 진리의 방",
-            "두 진리의 방: 자칼의 어둠 -> 진실의 바닥 -> 심장의 저울. 실수할 때마다 암무트가 깨어난다. 다섯 번이면 끝이다.",
+            "두 진리의 방: 별자리로 자칼을 깨워 어둠을 지나고, 기록을 맞춰 진실의 바닥을 건너고, 토트의 저울로 추를 재어 심장의 저울을 맞춰라. 실수 다섯 번이면 끝이다.",
             "방향키 이동, E 들기/놓기, Q 우아스 지팡이, Z 되돌리기, R 확인 지점으로, X 나가기",
-            "", "", false, 3f, 1, 5, m, log);
+            "", "", false, 2.5f, 1, 5, true, m, log);
         return result;
     }
 
     private static string Join(string[] rows) => string.Join("\n", rows);
 
     private static AnubisTrialData Save(string id, AnubisTrialKind kind, string title, string intro, string controls,
-        string reward, string scroll, bool dark, float footprint, int howl, int mistakes, List<AnubisTrialVariant> sets, List<string> log)
+        string reward, string scroll, bool dark, float footprint, int howl, int mistakes, bool mixed, List<AnubisTrialVariant> sets, List<string> log)
     {
         string path = $"{DataFolder}/AnubisTrial_{id}.asset";
         var d = AssetDatabase.LoadAssetAtPath<AnubisTrialData>(path);
@@ -247,7 +260,7 @@ public static class AnubisTrialSetup
             d = ScriptableObject.CreateInstance<AnubisTrialData>();
             AssetDatabase.CreateAsset(d, path);
         }
-        d.EditorFill(kind, id, title, intro, controls, reward, scroll, dark, footprint, howl, mistakes, sets);
+        d.EditorFill(kind, id, title, intro, controls, reward, scroll, dark, footprint, howl, mistakes, mixed, sets);
         EditorUtility.SetDirty(d);
         log.Add((made ? "데이터 만듦: " : "데이터 새로 씀: ") + path);
         return d;
