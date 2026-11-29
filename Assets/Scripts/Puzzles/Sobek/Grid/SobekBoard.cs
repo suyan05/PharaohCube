@@ -14,7 +14,7 @@ using UnityEngine.Events;
 //     섬 회전·물 높이 애니메이션 / 알이 물에 빠지면 처음으로가 아니라 그 수만 취소
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SobekBoardView))]
-public class SobekBoard : MonoBehaviour
+public class SobekBoard : MonoBehaviour, IAnimalHintSource // [수정] 악어 힌트
 {
     [Header("퍼즐 데이터")]
     [SerializeField] private SobekBoardData data;
@@ -75,6 +75,28 @@ public class SobekBoard : MonoBehaviour
     public SobekBoardLogic Logic => logic;
     public bool IsActive => active;
     public bool IsBusy => busy || (mover != null && mover.IsStepping);
+
+    // ================= [추가] 악어 힌트 (H) =================
+    private static readonly string[] DirWords = { "위", "오른쪽", "아래", "왼쪽" };
+    public bool HintActive => active && !solved;
+    public string HintKey => data != null ? data.DisplayName : name;
+
+    public string GetHint(int stage)
+    {
+        if (data == null || logic == null) return null;
+        if (stage == 0) return string.IsNullOrEmpty(data.Intro) ? null : "케프리: " + data.Intro;
+        if (stage == 1 && !string.IsNullOrEmpty(data.Hint)) return "케프리: " + data.Hint;
+        if (IsBusy) return "케프리: 물이 잠잠해질 때까지 잠깐 기다리자.";
+
+        List<int> path = logic.Solve(200000); // 지금 상태에서 최단 길 (상태는 그대로 돌려놓음)
+        if (path == null) return "케프리: 지금 상태로는 강을 건널 수 없어. Z로 되돌리거나 R로 처음부터 하자.";
+        int show = stage == 1 ? 1 : Mathf.Min(5, path.Count);
+        var sb = new System.Text.StringBuilder("케프리: ");
+        sb.Append(stage == 1 ? "먼저 " : "다음 걸음 - ");
+        for (int i = 0; i < show; i++) { if (i > 0) sb.Append(", "); sb.Append(DirWords[path[i]]); }
+        sb.Append(stage == 1 ? " 쪽으로 가 보자." : $"  (끝까지 {path.Count}걸음)");
+        return sb.ToString();
+    }
     public bool IsSolved => solved || (data != null && !string.IsNullOrEmpty(data.ClearFlag) && HasFlag(data.ClearFlag));
     public float TimeLeft => timeLeft;
 
@@ -273,6 +295,7 @@ public class SobekBoard : MonoBehaviour
             // 바로 알려 주지 않음: 오래 막혀 있을 때만 조용히 알림
             if (deadlockNoticeDelay > 0f) StartCoroutine(LateDeadlockNotice(logic.StateKey()));
         }
+        AnimalHint.ReportFail(HintKey); // [추가] 막힘도 실패로 셈
         Debug.Log($"[SobekBoard] {data.DisplayName}: 막힌 상태 감지", this);
     }
 
@@ -359,8 +382,8 @@ public class SobekBoard : MonoBehaviour
         if (hud == null || !active) return;
         var sb = new System.Text.StringBuilder();
         sb.Append("<b>").Append(data.DisplayName).Append("</b>\n");
-        sb.Append("<size=80%>방향키 이동 · <color=#FFD27A>Z</color> 되돌리기 · <color=#FFD27A>R</color> 처음으로");
-        if (data.AllowExit) sb.Append(" · 판 밖으로 걸으면 나가기");
+        sb.Append("<size=80%>방향키 이동 - <color=#FFD27A>Z</color> 되돌리기 - <color=#FFD27A>R</color> 처음으로 - <color=#FFD27A>H</color> 힌트"); // [수정] H 안내 추가
+        if (data.AllowExit) sb.Append(" - 판 밖으로 걸으면 나가기");
         sb.Append("</size>\n<size=85%>걸음 ").Append(steps);
         if (logic.Spec.LevelCount > 1)
         {
@@ -393,6 +416,7 @@ public class SobekBoard : MonoBehaviour
         if (timeLeft <= 0f)
         {
             AnubisToast.Show("횃불이 꺼졌다... 이 구역을 처음부터.", 2.5f);
+            AnimalHint.ReportFail(HintKey); // [추가]
             ResetBoard();
         }
     }
@@ -404,6 +428,7 @@ public class SobekBoard : MonoBehaviour
         solved = true;
         if (!string.IsNullOrEmpty(data.ClearFlag) && GameManager.Instance != null) GameManager.Instance.SetFlag(data.ClearFlag);
         Shake(0.4f, 0.1f);
+        RoomSolveFx.Play(0f); // [추가] 공통 성공 소리 + 번쩍 (흔들림은 위에서 이미 함)
         Debug.Log($"[SobekBoard] {data.DisplayName} 클리어 ({steps}걸음)", this);
 
         if (!string.IsNullOrEmpty(data.RewardItemId))

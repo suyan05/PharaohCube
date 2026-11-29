@@ -15,7 +15,7 @@ using UnityEngine.InputSystem;
 // [추가] 그림: 블록 무늬(돌·통나무 뗏목·악어 등), 무늬 있는 물, 퍼즐마다 배경 그림 (Resources/Sobek/Illusion/)
 // [추가] 플레이어 그림이 걸을 때 앞/뒤 모습으로 걸음 (Tools/Sobek/6 메뉴가 플레이어 그림을 넣어 줌)
 // [추가] 섬이 돌거나 악어 다리가 움직일 때 화면 흔들림, 물이 차오르면 배경의 물도 같이 차오름
-public class SobekIllusionBoard : MonoBehaviour
+public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] 악어 힌트
 {
     [Header("데이터 · 연결")]
     [SerializeField] private SobekIllusionLevel level;
@@ -115,6 +115,48 @@ public class SobekIllusionBoard : MonoBehaviour
     public bool InputLocked { get; set; }
     public bool IsCleared => cleared;
     public SobekIllusionLevel Level => level;
+
+    // ================= [추가] 악어 힌트 (H) =================
+    public bool HintActive => graph != null && !cleared;
+    public string HintKey => level != null ? level.DisplayName : name;
+
+    public string GetHint(int stage)
+    {
+        if (model == null) return null;
+        if (stage == 0)
+            return "케프리: " + (string.IsNullOrEmpty(level.Intro) ? "끊어진 길도 신전을 돌려 화면에서 맞닿게 하면 이어져." : level.Intro);
+        if (Busy || yaw < 0 || cameraRig.IsRotating) return "케프리: 신전이 멈출 때까지 잠깐 기다리자.";
+
+        List<SobekIllusionModel.Step> path = model.SolveFrom(cell, yaw, mechStates, out int states, 200000);
+        if (path == null || path.Count < 2) return "케프리: 지금 상태로는 길이 없어. Z로 되돌리거나 R로 처음부터 하자.";
+        Debug.Log($"[SobekIllusionBoard] 힌트 계산: 남은 행동 {path.Count - 1}개 (상태 {states}개 탐색)", this);
+
+        // 첫 행동이 회전이면 어느 쪽인지
+        string turn = null;
+        int i = 1;
+        while (i < path.Count && path[i].action == "rotate")
+        {
+            if (turn == null) turn = path[i].yaw == ((path[i - 1].yaw + 1) & 3) ? "E" : "Q";
+            i++;
+        }
+        // 회전 뒤 이어서 걷는 마지막 칸 (발판을 밟으면 거기서 멈추니까 그 칸까지)
+        Vector3Int target = cell;
+        for (; i < path.Count && path[i].action != "rotate"; i++)
+        {
+            target = path[i].cell;
+            if (path[i].action.Contains("plate")) break;
+        }
+
+        if (stage == 1)
+            return turn != null
+                ? $"케프리: 먼저 신전을 <color=#FFD27A>{turn}</color> 쪽으로 돌려 보자. 새로 이어지는 길이 보일 거야."
+                : "케프리: 이 각도 그대로 걸어갈 곳이 있어. 빛나는 길 끝을 살펴보자.";
+
+        Flash(target, new Color(1f, 0.85f, 0.3f, 0.85f), 3f);
+        return turn != null
+            ? $"케프리: <color=#FFD27A>{turn}</color> 쪽으로 돌린 뒤, 악어가 가리킨 금빛 칸을 눌러 보자."
+            : "케프리: 악어가 가리킨 금빛 칸을 눌러 보자.";
+    }
 
     private void Start()
     {
@@ -659,6 +701,7 @@ public class SobekIllusionBoard : MonoBehaviour
     {
         cleared = true;
         Flash(level.Goal, new Color(1f, 0.9f, 0.4f, 0.8f), 1.2f);
+        RoomSolveFx.Play(0f); // [추가] 공통 성공 소리 + 번쩍 (카메라는 착시 카메라라 흔들지 않음)
         Debug.Log($"[SobekIllusionBoard] {level.DisplayName} 클리어! 걸음 {steps} · 회전 {turns}", this);
         if (!string.IsNullOrEmpty(clearMessage)) AnubisToast.Show(clearMessage, 3f);
         UpdateHud();
@@ -714,7 +757,7 @@ public class SobekIllusionBoard : MonoBehaviour
         if (level == null || !isActiveAndEnabled) return;
         var sb = new System.Text.StringBuilder();
         sb.Append("<b>").Append(hudPrefix).Append(level.DisplayName).Append("</b>\n");
-        sb.Append("<size=80%>드래그 / <color=#FFD27A>Q E</color> 신전 돌리기 · <color=#FFD27A>클릭</color> 이동 · <color=#FFD27A>Z</color> 되돌리기 · <color=#FFD27A>R</color> 처음으로 · <color=#FFD27A>Esc</color> 나가기</size>\n");
+        sb.Append("<size=80%>드래그 / <color=#FFD27A>Q E</color> 신전 돌리기 - <color=#FFD27A>클릭</color> 이동 - <color=#FFD27A>Z</color> 되돌리기 - <color=#FFD27A>R</color> 처음으로 - <color=#FFD27A>H</color> 힌트 - <color=#FFD27A>Esc</color> 나가기</size>\n"); // [수정] H 안내
         if (model != null && model.Mechs.Count > 0)
         {
             sb.Append("<size=75%>발판: ");

@@ -155,9 +155,13 @@ public class SobekIllusionModel
 
     // 상태 = (칸, 카메라 각도, 장치 상태들). 한 번의 행동 = 회전 ±90° / 한 칸 걷기(발판이면 장치 작동 포함)
     public List<Step> Solve(int startYaw, out int states, int maxStates = 400000, int frozenMech = -1)
+        => SolveFrom(Start, startYaw, StartStates(), out states, maxStates, frozenMech);
+
+    // [추가] 지금 칸, 각도, 장치 상태에서 시작 (악어 힌트용)
+    public List<Step> SolveFrom(Vector3Int fromCell, int fromYaw, int[] fromStates, out int states, int maxStates = 400000, int frozenMech = -1)
     {
-        int[] st0 = StartStates();
-        var startNode = new Node(Start, startYaw, st0);
+        int[] st0 = (int[])fromStates.Clone();
+        var startNode = new Node(fromCell, fromYaw, st0);
         var prev = new Dictionary<Node, (Node from, string act)> { [startNode] = (startNode, "") };
         var q = new Queue<Node>();
         q.Enqueue(startNode);
