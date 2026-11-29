@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -105,6 +106,16 @@ public static class ThothState
         int n = 0;
         for (int i = 0; i < ThothFrescoData.PieceCount; i++) if (OwnsPiece(fresco, i)) n++;
         return n;
+    }
+
+    // [리팩토링] 물건마다 따로 갖고 있던 '대사만 하는 짧은 연출'을 하나로 (책상, 달 시계, 문, 홈, 글자판)
+    // 연출 중엔 ThothState.Busy가 E를 막아서 따로 busy 깃발이 필요 없음
+    public static IEnumerator Talk(DialogueLine[] lines)
+    {
+        if (lines == null || lines.Length == 0) yield break;
+        Cine.Begin(false);
+        yield return Cine.Say(lines);
+        Cine.End();
     }
 
     public static DialogueLine[] Lines(params string[] speakerAndText)

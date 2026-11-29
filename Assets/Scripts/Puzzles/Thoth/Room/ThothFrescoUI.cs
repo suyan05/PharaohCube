@@ -121,6 +121,7 @@ public class ThothFrescoUI : ThothPanel
                 CheckSolved();
                 return;
             }
+            if (WrongSpot(p)) FailHint.Report("ThothFresco"); // [추가] 뒤집힌 채 제자리에 놓거나 남의 자리에 놓으면 1번 틀림
             if (OnBoard(p.Pos)) p.StayLoose();
             else p.ReturnHome();
         }
@@ -128,6 +129,18 @@ public class ThothFrescoUI : ThothPanel
         {
             Debug.LogError($"[벽화 맞추기] 조각 놓기 오류: {e}");
         }
+    }
+
+    // 뒤집힌 채로 제자리 근처 / 다른 조각 자리 근처에 놓음 (판 위 아무 데나 둔 건 안 셈)
+    private bool WrongSpot(ThothFrescoPiece p)
+    {
+        if (Vector2.Distance(p.Pos, p.Target) <= SnapDistance) return p.Rotated;
+        foreach (ThothFrescoPiece other in pieces)
+        {
+            if (other == null || other == p) continue;
+            if (Vector2.Distance(p.Pos, other.Target) <= SnapDistance) return true;
+        }
+        return false;
     }
 
     private static bool OnBoard(Vector2 pos)

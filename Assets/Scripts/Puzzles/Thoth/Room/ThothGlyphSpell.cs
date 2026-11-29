@@ -26,6 +26,7 @@ public class ThothGlyphSpell : MonoBehaviour
     private GameObject hud;
     private Transform player;
     private int progress;
+    private float nextFind;
     private bool busy;
 
     public static string KoreanName(string glyph)
@@ -86,8 +87,9 @@ public class ThothGlyphSpell : MonoBehaviour
     private void Update()
     {
         if (hud == null) return;
-        if (player == null)
+        if (player == null && Time.unscaledTime >= nextFind) // [최적화] 0.5초마다만 찾음
         {
+            nextFind = Time.unscaledTime + 0.5f;
             PlayerController2D p = FindFirstObjectByType<PlayerController2D>();
             if (p != null) player = p.transform;
         }
@@ -101,7 +103,7 @@ public class ThothGlyphSpell : MonoBehaviour
         try
         {
             if (busy || ThothState.Has(ThothIds.SpellDone)) return;
-            if (!ThothState.Has(ThothIds.FrescoDone("C"))) { Cine.Run(Talk(ThothLines.PlateSleeping)); return; }
+            if (!ThothState.Has(ThothIds.FrescoDone("C"))) { Cine.Run(ThothState.Talk(ThothLines.PlateSleeping)); return; }
             if (plate.Lit) return;
             if (plate.Glyph == Order[progress]) Advance(plate);
             else StartCoroutine(Wrong());
@@ -131,6 +133,7 @@ public class ThothGlyphSpell : MonoBehaviour
     {
         busy = true;
         GameAudio.Play("sfx_th_wrong", 0.8f);
+        FailHint.Report("ThothGlyphSpell"); // [추가] 3번 틀리면 케프리 힌트
         CineCamera.Shake(0.35f, 0.12f);
         ResetAll();
         Cine.Begin(false);
@@ -153,14 +156,5 @@ public class ThothGlyphSpell : MonoBehaviour
         foreach (ThothGlyphPlate p in plates) if (p != null) p.SetLit(true);
         Sprite done = ThothState.Art("World/TH_Spell_Panel_Done");
         if (panelArt != null && done != null) panelArt.sprite = done;
-    }
-
-    private IEnumerator Talk(DialogueLine[] lines)
-    {
-        busy = true;
-        Cine.Begin(false);
-        yield return Cine.Say(lines);
-        Cine.End();
-        busy = false;
     }
 }

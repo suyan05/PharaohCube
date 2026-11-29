@@ -54,8 +54,8 @@ public class ThothMoonDial : ThothPanel, IInteractable
         {
             if (busy || IsOpen || ThothState.Busy) return;
             if (ThothState.Has(ThothIds.DialDone) && !ThothState.HasItem(ThothIds.MoonFrag(2))) Cine.Run(TakeHiddenFrag());
-            else if (ThothState.Has(ThothIds.DialDone)) Cine.Run(Talk(ThothLines.DialAgain));
-            else if (!ThothState.Has(ThothIds.DeskDone)) Cine.Run(Talk(ThothLines.DialLocked));
+            else if (ThothState.Has(ThothIds.DialDone)) Cine.Run(ThothState.Talk(ThothLines.DialAgain));
+            else if (!ThothState.Has(ThothIds.DeskDone)) Cine.Run(ThothState.Talk(ThothLines.DialLocked));
             else OpenPanel();
         }
         catch (Exception e)
@@ -64,14 +64,6 @@ public class ThothMoonDial : ThothPanel, IInteractable
         }
     }
 
-    private IEnumerator Talk(DialogueLine[] lines)
-    {
-        busy = true;
-        Cine.Begin(false);
-        yield return Cine.Say(lines);
-        Cine.End();
-        busy = false;
-    }
 
     // [추가] 숨은 달 조각(2): 다 맞춘 뒤 다시 들여다본 사람만 찾음 (안내 없음)
     private IEnumerator TakeHiddenFrag()
@@ -208,8 +200,9 @@ public class ThothMoonDial : ThothPanel, IInteractable
             if (holes[i] == 0) empty++;
             else if (holes[i] == Answer[i]) right++;
         }
-        if (empty > 0) Fail(ThothLines.DialNotFull);
-        else if (right < 7) Fail(++wrongTries >= 3 ? ThothLines.DialWrong(right) : ThothLines.DialWrongVague); // [수정] 난이도
+        if (empty > 0) { Fail(ThothLines.DialNotFull); return; }
+        if (right < 7 || needleStep != NeedleAnswer) FailHint.Report("ThothMoonDial"); // [추가] 다 끼우고 틀렸을 때만 1번 틀림 (빈 구멍은 안 셈)
+        if (right < 7) Fail(++wrongTries >= 3 ? ThothLines.DialWrong(right) : ThothLines.DialWrongVague); // [수정] 난이도
         else if (needleStep != NeedleAnswer) Fail(ThothLines.DialNeedle);
         else StartCoroutine(Solve());
     }
