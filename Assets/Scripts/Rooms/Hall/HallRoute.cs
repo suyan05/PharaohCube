@@ -27,7 +27,10 @@ public class HallRoute
 
     public static HallRoute[] Defaults()
     {
-        return new[] { Ra(), Bastet(), Thoth(), Horus(), Sobek(), Anubis() }; // [수정] 소베크 추가 / [추가] 토트 (바스테트 -> 토트 -> 호루스) / [추가] 아누비스 (마지막 면)
+        // [수정] 빌드 오류: HallTempDirector의 routes 칸 기본값(필드 초기화)에서 불려서
+        //        Application.CanStreamedLevelBeLoaded를 쓰면 안 됨 -> 여기서는 씬 확인 없는 BastetToHorus
+        //        토트 씬이 있으면 Awake의 Sync -> RouteBastetToThoth가 바스테트 다음 문을 토트로 바꿔 줌
+        return new[] { Ra(), BastetToHorus(), Thoth(), Horus(), Sobek(), Anubis() }; // [수정] 소베크 추가 / [추가] 토트 (바스테트 -> 토트 -> 호루스) / [추가] 아누비스 (마지막 면)
     }
 
     // [추가] 씬에 저장된 Routes 칸(예전 기본값)을 지금 순서에 맞춤 (HallTempDirector.Awake에서 부름, 씬 파일은 안 바뀜)
@@ -106,9 +109,16 @@ public class HallRoute
     private const string AnubisScene = "Puzzle_Test_Anubis_Tilemap";
 
     // [수정] 바스테트를 끝내고 돌아오면 -> 토트의 방 (토트 씬이 빌드 목록에 없으면 예전처럼 호루스의 방)
+    // (Awake 이후에만 부름: Sync -> RouteBastetToThoth)
     private static HallRoute Bastet()
     {
         if (Application.CanStreamedLevelBeLoaded(ThothIds.Scene)) return BastetToThoth();
+        return BastetToHorus();
+    }
+
+    // 씬 확인 없이 만드는 바스테트 경로 (토트 씬이 없을 때 = 예전처럼 호루스의 방)
+    private static HallRoute BastetToHorus()
+    {
         return new HallRoute
         {
             god = "바스테트",

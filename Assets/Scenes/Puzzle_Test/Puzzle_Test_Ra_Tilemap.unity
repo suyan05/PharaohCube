@@ -284,12 +284,21 @@ MonoBehaviour:
   roomTorches:
   - {fileID: 417690089}
   lightRadius: 6.5
+  alwaysLensDecode: 0
+  lensItem: TOOL_LENS
   darkLines:
   - speaker: "\uB098"
     text: "\uB108\uBB34 \uC5B4\uB450\uC6CC\uC11C \uAE00\uC528\uAC00 \uBCF4\uC774\uC9C0
       \uC54A\uB294\uB2E4. \uC774 \uBC29 \uBCBD \uD683\uBD88\uBD80\uD130 \uBC1D\uD788\uC790."
     portrait: {fileID: 0}
   lensDecodeAtNight: 1
+  requiredFlag: 
+  notYetLines:
+  - speaker: "\uB098"
+    text: "\uAE00\uC790\uAC00 \uC544\uC9C1 \uD76C\uBBF8\uD558\uAC8C \uC7A0\uB4E4\uC5B4
+      \uC788\uB2E4... \uC9C0\uAE08\uC740 \uC77D\uD788\uC9C0 \uC54A\uC544. \uB2E4\uB978
+      \uACF3\uBD80\uD130 \uAC00 \uBCF4\uC790."
+    portrait: {fileID: 0}
 --- !u!1 &9429616
 GameObject:
   m_ObjectHideFlags: 0
@@ -8097,12 +8106,21 @@ MonoBehaviour:
   roomTorches:
   - {fileID: 161180812}
   lightRadius: 6.5
+  alwaysLensDecode: 0
+  lensItem: TOOL_LENS
   darkLines:
   - speaker: "\uB098"
     text: "\uB108\uBB34 \uC5B4\uB450\uC6CC\uC11C \uAE00\uC528\uAC00 \uBCF4\uC774\uC9C0
       \uC54A\uB294\uB2E4. \uC774 \uBC29 \uBCBD \uD683\uBD88\uBD80\uD130 \uBC1D\uD788\uC790."
     portrait: {fileID: 0}
   lensDecodeAtNight: 1
+  requiredFlag: 
+  notYetLines:
+  - speaker: "\uB098"
+    text: "\uAE00\uC790\uAC00 \uC544\uC9C1 \uD76C\uBBF8\uD558\uAC8C \uC7A0\uB4E4\uC5B4
+      \uC788\uB2E4... \uC9C0\uAE08\uC740 \uC77D\uD788\uC9C0 \uC54A\uC544. \uB2E4\uB978
+      \uACF3\uBD80\uD130 \uAC00 \uBCF4\uC790."
+    portrait: {fileID: 0}
 --- !u!1 &378069800
 GameObject:
   m_ObjectHideFlags: 0
@@ -8738,12 +8756,21 @@ MonoBehaviour:
   roomTorches:
   - {fileID: 1245815527}
   lightRadius: 6.5
+  alwaysLensDecode: 0
+  lensItem: TOOL_LENS
   darkLines:
   - speaker: "\uB098"
     text: "\uB108\uBB34 \uC5B4\uB450\uC6CC\uC11C \uAE00\uC528\uAC00 \uBCF4\uC774\uC9C0
       \uC54A\uB294\uB2E4. \uC774 \uBC29 \uBCBD \uD683\uBD88\uBD80\uD130 \uBC1D\uD788\uC790."
     portrait: {fileID: 0}
   lensDecodeAtNight: 1
+  requiredFlag: 
+  notYetLines:
+  - speaker: "\uB098"
+    text: "\uAE00\uC790\uAC00 \uC544\uC9C1 \uD76C\uBBF8\uD558\uAC8C \uC7A0\uB4E4\uC5B4
+      \uC788\uB2E4... \uC9C0\uAE08\uC740 \uC77D\uD788\uC9C0 \uC54A\uC544. \uB2E4\uB978
+      \uACF3\uBD80\uD130 \uAC00 \uBCF4\uC790."
+    portrait: {fileID: 0}
 --- !u!1 &466089584
 GameObject:
   m_ObjectHideFlags: 0
@@ -11736,7 +11763,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &919613780
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14800,12 +14827,21 @@ MonoBehaviour:
   - {fileID: 245588506}
   - {fileID: 1715705116}
   lightRadius: 6.5
+  alwaysLensDecode: 0
+  lensItem: TOOL_LENS
   darkLines:
   - speaker: "\uB098"
     text: "\uB108\uBB34 \uC5B4\uB450\uC6CC\uC11C \uAE00\uC528\uAC00 \uBCF4\uC774\uC9C0
       \uC54A\uB294\uB2E4. \uC774 \uBC29 \uBCBD \uD683\uBD88\uBD80\uD130 \uBC1D\uD788\uC790."
     portrait: {fileID: 0}
   lensDecodeAtNight: 1
+  requiredFlag: 
+  notYetLines:
+  - speaker: "\uB098"
+    text: "\uAE00\uC790\uAC00 \uC544\uC9C1 \uD76C\uBBF8\uD558\uAC8C \uC7A0\uB4E4\uC5B4
+      \uC788\uB2E4... \uC9C0\uAE08\uC740 \uC77D\uD788\uC9C0 \uC54A\uC544. \uB2E4\uB978
+      \uACF3\uBD80\uD130 \uAC00 \uBCF4\uC790."
+    portrait: {fileID: 0}
 --- !u!61 &1595387514
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -18391,12 +18427,21 @@ MonoBehaviour:
   roomTorches:
   - {fileID: 249815429}
   lightRadius: 6.5
+  alwaysLensDecode: 0
+  lensItem: TOOL_LENS
   darkLines:
   - speaker: "\uB098"
     text: "\uB108\uBB34 \uC5B4\uB450\uC6CC\uC11C \uAE00\uC528\uAC00 \uBCF4\uC774\uC9C0
       \uC54A\uB294\uB2E4. \uC774 \uBC29 \uBCBD \uD683\uBD88\uBD80\uD130 \uBC1D\uD788\uC790."
     portrait: {fileID: 0}
   lensDecodeAtNight: 1
+  requiredFlag: 
+  notYetLines:
+  - speaker: "\uB098"
+    text: "\uAE00\uC790\uAC00 \uC544\uC9C1 \uD76C\uBBF8\uD558\uAC8C \uC7A0\uB4E4\uC5B4
+      \uC788\uB2E4... \uC9C0\uAE08\uC740 \uC77D\uD788\uC9C0 \uC54A\uC544. \uB2E4\uB978
+      \uACF3\uBD80\uD130 \uAC00 \uBCF4\uC790."
+    portrait: {fileID: 0}
 --- !u!1 &1799568323
 GameObject:
   m_ObjectHideFlags: 0
@@ -20480,6 +20525,12 @@ MonoBehaviour:
   emberColor: {r: 1, g: 0.95, b: 0.77, a: 1}
   intensity: 1.25
   radiusLerpSpeed: 6
+  coneLight: 1
+  coneOuterAngle: 80
+  coneInnerAngle: 35
+  coneLengthMul: 1.8
+  glowRadius: 1.6
+  turnSpeed: 540
   litMul: 1
   litEmberMul: 1.3
   litVesselMul: 2
