@@ -19,11 +19,33 @@ public class AnubisTrialHud : MonoBehaviour
 
     public static AnubisTrialHud Get(TMP_FontAsset font)
     {
-        if (instance != null) return instance;
+        // [수정] 글꼴 없이 먼저 만들어지면(A5 착시 입구 등) 한글이 네모로 깨짐 -> 시험 그림 묶음의 한글 글꼴을 찾아 씀
+        if (font == null) font = FindKoreanFont();
+        if (instance != null)
+        {
+            instance.ApplyFont(font);
+            return instance;
+        }
         var go = new GameObject("AnubisTrialHud");
         instance = go.AddComponent<AnubisTrialHud>();
         instance.Build(font);
         return instance;
+    }
+
+    private static TMP_FontAsset FindKoreanFont()
+    {
+        var art = FindFirstObjectByType<AnubisTrialArt>(FindObjectsInactive.Include);
+        if (art != null && art.font != null) return art.font;
+        Debug.LogWarning("[AnubisTrialHud] 한글 글꼴을 못 찾음 (AnubisTrialArt.font 비어 있음) -> Tools/Anubis/걷는 시험/1번 메뉴");
+        return null;
+    }
+
+    // [추가] 이미 만든 화면 글자의 글꼴을 바꿈 (기본 글꼴로 만들어졌던 경우)
+    private void ApplyFont(TMP_FontAsset font)
+    {
+        if (font == null) return;
+        if (panelText != null && panelText.font != font) panelText.font = font;
+        if (caption != null && caption.font != font) caption.font = font;
     }
 
     private void Build(TMP_FontAsset font)

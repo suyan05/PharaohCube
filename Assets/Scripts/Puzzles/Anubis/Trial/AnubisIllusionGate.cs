@@ -121,6 +121,7 @@ public class AnubisIllusionGate : MonoBehaviour, IInteractable
         var hud = AnubisTrialHud.Get(null);
         yield return hud.FadeCover(Color.black, fadeTime);
         board.Cleared -= OnCleared;
+        GameAudio.StopMusic(1.2f); // [추가] 신전으로 돌아오면 음악 끄기 (신전은 원래 음악 없음)
         SobekHud.Get(null).Hide(); // 착시 판 안내창 닫기
         PuzzleOverlayFocus.Exit(this);
         // 퍼즐 카메라(MainCamera)를 먼저 꺼야 신전 카메라가 Camera.main이 됨
@@ -160,6 +161,8 @@ public class AnubisIllusionGate : MonoBehaviour, IInteractable
 // [추가] 착시 퍼즐 묶음에 붙어 돌아가는 연출 (제단 쪽 오브젝트가 꺼져 있어도 계속 돎)
 public class AnubisIllusionRunner : MonoBehaviour
 {
+    public const string MusicName = "bgm_anubis_duat"; // [추가] Resources/Audio (Tools/AnubisArt/anubis_duat_bgm.py)
+
     private AnubisIllusionGate gate;
     private bool leaving;
 
@@ -167,6 +170,9 @@ public class AnubisIllusionRunner : MonoBehaviour
     {
         gate = g;
         leaving = false;
+        // [추가] 신전 카메라(소리 듣는 귀 AudioListener)가 꺼져 있으므로 퍼즐 카메라에 귀를 달아 줌 -> 음악, 효과음이 들림
+        Camera cam = GetComponentInChildren<Camera>(true);
+        if (cam != null && cam.GetComponent<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
         StartCoroutine(BeginRoutine());
     }
 
@@ -174,6 +180,7 @@ public class AnubisIllusionRunner : MonoBehaviour
     {
         var hud = AnubisTrialHud.Get(null);
         hud.Hide();
+        GameAudio.Music(MusicName, 1.5f); // [추가] 두아트의 갈림길 배경음악
         yield return hud.FadeCover(new Color(0f, 0f, 0f, 0f), 0.4f);
         if (gate != null) AnubisToast.Show(gate.Intro + "\nEsc: 신전으로 돌아가기 (진행은 남음)", 6f);
     }

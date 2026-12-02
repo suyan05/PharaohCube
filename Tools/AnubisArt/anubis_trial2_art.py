@@ -76,22 +76,44 @@ for y in range(8, 26, 4): d.line([8, y, 15, y], fill=C('4a3f30'))
 d.rectangle([2, 28, 21, 31], fill=C('4a3f30'))
 save(st, 'Stele', 24, (0.5, 0.0))
 
+# [수정] 자칼 사제 석상: 옆모습(오른쪽을 봄). 켜지면 눈만 빛남 (예전: 얼굴 전체에 둥근 빛)
+EYE = (15, 9)  # 눈 픽셀 (왼쪽 위 기준)
 def priest(on):
     im = Image.new('RGBA', (24, 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rectangle([4, 34, 19, 39], fill=C('4a3f30'))
-    d.rectangle([7, 16, 16, 34], fill=C('2a2622')); d.rectangle([7, 18, 16, 21], fill=GOLD)  # 몸 + 목걸이
-    d.polygon([(8, 16), (16, 16), (17, 8), (13, 5), (9, 7)], fill=C('1a1714'))            # 자칼 머리
-    d.polygon([(10, 7), (11, 0), (13, 6)], fill=C('1a1714')); d.polygon([(13, 6), (15, 1), (16, 8)], fill=C('1a1714'))
-    d.line([16, 11, 20, 12], fill=C('1a1714'), width=2)                                   # 주둥이
-    eye = C('ffd34a') if on else C('5a4a2a')
-    d.point([(14, 10), (15, 10)], fill=eye)
-    if on:
-        for r in range(4, 0, -1):
-            a = 50 + 40 * (4 - r)
-            d.ellipse([14 - r, 10 - r, 15 + r, 10 + r], outline=(255, 210, 80, a))
-        d.point([(14, 10), (15, 10)], fill=C('fff2b0'))
+    STONE, STONE_D, STONE_L = C('2b2721'), C('1a1714'), C('3d372e')
+    d.rectangle([3, 35, 20, 39], fill=C('4a3f30')); d.line([3, 35, 20, 35], fill=C('6a5a42'))   # 받침
+    d.rectangle([7, 22, 16, 34], fill=STONE); d.line([7, 22, 7, 34], fill=STONE_L)                 # 몸
+    d.polygon([(6, 28), (17, 28), (18, 34), (5, 34)], fill=GOLD_D); d.line([6, 28, 17, 28], fill=GOLD)  # 허리 치마
+    d.rectangle([7, 17, 16, 21], fill=GOLD); d.line([7, 19, 16, 19], fill=LAP)                     # 목걸이 (금 + 청금석)
+    d.rectangle([9, 14, 14, 17], fill=STONE_D)                                                     # 목
+    d.ellipse([8, 6, 16, 15], fill=STONE_D)                                                        # 머리
+    d.polygon([(14, 8), (21, 10), (21, 12), (15, 13)], fill=STONE_D)                               # 주둥이 (오른쪽)
+    d.point([(21, 11)], fill=C('0a0806'))                                                          # 코
+    d.polygon([(9, 7), (10, 0), (12, 6)], fill=STONE_D); d.polygon([(12, 6), (13, 0), (15, 7)], fill=STONE_D)  # 귀
+    d.point([(11, 3), (13, 3)], fill=GOLD_D)                                                       # 귀 안쪽
+    d.line([8, 9, 8, 16], fill=LAP); d.line([9, 15, 13, 15], fill=LAP)                             # 머리 장식 띠
+    ex, ey = EYE
+    d.point([(ex, ey), (ex + 1, ey)], fill=C('fff2b0') if on else C('5a4a2a'))                     # 눈 (아몬드 2칸)
+    if on: d.point([(ex - 1, ey + 1)], fill=C('ffd34a'))
     return im
-save(priest(False), 'Priest_Off', 24, (0.5, 0.0)); save(priest(True), 'Priest_On', 24, (0.5, 0.0))
+
+def priest_eye():
+    """[추가] 눈빛만 따로 (어둠 위에 그려서 밤에도 보임): 눈 2칸 + 앞으로 퍼지는 빛줄기"""
+    im = Image.new('RGBA', (24, 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    ex, ey = EYE
+    for k in range(1, 9):              # 눈에서 오른쪽으로 퍼지는 빛 (멀수록 넓고 옅게)
+        x = ex + 1 + k
+        if x > 23: break
+        half = k // 3
+        a = max(30, 200 - k * 22)
+        for y in range(ey - half, ey + half + 1):
+            d.point([(x, y)], fill=(255, 214, 90, a))
+    d.point([(ex - 1, ey), (ex + 2, ey)], fill=(255, 220, 110, 150))
+    d.point([(ex, ey), (ex + 1, ey)], fill=C('fff6c8'))
+    d.point([(ex, ey - 1), (ex + 1, ey - 1), (ex, ey + 1), (ex + 1, ey + 1)], fill=(255, 210, 80, 120))
+    return im
+
+save(priest(False), 'Priest_Off', 24, (0.5, 0.0)); save(priest(True), 'Priest_On', 24, (0.5, 0.0)); save(priest_eye(), 'Priest_Eye', 24, (0.5, 0.0))
 
 bell = Image.new('RGBA', (24, 24), (0, 0, 0, 0)); d = ImageDraw.Draw(bell)
 d.rectangle([3, 2, 20, 4], fill=C('5a4630')); d.line([5, 4, 5, 21], fill=C('5a4630'), width=2); d.line([18, 4, 18, 21], fill=C('5a4630'), width=2)

@@ -107,16 +107,19 @@ public class AnubisTrialDirector : MonoBehaviour
         CineCamera.Focus(board.LeverWorld);
         yield return Cine.Wait(0.8f);
         yield return Cine.Say("토트", "기록하노라. 심장과 깃털이 꼭 같다.");
-        yield return Cine.Say("아누비스", "어둠 속에서 길을 잃지 않았고, 거짓을 밟지 않았으며, 저울을 속이지 않았다.", "그대의 심장은 깃털처럼 가볍다. 아알루의 갈대밭으로 가라.");
         Cine.End();
 
         GameManager gm = GameManager.Instance;
         if (gm != null && !gm.HasFlag(AnubisObjectiveGuide.FlagMainDone)) gm.SetFlag(AnubisObjectiveGuide.FlagMainDone);
-        AnubisToast.Show("심판을 통과했다! 영혼이 아알루로 향한다.", 4f);
 
         yield return board.ExitRoutine(true);
         yield return new WaitForSecondsRealtime(0.8f);
-        yield return GodIllustration.Play(illustrationIndex);
+        // [수정] 라의 엔딩처럼: 일러스트 + 왼쪽 위 "심판의 신, 아누비스 / 저승의 안내자" + 아래 대사창 (잘리지 않음)
+        yield return GodRevealCut.Play(illustrationIndex,
+            "다섯 시험을 모두 지났구나. 시간의 차례를 알고, 의식을 지키고, 이름을 잃지 않았다.",
+            "가문의 별을 잇고, 갈라진 길을 하나로 이었다. 그대의 심장은 깃털처럼 가볍다.",
+            "마지막 형판을 가져가라. 아알루의 갈대밭이 그대를 기다린다.");
+        AnubisToast.Show("심판을 통과했다! 영혼이 아알루로 향한다.", 4f);
         if (ItemInventory.Instance != null && !ItemInventory.Instance.Has(plateItemId))
         {
             bool closed = false;

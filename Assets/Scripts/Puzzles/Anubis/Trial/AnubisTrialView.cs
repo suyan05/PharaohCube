@@ -450,7 +450,7 @@ public class AnubisTrialView : MonoBehaviour
     private readonly Dictionary<Vector2Int, int> plateSym = new Dictionary<Vector2Int, int>();
     private readonly List<SpriteRenderer> statueSr = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> statueGlow = new List<SpriteRenderer>();
-    private Sprite priestOff, priestOn;
+    private Sprite priestOff, priestOn, priestEye; // [수정] priestEye: 눈빛만 (어둠 위에 그림)
 
     private void ClearNew()
     {
@@ -467,6 +467,7 @@ public class AnubisTrialView : MonoBehaviour
         if (root == null || cells == null || symbol == null) return;
         priestOff = LoadNew("Priest_Off");
         priestOn = LoadNew("Priest_On");
+        priestEye = LoadNew("Priest_Eye");
         var statueList = new SortedDictionary<int, Vector2Int>();
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
@@ -512,8 +513,9 @@ public class AnubisTrialView : MonoBehaviour
             var sr = Make(root, "Statue_" + kv.Key, priestOff != null ? priestOff : AnubisTrialArt.Square, c, ObjectLayer, -2, 1.6f, Color.white);
             Upright(sr);
             statueSr.Add(sr);
-            var glow = Make(root, "StatueEyes", AnubisTrialArt.Circle, c, OverLayer, 4, 0.7f, new Color(1f, 0.85f, 0.3f, 0f));
-            glow.transform.localPosition += new Vector3(0.1f, 0.85f, 0f); // 눈 높이
+            // [수정] 둥근 빛 -> 석상 눈에서 나오는 빛줄기 (석상 그림과 같은 크기, 같은 자리에 겹쳐 눈 위치가 딱 맞음)
+            var glow = Make(root, "StatueEyes", priestEye != null ? priestEye : AnubisTrialArt.Circle, c, OverLayer, 4, 1.6f, new Color(1f, 1f, 1f, 0f));
+            Upright(glow);
             statueGlow.Add(glow);
         }
     }
@@ -578,6 +580,6 @@ public class AnubisTrialView : MonoBehaviour
     {
         if (i < 0 || i >= statueSr.Count) return;
         if (statueSr[i] != null && priestOn != null && priestOff != null) statueSr[i].sprite = on ? priestOn : priestOff;
-        if (statueGlow[i] != null) statueGlow[i].color = new Color(1f, 0.85f, 0.3f, on ? 0.75f : 0f);
+        if (statueGlow[i] != null) statueGlow[i].color = new Color(1f, 1f, 1f, on ? 1f : 0f);
     }
 }

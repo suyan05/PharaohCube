@@ -62,6 +62,21 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Prologue/CentralRoom_Temp.unity
     guid: f86c9421a530a554484163b94144aff5
+  - enabled: 1
+    path: Assets/Scenes/Puzzle_Test/Sobek_S1.unity
+    guid: e1a93c42dc5b17f42ab3328355c1331c
+  - enabled: 1
+    path: Assets/Scenes/Puzzle_Test/Sobek_S2.unity
+    guid: ca00695b07ece204fb92ee5bbeab7b3f
+  - enabled: 1
+    path: Assets/Scenes/Puzzle_Test/Sobek_S3.unity
+    guid: b880ae1ac4cfd9c408106c519eb2c37e
+  - enabled: 1
+    path: Assets/Scenes/Puzzle_Test/Sobek_S4.unity
+    guid: 815e17ff042d5864db4f58065d199dc1
+  - enabled: 1
+    path: Assets/Scenes/Puzzle_Test/Sobek_Main.unity
+    guid: 6a4d4d30d38559d469fe778965105154
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

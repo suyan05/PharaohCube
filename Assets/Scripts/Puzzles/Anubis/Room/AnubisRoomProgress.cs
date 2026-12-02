@@ -56,7 +56,7 @@ public class AnubisRoomProgress : MonoBehaviour
     private IEnumerator RewardRoutine()
     {
         yield return new WaitForSecondsRealtime(1.5f); // 통과 문구를 먼저 보여 줌
-        yield return GodIllustration.Play(illustrationIndex);
+        yield return GodRevealCut.Play(illustrationIndex, "그대의 심장은 깃털처럼 가볍다. 마지막 형판을 가져가라."); // [수정] 라의 엔딩 모양 (이름 + 대사창)
         if (ItemInventory.Instance == null || ItemInventory.Instance.Has(plateItemId)) yield break;
         bool closed = false;
         ItemPopup.Grant(plateItemId, () => closed = true);

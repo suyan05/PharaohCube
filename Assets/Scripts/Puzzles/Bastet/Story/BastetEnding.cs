@@ -153,7 +153,10 @@ public class BastetEnding : MonoBehaviour
         }
 
         // [추가] 형판 직전: 그 신의 일러스트 (바스테트 1 / 소베크 4, Assets/image/Illustration). 없으면 건너뜀
-        yield return GodIllustration.Play(bastetSlot);
+        // [수정] 라의 엔딩처럼 일러스트 + 왼쪽 위 신 이름 + 아래 대사창 (GodRevealCut)
+        yield return GodRevealCut.Play(bastetSlot, bastetSlot == 4
+            ? "나일의 물이 너를 받아들였다. 범람과 건기를 모두 건넌 자여, 나의 형판을 가져가라."
+            : "고양이의 눈은 어둠 속에서도 길을 본다. 집을 지키는 나의 형판을 가져가라.");
 
         // 2) 형판 공개
         platePage.alpha = 1f;
