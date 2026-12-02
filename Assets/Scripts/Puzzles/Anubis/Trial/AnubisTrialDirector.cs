@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 
 // [추가] 아누비스 걷는 시험 감독 (씬에 하나, Managers 아래 "AnubisTrialDirector")
 // - 씬 시작: 문제 세트를 무작위로 고름 (가/나/다) + 방 양피지 글을 세트에 맞게 바꿈
@@ -243,28 +244,32 @@ public class AnubisTrialDirector : MonoBehaviour
             string id = b.Data.RewardItemId;
             if (!string.IsNullOrEmpty(id) && ItemInventory.Instance.Has(id)) ItemInventory.Instance.Consume(id); // -> 제단 잠금, 석문이 다시 잠김
         }
+        // [추가] A5 착시 갈림길 보상도 회수 (보드가 아니라 subBoards에 없음)
+        if (ItemInventory.Instance.Has(AnubisItemIds.PathKey)) ItemInventory.Instance.Consume(AnubisItemIds.PathKey);
     }
 
     // ---- 부적 없음: 삼켜지고 미라가 됨 ----
+    // [수정] 1) 1인칭: 어둠 속 두 눈 -> 턱이 화면 위아래를 덮음 -> 콱! (화면이 크게 흔들리고 암전)
+    //        2) 신전을 한 입씩 물어뜯음: 물 때마다 콱 + 크게 흔들리며 그 둘레가 사라짐
+    //        3) 미라: 관 앞에서 붕대가 발끝부터 감기고 -> 미라 그림으로 바뀌고 -> 관 뚜껑이 닫힘
     private IEnumerator DevourRoutine(AnubisTrialBoard board, SpriteRenderer ammit)
     {
         var hud = AnubisTrialHud.Get(art != null ? art.font : null);
         Vector3 p = board.PlayerWorld;
         Sprite playerSprite = CapturePlayerSprite(board, out Vector3 playerScale);
+        Debug.Log("[AnubisTrialDirector] 부적 없음 -> 1인칭 삼킴 연출 시작");
 
-        // 1) 플레이어를 삼킴
+        // 1) 1인칭으로 삼켜짐
         hud.Caption("지킬 부적이 없다...", new Color(1f, 0.5f, 0.4f));
-        yield return MoveAmmit(ammit, p + new Vector3(-0.3f, 0.4f, 0f), 0.35f);
-        GameAudio.Play("sfx_cat_hiss", 1f, 0.45f);
-        CineCamera.Shake(0.6f, 0.25f);
+        CineCamera.Focus(p);
+        CineCamera.Zoom(2.2f, 0.6f); // 플레이어 눈높이로 바짝
+        yield return FirstPersonDevour(hud);
         board.SetPlayerVisible(false);
-        yield return hud.FadeCover(new Color(0f, 0f, 0f, 1f), 0.15f);
-        yield return new WaitForSecondsRealtime(0.4f);
+        if (ammit != null) Destroy(ammit.gameObject);
 
-        // 2) 방 전체를 삼킴: 카메라를 신전 전체로, 암무트가 가운데서 모든 것을 먹어 치움
+        // 2) 방 전체를 한 입씩 삼킴
         board.DetachNow(false, false);
         TakeBackRewards(); // 처음부터 다시 하도록 서브 보상도 사라짐
-        if (ammit != null) Destroy(ammit.gameObject);
         Camera cam = Camera.main;
         Vector3 center = CineCamera.MapCenter(Vector3.zero);
         CineCamera.Focus(center);
@@ -275,29 +280,24 @@ public class AnubisTrialDirector : MonoBehaviour
         SpriteRenderer big = MakeAmmit(center);
         big.transform.localScale *= 2.4f;
         big.sortingOrder = 200;
-        yield return hud.FadeCover(new Color(0f, 0f, 0f, 0f), 0.5f);
-        hud.Caption("암무트가 신전을 삼킨다.", new Color(1f, 0.55f, 0.45f));
-        StartCoroutine(OpenMouth(big, devourTime));
+        CloseOverlay(0.4f);
+        hud.Caption("암무트가 신전을 물어뜯는다.", new Color(1f, 0.55f, 0.45f));
         yield return DevourMap(center, big);
 
-        // 3) 어둠 속에 남은 것: 붕대에 감긴 미라
+        // 3) 어둠 속에 남은 것: 관 앞의 미라
         yield return hud.FadeCover(Color.black, 0.6f);
         if (big != null) Destroy(big.gameObject);
         Vector3 tomb = center + new Vector3(0f, -400f, 0f); // 아무것도 없는 곳
-        GameObject mummy = MakeMummy(playerSprite, playerScale, tomb);
         var follow = cam != null ? cam.GetComponent<CameraFollow2D>() : null;
         if (follow != null) follow.SetRoomBounds(new Bounds(tomb, new Vector3(2f, 2f, 1f)));
-        CineCamera.Focus(tomb);
-        CineCamera.Zoom(3f, 0.05f);
+        CineCamera.Focus(tomb + new Vector3(0f, 1.1f, 0f));
+        CineCamera.Zoom(2.4f, 0.05f);
         CineCamera.SnapZoom();
         if (follow != null) follow.SnapToTarget();
         hud.Caption("", Color.white);
-        yield return hud.FadeCover(new Color(0f, 0f, 0f, 0f), 1.0f);
-        yield return WrapMummy(mummy, 2.2f);
-        hud.Caption("심장이 깃털보다 무거웠다.\n당신은 미라가 되어 영원히 두아트를 떠돈다.", new Color(0.95f, 0.88f, 0.7f));
-        yield return new WaitForSecondsRealtime(2.5f);
-        hud.Caption("심장이 깃털보다 무거웠다.\n당신은 미라가 되어 영원히 두아트를 떠돈다.\n\n<size=70%>E: 아누비스의 방 처음부터</size>", new Color(0.95f, 0.88f, 0.7f));
+        yield return MummyRoutine(hud, playerSprite, playerScale, tomb);
 
+        hud.Caption("심장이 깃털보다 무거웠다.\n당신은 미라가 되어 영원히 두아트를 떠돈다.\n\n<size=70%>E: 아누비스의 방 처음부터</size>", new Color(0.95f, 0.88f, 0.7f));
         while (!Input.GetKeyDown(KeyCode.E) && !Input.GetKeyDown(KeyCode.Return)) yield return null;
         yield return hud.FadeCover(Color.black, 0.6f);
         Cine.End();
@@ -305,7 +305,175 @@ public class AnubisTrialDirector : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // 타일과 그림을 가운데에서 바깥으로 지워 나감
+    // ================= [추가] 1인칭 삼킴 (화면 UI) =================
+    private const string EndingPath = "Anubis/Ending/";
+    [Header("[추가] 실패 엔딩 1인칭")]
+    [Tooltip("턱이 열린 채 멈춰 있는 시간 (초)")]
+    [Range(0.2f, 2f)] [SerializeField] private float jawHold = 0.7f;
+    [Tooltip("턱이 닫힐 때 흔들림 세기")]
+    [Range(0.1f, 1f)] [SerializeField] private float chompShake = 0.45f;
+
+    private GameObject overlay;
+    private Image throat, fade;
+    private RectTransform jawTop, jawBottom, eyes;
+
+    private void BuildOverlay()
+    {
+        if (overlay != null) return;
+        overlay = new GameObject("AmmitFirstPerson", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        var canvas = overlay.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 44; // 자막(AnubisTrialHud 45) 바로 아래
+        var scaler = overlay.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        overlay.AddComponent<CanvasFitWhole>(); // 어떤 화면 비율이든 위아래 턱이 다 보이게
+        var root = (RectTransform)overlay.transform;
+
+        throat = UIImage(root, "Throat", null, new Color(0.22f, 0.02f, 0.03f, 0f));
+        Stretch(throat.rectTransform, 1.4f);
+        eyes = UIImage(root, "Eyes", Resources.Load<Sprite>(EndingPath + "Ammit_Eyes"), Color.white).rectTransform;
+        eyes.sizeDelta = new Vector2(720f, 220f);
+        eyes.anchoredPosition = new Vector2(0f, 120f);
+        jawTop = Jaw(root, "JawTop", "Ammit_JawTop", 1f);
+        jawBottom = Jaw(root, "JawBottom", "Ammit_JawBottom", -1f);
+        fade = UIImage(root, "Fade", null, new Color(0f, 0f, 0f, 0f));
+        Stretch(fade.rectTransform, 1.4f);
+    }
+
+    private RectTransform Jaw(RectTransform root, string name, string sprite, float side)
+    {
+        Image img = UIImage(root, name, Resources.Load<Sprite>(EndingPath + sprite), Color.white);
+        RectTransform rt = img.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, side > 0 ? 1f : 0f);
+        rt.pivot = new Vector2(0.5f, side > 0 ? 0f : 1f); // 화면 밖에 붙어 있다가 안으로 내려옴/올라옴
+        rt.sizeDelta = new Vector2(2600f, 2600f * 60f / 160f); // 그림 비율 그대로 (160x60)
+        rt.anchoredPosition = Vector2.zero;
+        if (img.sprite == null) img.color = new Color(0.2f, 0.25f, 0.12f); // 그림이 없으면 색 판
+        return rt;
+    }
+
+    private static Image UIImage(RectTransform parent, string name, Sprite sprite, Color color)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.color = color;
+        img.raycastTarget = false;
+        img.preserveAspect = false;
+        return img;
+    }
+
+    private static void Stretch(RectTransform rt, float over)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.sizeDelta = new Vector2(1920f * (over - 1f), 1080f * (over - 1f)); // 흔들려도 가장자리가 안 보이게 조금 크게
+    }
+
+    private IEnumerator FirstPersonDevour(AnubisTrialHud hud)
+    {
+        BuildOverlay();
+        overlay.SetActive(true);
+        float jawH = jawTop.sizeDelta.y;
+
+        // (1) 어둠이 덮이고 두 눈이 다가옴
+        GameAudio.Play("sfx_ammit_growl", 1f);
+        eyes.localScale = Vector3.one * 0.4f;
+        SetAlpha(eyes, 0f);
+        for (float t = 0f; t < 1.3f; t += Time.unscaledDeltaTime)
+        {
+            float k = t / 1.3f;
+            fade.color = new Color(0f, 0f, 0f, Mathf.Lerp(0f, 0.85f, k));
+            SetAlpha(eyes, Mathf.Clamp01(k * 2f));
+            eyes.localScale = Vector3.one * Mathf.Lerp(0.4f, 1.6f, k * k);
+            yield return null;
+        }
+
+        // (2) 턱이 화면 위아래에서 들어와 입이 쩍 벌어짐 (눈은 위로 사라짐)
+        hud.Caption("암무트의 입이 눈앞을 덮는다.", new Color(1f, 0.5f, 0.4f));
+        for (float t = 0f; t < 0.6f; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / 0.6f);
+            jawTop.anchoredPosition = new Vector2(0f, -jawH * 0.62f * k);
+            jawBottom.anchoredPosition = new Vector2(0f, jawH * 0.62f * k);
+            throat.color = new Color(0.22f, 0.02f, 0.03f, k);
+            fade.color = new Color(0f, 0f, 0f, Mathf.Lerp(0.85f, 0f, k));
+            eyes.anchoredPosition = new Vector2(0f, 120f + 600f * k);
+            yield return null;
+        }
+        CineCamera.Shake(jawHold, 0.05f);
+        yield return new WaitForSecondsRealtime(jawHold);
+
+        // (3) 콱! 턱이 닫히며 크게 흔들리고 암전
+        float closed = jawH * 0.5f + 1080f * 0.5f * 0.5f; // 화면 가운데에서 이빨이 맞물리는 위치
+        for (float t = 0f; t < 0.12f; t += Time.unscaledDeltaTime)
+        {
+            float k = t / 0.12f;
+            jawTop.anchoredPosition = new Vector2(0f, Mathf.Lerp(-jawH * 0.62f, -closed, k));
+            jawBottom.anchoredPosition = new Vector2(0f, Mathf.Lerp(jawH * 0.62f, closed, k));
+            yield return null;
+        }
+        jawTop.anchoredPosition = new Vector2(0f, -closed);
+        jawBottom.anchoredPosition = new Vector2(0f, closed);
+        GameAudio.Play("sfx_ammit_chomp", 1f);
+        CineCamera.Shake(0.7f, chompShake);
+        StartCoroutine(ShakeOverlay(0.5f, 40f));
+        yield return new WaitForSecondsRealtime(0.25f);
+        fade.color = Color.black;
+        hud.Caption("", Color.white);
+        yield return new WaitForSecondsRealtime(0.7f);
+        Debug.Log("[AnubisTrialDirector] 1인칭 삼킴 끝 -> 신전 삼키기");
+    }
+
+    // 화면 UI 자체도 흔들기 (카메라 흔들림은 UI에 안 먹으므로)
+    private IEnumerator ShakeOverlay(float time, float px)
+    {
+        var root = (RectTransform)overlay.transform;
+        var kids = new List<RectTransform>();
+        foreach (RectTransform k in root) kids.Add(k);
+        var basePos = new List<Vector2>();
+        foreach (var k in kids) basePos.Add(k.anchoredPosition);
+        for (float t = 0f; t < time; t += Time.unscaledDeltaTime)
+        {
+            float a = px * (1f - t / time);
+            Vector2 o = new Vector2(Random.Range(-a, a), Random.Range(-a, a));
+            for (int i = 0; i < kids.Count; i++) kids[i].anchoredPosition = basePos[i] + o;
+            yield return null;
+        }
+        for (int i = 0; i < kids.Count; i++) kids[i].anchoredPosition = basePos[i];
+    }
+
+    private static void SetAlpha(RectTransform rt, float a)
+    {
+        var img = rt.GetComponent<Image>();
+        if (img != null) { Color c = img.color; c.a = a; img.color = c; }
+    }
+
+    // 1인칭 화면을 걷어 냄 (검은 화면 -> 신전)
+    private void CloseOverlay(float time)
+    {
+        if (overlay == null) return;
+        StartCoroutine(CloseOverlayRoutine(time));
+    }
+
+    private IEnumerator CloseOverlayRoutine(float time)
+    {
+        jawTop.anchoredPosition = jawBottom.anchoredPosition = Vector2.zero;
+        throat.color = Color.clear;
+        for (float t = 0f; t < time; t += Time.unscaledDeltaTime)
+        {
+            fade.color = new Color(0f, 0f, 0f, 1f - t / time);
+            yield return null;
+        }
+        overlay.SetActive(false);
+    }
+
+    // [수정] 신전을 한 입씩: 물 때마다 콱 소리 + 큰 흔들림 + 그 둘레가 한꺼번에 사라짐
+    [Tooltip("신전을 몇 입에 삼키는지")]
+    [Range(3, 12)] [SerializeField] private int devourBites = 7;
+
     private IEnumerator DevourMap(Vector3 center, SpriteRenderer keep)
     {
         var tiles = new List<(Tilemap map, Vector3Int cell, float dist)>();
@@ -335,20 +503,34 @@ public class AnubisTrialDirector : MonoBehaviour
         if (sprites.Count > 0) maxD = Mathf.Max(maxD, Mathf.Min(sprites[sprites.Count - 1].dist, maxD + 5f));
 
         int ti = 0, si = 0;
-        float t = 0f;
-        while (t < devourTime)
+        float bite = Mathf.Max(0.3f, devourTime / Mathf.Max(1, devourBites));
+        Vector3 baseScale = keep != null ? keep.transform.localScale : Vector3.one;
+        for (int n = 1; n <= devourBites; n++)
         {
-            t += Time.deltaTime;
-            float r = maxD * Mathf.SmoothStep(0f, 1f, t / devourTime) + 0.5f;
+            // 입을 벌렸다가 (크게)
+            if (keep != null) StartCoroutine(OpenMouth(keep, bite * 0.5f));
+            for (float t = 0f; t < bite * 0.6f; t += Time.deltaTime)
+            {
+                if (keep != null) keep.transform.localScale = baseScale * (1f + 0.15f * (t / (bite * 0.6f)));
+                yield return null;
+            }
+            // 콱! 이번 고리까지 한꺼번에 사라짐
+            float r = maxD * n / devourBites + 0.5f;
             while (ti < tiles.Count && tiles[ti].dist <= r) { if (tiles[ti].map != null) tiles[ti].map.SetTile(tiles[ti].cell, null); ti++; }
             while (si < sprites.Count && sprites[si].dist <= r) { if (sprites[si].sr != null) sprites[si].sr.enabled = false; si++; }
             foreach (Light2D l in lights)
                 if (l != null && l.enabled && Vector2.Distance(l.transform.position, center) <= r) l.enabled = false;
-            CineCamera.Shake(0.1f, 0.08f);
-            yield return null;
+            if (keep != null) keep.transform.localScale = baseScale;
+            GameAudio.Play("sfx_ammit_chomp", 0.9f, Random.Range(0.85f, 1.1f));
+            CineCamera.Shake(0.35f, 0.25f + 0.05f * n);
+            Debug.Log($"[AnubisTrialDirector] 신전 물어뜯기 {n}/{devourBites} (반지름 {r:0.#})");
+            yield return new WaitForSeconds(bite * 0.4f);
         }
         for (; ti < tiles.Count; ti++) if (tiles[ti].map != null) tiles[ti].map.SetTile(tiles[ti].cell, null);
         for (; si < sprites.Count; si++) if (sprites[si].sr != null) sprites[si].sr.enabled = false;
+        CineCamera.Shake(0.8f, 0.6f);
+        GameAudio.Play("sfx_ammit_growl", 0.8f, 0.8f);
+        yield return new WaitForSeconds(0.8f);
     }
 
     // ================= 그림 도우미 =================
@@ -454,76 +636,128 @@ public class AnubisTrialDirector : MonoBehaviour
         return best.sprite;
     }
 
-    // 플레이어 모양 그대로 + 붕대 줄무늬 (SpriteMask로 플레이어 윤곽 안에만 보임)
-    private GameObject MakeMummy(Sprite body, Vector3 scale, Vector3 pos)
+    // ================= [수정] 미라 연출 =================
+    // 관(안쪽) 앞에 플레이어가 서 있음 -> 붕대 띠가 발끝부터 한 줄씩 감김 (플레이어 윤곽 안에만)
+    // -> 미라 그림으로 바뀌며 눈이 붉게 빛남 -> 관 뚜껑이 옆에서 밀려와 닫힘 (쿵 + 흔들림)
+    private IEnumerator MummyRoutine(AnubisTrialHud hud, Sprite body, Vector3 scale, Vector3 pos)
     {
-        var root = new GameObject("Mummy");
-        root.transform.position = pos;
-        root.transform.localScale = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), 1f);
+        Sprite open = Resources.Load<Sprite>(EndingPath + "Anubis_Coffin_Open");
+        Sprite lid = Resources.Load<Sprite>(EndingPath + "Anubis_Coffin_Lid");
+        Sprite mummyArt = Resources.Load<Sprite>(EndingPath + "Anubis_Mummy");
+
+        // 플레이어 (발밑 기준으로 관 안에 세움)
         Sprite s = body != null ? body : AnubisTrialArt.Circle;
-
-        var sr = root.AddComponent<SpriteRenderer>();
-        sr.sprite = s;
-        if (art != null && art.unlitMaterial != null) sr.sharedMaterial = art.unlitMaterial;
-        sr.sortingLayerName = "UI";
-        sr.sortingOrder = 40;
-        sr.color = new Color(0.55f, 0.5f, 0.42f);
-
-        var mask = root.AddComponent<SpriteMask>();
+        float playerH = s.bounds.size.y * Mathf.Abs(scale.y);
+        SpriteRenderer coffin = WorldSprite("Coffin", open, pos, 30, playerH * 1.45f); // 관은 사람보다 조금 크게
+        var playerGo = new GameObject("DoomedPlayer");
+        playerGo.transform.position = pos + new Vector3(0f, 0.25f, 0f);
+        playerGo.transform.localScale = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), 1f);
+        var pr = playerGo.AddComponent<SpriteRenderer>();
+        pr.sprite = s;
+        Unlit(pr, 40);
+        pr.transform.position += new Vector3(0f, -s.bounds.min.y * playerGo.transform.localScale.y, 0f);
+        var mask = playerGo.AddComponent<SpriteMask>();
         mask.sprite = s;
 
-        var wrap = new GameObject("Bandage");
-        wrap.transform.SetParent(root.transform, false);
-        var w = wrap.AddComponent<SpriteRenderer>();
-        w.sprite = BandageSprite();
-        if (art != null && art.unlitMaterial != null) w.sharedMaterial = art.unlitMaterial;
-        w.sortingLayerName = "UI";
-        w.sortingOrder = 41;
-        w.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-        Vector2 bs = s.bounds.size;
-        Vector2 ws = w.sprite.bounds.size;
-        wrap.transform.localScale = new Vector3(bs.x * 1.3f / ws.x, bs.y * 1.3f / ws.y, 1f);
-        wrap.transform.localPosition = new Vector3(s.bounds.center.x, s.bounds.center.y - bs.y * 1.3f, 0f); // 발밑 아래에서 시작
-        return root;
-    }
+        yield return FadeHud(hud, 1.0f);
+        yield return new WaitForSecondsRealtime(0.4f);
 
-    private IEnumerator WrapMummy(GameObject mummy, float time)
-    {
-        if (mummy == null) yield break;
-        Transform wrap = mummy.transform.Find("Bandage");
-        SpriteRenderer body = mummy.GetComponent<SpriteRenderer>();
-        if (wrap == null || body == null) yield break;
-        Vector3 from = wrap.localPosition;
-        Vector3 to = new Vector3(from.x, body.sprite.bounds.center.y, 0f);
-        float t = 0f;
-        GameAudio.Play("sfx_wind_gust", 0.6f, 0.8f);
-        while (t < time)
+        // 붕대 띠: 발끝부터 머리까지 한 줄씩 (오른쪽에서 왼쪽으로 쓱)
+        hud.Caption("붕대가 발끝부터 감겨 올라온다...", new Color(0.9f, 0.85f, 0.7f));
+        GameAudio.Play("sfx_wind_gust", 0.5f, 0.8f);
+        Bounds b = s.bounds;
+        const int strips = 9;
+        float stripH = b.size.y / strips;
+        for (int i = 0; i < strips; i++)
         {
-            t += Time.deltaTime;
-            wrap.localPosition = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / time)); // 붕대가 발끝부터 머리까지 감김
+            var go = new GameObject("Bandage_" + i);
+            go.transform.SetParent(playerGo.transform, false);
+            var w = go.AddComponent<SpriteRenderer>();
+            w.sprite = AnubisTrialArt.Square;
+            w.color = i % 2 == 0 ? new Color(0.92f, 0.86f, 0.7f) : new Color(0.82f, 0.74f, 0.56f);
+            Unlit(w, 41);
+            w.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            float y = b.min.y + stripH * (i + 0.5f);
+            Vector2 ss = w.sprite.bounds.size;
+            go.transform.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? 8f : -8f); // 비스듬히 감김
+            float targetX = b.size.x * 1.4f / ss.x;
+            go.transform.localPosition = new Vector3(b.center.x + b.size.x, y, 0f);
+            for (float t = 0f; t < 0.16f; t += Time.deltaTime)
+            {
+                float k = t / 0.16f;
+                go.transform.localScale = new Vector3(targetX * k, stripH * 1.15f / ss.y, 1f);
+                go.transform.localPosition = new Vector3(Mathf.Lerp(b.center.x + b.size.x * 0.7f, b.center.x, k), y, 0f);
+                yield return null;
+            }
+            go.transform.localScale = new Vector3(targetX, stripH * 1.15f / ss.y, 1f);
+            go.transform.localPosition = new Vector3(b.center.x, y, 0f);
+            GameAudio.PlayThrottled("sfx_th_paper", 0.05f, 0.35f);
+        }
+        yield return new WaitForSecondsRealtime(0.3f);
+
+        // 미라 그림으로 바뀜 (같은 키로 맞춤) + 눈이 빛남
+        SpriteRenderer mummy = WorldSprite("Mummy", mummyArt, pos + new Vector3(0f, 0.25f, 0f), 42, playerH);
+        Color mc = Color.white; mc.a = 0f;
+        mummy.color = mc;
+        for (float t = 0f; t < 0.8f; t += Time.deltaTime)
+        {
+            float k = t / 0.8f;
+            mummy.color = new Color(1f, 1f, 1f, k);
+            foreach (var r in playerGo.GetComponentsInChildren<SpriteRenderer>()) { Color c = r.color; c.a = 1f - k; r.color = c; }
             yield return null;
         }
+        Destroy(playerGo);
+        hud.Caption("심장이 깃털보다 무거웠다.", new Color(0.95f, 0.88f, 0.7f));
+        GameAudio.Play("sfx_ammit_growl", 0.4f, 1.4f);
+        yield return PulseColor(mummy, new Color(1f, 0.75f, 0.7f), 0.8f);
+
+        // 관 뚜껑이 오른쪽에서 밀려와 닫힘
+        SpriteRenderer lidSr = WorldSprite("CoffinLid", lid, pos + new Vector3(3f, 0f, 0f), 45, playerH * 1.45f);
+        Vector3 from = lidSr.transform.position;
+        for (float t = 0f; t < 0.9f; t += Time.deltaTime)
+        {
+            lidSr.transform.position = Vector3.Lerp(from, pos, Mathf.SmoothStep(0f, 1f, t / 0.9f));
+            yield return null;
+        }
+        lidSr.transform.position = pos;
+        GameAudio.Play("sfx_ammit_chomp", 0.7f, 0.6f);
+        CineCamera.Shake(0.5f, 0.2f);
+        hud.Caption("심장이 깃털보다 무거웠다.\n당신은 미라가 되어 영원히 두아트를 떠돈다.", new Color(0.95f, 0.88f, 0.7f));
+        yield return new WaitForSecondsRealtime(2.2f);
+        if (coffin != null) coffin.sortingOrder = 30;
     }
 
-    private static Sprite bandage;
-    private static Sprite BandageSprite()
+    private SpriteRenderer WorldSprite(string name, Sprite sprite, Vector3 pos, int order, float height)
     {
-        if (bandage != null) return bandage;
-        const int w = 32, h = 64;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Point;
-        var px = new Color32[w * h];
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                int band = (y + x / 3) % 8; // 비스듬한 붕대 줄
-                Color c = band == 0 ? new Color(0.55f, 0.46f, 0.33f) : (band < 4 ? new Color(0.93f, 0.87f, 0.72f) : new Color(0.86f, 0.79f, 0.63f));
-                px[y * w + x] = c;
-            }
-        tex.SetPixels32(px);
-        tex.Apply();
-        bandage = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 32f);
-        return bandage;
+        var go = new GameObject(name);
+        go.transform.position = pos;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite != null ? sprite : AnubisTrialArt.Square;
+        Unlit(sr, order);
+        if (sprite == null) sr.color = new Color(0.8f, 0.65f, 0.3f);
+        float h = sr.sprite.bounds.size.y;
+        float k = height / Mathf.Max(0.01f, h);
+        go.transform.localScale = new Vector3(k, k, 1f);
+        return sr;
+    }
+
+    private void Unlit(SpriteRenderer sr, int order)
+    {
+        if (art != null && art.unlitMaterial != null) sr.sharedMaterial = art.unlitMaterial;
+        sr.sortingLayerName = "UI";
+        sr.sortingOrder = order;
+    }
+
+    private static IEnumerator FadeHud(AnubisTrialHud hud, float time) => hud.FadeCover(new Color(0f, 0f, 0f, 0f), time);
+
+    private static IEnumerator PulseColor(SpriteRenderer sr, Color to, float time)
+    {
+        for (float t = 0f; t < time && sr != null; t += Time.deltaTime)
+        {
+            sr.color = Color.Lerp(Color.white, to, Mathf.PingPong(t * 4f, 1f));
+            yield return null;
+        }
+        if (sr != null) sr.color = Color.white;
     }
 
     private static void MovePlayer(Vector3 pos)

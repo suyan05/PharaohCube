@@ -265,26 +265,34 @@ MonoBehaviour:
     hidden: 0
   - id: ITEM_ANUBIS_GOLD_JAR
     displayName: "\uD669\uAE08 \uB2E8\uC9C0"
-    description: "\uCE74\uB178\uD478\uC2A4 \uB2E8\uC9C0\uC758 \uBC29\uC5D0\uC11C
-      \uB418\uCC3E\uC740 \uBCF4\uBB3C. 3kg. \uC2EC\uD310\uC758 \uC800\uC6B8\uC5D0
-      \uC62C\uB9B0\uB2E4"
+    description: "\uBC24\uC758 \uC5F4\uB450 \uC2DC\uAC04\uC744 \uAC74\uB108 \uC5BB\uC740
+      \uBCF4\uBB3C. \uB2E4\uC74C \uC81C\uB2E8\uC758 \uBD09\uC778\uC744 \uD47C\uB2E4"
     icon: {fileID: 5995397738994212805, guid: 9aedad5eb5da5074a8e6233363fd30f0, type: 3}
     hidden: 0
   - id: ITEM_ANUBIS_CLAY_POT
     displayName: "\uD759\uC758 \uB2E8\uC9C0"
-    description: "42 \uC2EC\uD310\uAD00\uC758 \uD68C\uB791\uC744 \uAC74\uB108 \uC5BB\uC740
-      \uBCF4\uBB3C. 1kg. \uC2EC\uD310\uC758 \uC800\uC6B8\uC5D0 \uC62C\uB9B0\uB2E4"
+    description: "\uBBF8\uB77C \uB9CC\uB4E4\uAE30 \uC758\uC2DD\uC744 \uB9C8\uCE58\uACE0
+      \uC5BB\uC740 \uBCF4\uBB3C. \uB2E4\uC74C \uC81C\uB2E8\uC758 \uBD09\uC778\uC744
+      \uD47C\uB2E4"
     icon: {fileID: -1127842142773713195, guid: fb43e4c29c9b8594cafbdb10e5b4432f, type: 3}
     hidden: 0
   - id: ITEM_ANUBIS_OBSIDIAN
     displayName: "\uD751\uC694\uC11D \uCD94"
-    description: "\uD1A0\uD2B8\uC758 \uC800\uC6B8\uC744 \uB9DE\uCDB0 \uC5BB\uC740
-      \uBCF4\uBB3C. 2kg. \uC2EC\uD310\uC758 \uC800\uC6B8\uC5D0 \uC62C\uB9B0\uB2E4"
+    description: "\uB9DD\uC790\uC758 \uC774\uB984\uC744 \uBD88\uB7EC \uC5BB\uC740
+      \uBCF4\uBB3C. \uB2E4\uC74C \uC81C\uB2E8\uC758 \uBD09\uC778\uC744 \uD47C\uB2E4"
     icon: {fileID: -5853121041424043700, guid: 3ce3c10b6280f3c4ea34afcfccd34104, type: 3}
     hidden: 0
   - id: ITEM_ANUBIS_BRONZE_BOWL
     displayName: "\uCCAD\uB3D9 \uADF8\uB987"
-    description: "\uC790\uCE7C\uC758 \uAE38 \uB05D\uC5D0\uC11C \uC5BB\uC740 \uBCF4\uBB3C.
-      5kg. \uC2EC\uD310\uC758 \uC800\uC6B8\uC5D0 \uC62C\uB9B0\uB2E4"
+    description: "\uC624\uC2DC\uB9AC\uC2A4 \uAC00\uBB38\uC758 \uBCC4\uC744 \uC774\uC5B4
+      \uC5BB\uC740 \uBCF4\uBB3C. \uB2E4\uC74C \uC81C\uB2E8\uC758 \uBD09\uC778\uC744
+      \uD47C\uB2E4"
     icon: {fileID: 6613180269236825381, guid: 27a933fbb0a1f7f44b531856f3ead431, type: 3}
+    hidden: 0
+  - id: ITEM_ANUBIS_PATH
+    displayName: "\uAE38\uC744 \uC5EC\uB294 \uC5F4\uC1E0"
+    description: "\uB450\uC544\uD2B8\uC758 \uAC08\uB9BC\uAE38\uC744 \uD558\uB098\uB85C
+      \uC774\uC5B4 \uC5BB\uC740 \uC5F4\uC1E0. \uC2EC\uD310\uC758 \uC81C\uB2E8\uC744
+      \uC5F0\uB2E4"
+    icon: {fileID: 21300000, guid: 5d0456100e5d3364c9dd54d8c2779062, type: 3}
     hidden: 0

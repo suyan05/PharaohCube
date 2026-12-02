@@ -14,13 +14,24 @@ using UnityEngine;
 //   a~d  밀 수 있는 단지  A~D  단지 받침(a는 A에)
 //   =  저울대 칸(물건만 올림)  F  받침점  K  판결 레버(부딪히면 판결)
 //   H  심장(고정)  M  마아트의 깃털(고정)  o  망자의 짐(고정)  w  들어 옮기는 토트의 추
+//   [추가] 새 시험 (다른 방 메인 퍼즐 방식)
+//   L  단서 비석(E로 읽음, 지도 순서대로 clues)   W  자칼 사제 석상(밤에 눈이 빛남, E로 누름)   Y  의식의 종(E: 순서 보여 주기)
+//   Q R S T U V  의식 바닥판 0~5 (물, 나트론, 갈고리, 단지, 붕대, 가면)
+//   g h i j l m  상형문자 바닥판 0~5 (앙크, 깃털, 자칼, 물결, 눈, 갈대)
+//   5  밤의 시간 원판(라 방식)   6  가문의 별(호루스 방식)   7  카르투시(토트 방식, 이름 읽기)
+//   O  회전 발판(소베크 방식, 밟으면 + 둘레 3x3이 90도 돎)   +  회전 블록 가운데   8 9  메인 구간 끝 표시(밟으면 그 구간 통과)
 public enum AnubisTrialKind
 {
     Canopic,     // A1 밀기
     Confession,  // A2 밟기
     Balance,     // A3 나르고 놓기
     JackalPath,  // A4 어둠 속 길 찾기
-    Judgment     // 메인 (네 기능 모두)
+    Judgment,    // 메인
+    // [추가] 다른 방 메인 퍼즐 방식 (값을 뒤에 붙여 예전 데이터 번호가 안 바뀌게)
+    Hours,       // A1 라 방식: 단서 비석 + 6칸 원판 순서
+    Rites,       // A2 바스테트 방식: 낮엔 빛난 바닥판 순서대로 밟기, 밤엔 석상 눈을 거꾸로
+    Name,        // A3 토트 방식: 카르투시를 읽는 방향대로 상형문자 바닥을 밟기
+    Stars        // A4 호루스 방식: 가문 관계 단서로 별 잇는 순서 추론
 }
 
 [Serializable]
@@ -45,6 +56,20 @@ public class AnubisTrialVariant
     [Header("고백 (A2, 메인)")]
     [Tooltip("망자가 지은 죄 번호 (AnubisConfessions.Deeds 순서)")]
     public int[] sins = new int[0];
+
+    [Header("[추가] 새 시험 정답 / 단서")]
+    [Tooltip("A1: 원판 순서(시간 아이콘 0~5) / A2: 낮 의식 순서(바닥판 0~5) / A3: 이름(상형문자 0~5) / A4: 별 잇는 순서(0~4) / 메인: 의식 순서 (A2와 같음)")]
+    public int[] order = new int[0];
+    [Tooltip("A2: 밤 석상 눈이 빛나는 순서 (석상 번호, 지도 순서). 거꾸로 눌러야 함 / 메인: 이름 (A3과 같음)")]
+    public int[] order2 = new int[0];
+    [Tooltip("메인: 시간 원판 정답 (A1과 같음)")]
+    public int[] order3 = new int[0];
+    [Tooltip("메인: 가문의 별 정답 (A4와 같음)")]
+    public int[] order4 = new int[0];
+    [Tooltip("A3: 카르투시를 오른쪽부터 읽어야 하면 켬")]
+    public bool reverseRead;
+    [Tooltip("단서 비석(L) 글. 지도에서 왼쪽 위부터 읽는 순서")]
+    [TextArea(1, 3)] public string[] clues = new string[0];
 
     [Header("양피지 글 (방에서 찾는 양피지, 비우면 그대로)")]
     [TextArea(2, 6)] public string scrollText = "";
@@ -107,6 +132,7 @@ public class AnubisTrialData : ScriptableObject
     public int HowlUses => howlUses;
     public int MaxMistakes => maxMistakes;
     public bool IsMain => kind == AnubisTrialKind.Judgment;
+    public bool IsNewStyle => kind >= AnubisTrialKind.Judgment; // [추가] 새 시험 (메인 포함)
     public bool MixedLines => mixedLines || IsMain;
     public int VariantCount => variants != null ? variants.Count : 0;
 

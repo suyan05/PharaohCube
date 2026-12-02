@@ -195,6 +195,12 @@ public class SobekIllusionLevel : ScriptableObject
         EditorSet(name, introText, segs, ms, ps, st, gl, yaw, camSize, water);
     }
 
+    // [추가] 다른 방에서 쓸 때 색 바꾸기 (아누비스 A5: 검은 현무암 + 금)
+    public void EditorSetColors(Color top, Color side, Color moss, Color startC, Color goalC, Color water, Color background)
+    {
+        topColor = top; sideColor = side; mossColor = moss; startColor = startC; goalColor = goalC; waterColor = water; backgroundColor = background;
+    }
+
     private static Vector3Int V(params string[] p) => new Vector3Int(int.Parse(p[0]), int.Parse(p[1]), int.Parse(p[2]));
 
     public void EditorSet(string name, string introText, List<Segment> segs, List<MechDef> mechDefs, List<PlateDef> plateDefs,

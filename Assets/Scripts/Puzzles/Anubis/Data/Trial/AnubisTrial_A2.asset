@@ -12,141 +12,135 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf22425de78788b42b3b10e3b4cad01d, type: 3}
   m_Name: AnubisTrial_A2
   m_EditorClassIdentifier: Assembly-CSharp::AnubisTrialData
-  kind: 1
+  kind: 6
   trialId: A2
-  displayName: "42 \uC2EC\uD310\uAD00\uC758 \uD68C\uB791"
-  intro: "42 \uC2EC\uD310\uAD00\uC758 \uD68C\uB791: \uC785\uAD6C \uC606 \uAE30\uB85D
-    \uC870\uAC01 \uC7A5\uCE58(E)\uB85C \uB9DD\uC790\uC758 \uAE30\uB85D\uBD80\uD130
-    \uB9DE\uCDB0\uB77C. \uBC14\uB77C\uBCF4\uB294 \uCE78\uC758 \uACE0\uBC31\uC774
-    \uC67C\uCABD \uC704\uC5D0 \uBCF4\uC778\uB2E4. \uAC70\uC9D3\uC744 \uBC1F\uC73C\uBA74
-    \uCC98\uC74C\uC73C\uB85C \uB5A8\uC5B4\uC9C4\uB2E4."
-  controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, Z \uB418\uB3CC\uB9AC\uAE30, R \uCC98\uC74C\uC73C\uB85C,
-    X \uB098\uAC00\uAE30"
+  displayName: "\uBBF8\uB77C \uB9CC\uB4E4\uAE30 \uC758\uC2DD"
+  intro: "\uBBF8\uB77C \uB9CC\uB4E4\uAE30 \uC758\uC2DD: \uC885(E)\uC744 \uCE58\uBA74
+    \uBC14\uB2E5\uD310\uC774 \uBE5B\uB098\uB294 \uC21C\uC11C\uB97C \uBCF4\uC5EC \uC900\uB2E4.
+    \uAC19\uC740 \uC21C\uC11C\uB85C \uBC1F\uC544\uB77C (4 > 5 > 6\uAC1C). \uBC24\uC774
+    \uC624\uBA74 \uC11D\uC0C1 \uB208\uC774 \uBE5B\uB09C \uC21C\uC11C\uB97C \uAC70\uAFB8\uB85C
+    E."
+  controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, E \uC0B4\uD53C\uAE30/\uB204\uB974\uAE30,
+    R \uCC98\uC74C\uC73C\uB85C, X \uB098\uAC00\uAE30"
   rewardItemId: ITEM_ANUBIS_CLAY_POT
   scrollId: SCROLL_ANUBIS_2
   darkAll: 0
   footprintSeconds: 4
   howlUses: 0
-  mixedLines: 1
+  mixedLines: 0
   maxMistakes: 0
   variants:
   - label: "\uAC00"
-    map: '#########
+    map: '###########
 
-      #######G#
+      #W.......W#
 
-      #fffftft#
+      #..Q...R..#
 
-      #fffffft#
+      #.........#
 
-      #fffffft#
+      #.S.....T.#
 
-      #ftftttt#
+      #.........#
 
-      #ttttftf#
+      #..U...V..#
 
-      #ttttttf#
+      #W...Y...W#
 
-      #ftftttt#
+      #....P....#
 
-      #ftffttt#
-
-      #fftfftt#
-
-      #####2P##
-
-      #########'
+      ###########'
     tabletWeights: 010000000200000003000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
     featherWeight: 1
-    sins: 000000000100000004000000080000000c000000
-    scrollText: "\uB9DD\uC790 \uB124\uD398\uB974\uC758 \uAE30\uB85D (\uC138\uD2B8
-      \uAC00)\n\uB9DD\uC790\uC758 \uAE30\uB85D\uC740 \uCC22\uC5B4\uC838 \uD68C\uB791
-      \uC785\uAD6C\uC758 \uC7A5\uCE58\uC5D0 \uD769\uC5B4\uC838 \uC788\uB2E4. \uC55E
-      \uC870\uAC01\uACFC \uB4A4 \uC870\uAC01\uC744 \uB9DE\uCD94\uBA74 \uAE30\uB85D\uC774
-      \uB41C\uB2E4.\n42 \uC2EC\uD310\uAD00 \uC55E\uC5D0\uC11C\uB294 \uCC38\uB41C
-      \uACE0\uBC31\uB9CC\uC774 \uBC1C\uC744 \uBC1B\uCCD0 \uC900\uB2E4. \uAE30\uB85D\uC5D0
-      \uC788\uB294 \uC8C4\uB294 '\uD588\uB2E4', \uC5C6\uB294 \uC8C4\uB294 '\uD558\uC9C0
-      \uC54A\uC558\uB2E4'\uACE0 \uD55C \uBC14\uB2E5\uB9CC \uBC1F\uC544\uB77C."
+    sins: 
+    order: 000000000200000001000000030000000400000005000000
+    order2: 02000000000000000300000001000000
+    order3: 
+    order4: 
+    reverseRead: 0
+    clues: []
+    scrollText: "\uBC29\uBD80\uC0AC\uC758 \uC758\uC2DD (\uC138\uD2B8 \uAC00)\n\uC885\uC774
+      \uC6B8\uB9AC\uBA74 \uC758\uC2DD\uC758 \uB3C4\uAD6C\uAC00 \uCC28\uB840\uB85C
+      \uBE5B\uB09C\uB2E4. \uBE5B\uB09C \uC21C\uC11C \uADF8\uB300\uB85C \uBC1F\uC544\uB77C.
+      \uC758\uC2DD\uC740 \uC810\uC810 \uAE38\uC5B4\uC9C4\uB2E4.\n\uD574\uAC00 \uC9C0\uBA74
+      \uC790\uCE7C \uC0AC\uC81C\uB4E4\uC758 \uB208\uC774 \uBE5B\uB09C\uB2E4. \uB9C8\uC9C0\uB9C9\uC5D0
+      \uBE5B\uB09C \uC0AC\uC81C\uBD80\uD130 \uAC70\uAFB8\uB85C \uAE68\uC6CC\uB77C."
   - label: "\uB098"
-    map: '#########
+    map: '###########
 
-      #######G#
+      #W.......W#
 
-      #tffffft#
+      #..Q...R..#
 
-      #ffttfft#
+      #.........#
 
-      #tffffft#
+      #.S.....T.#
 
-      #fffffft#
+      #.........#
 
-      #ffffftt#
+      #..U...V..#
 
-      #ffftttt#
+      #W...Y...W#
 
-      #ffttftf#
+      #....P....#
 
-      #tttffff#
-
-      #ttfttft#
-
-      #2P######
-
-      #########'
+      ###########'
     tabletWeights: 010000000200000003000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
     featherWeight: 1
-    sins: 020000000300000005000000090000000d000000
-    scrollText: "\uB9DD\uC790 \uB124\uD398\uB974\uC758 \uAE30\uB85D (\uC138\uD2B8
-      \uB098)\n\uB9DD\uC790\uC758 \uAE30\uB85D\uC740 \uCC22\uC5B4\uC838 \uD68C\uB791
-      \uC785\uAD6C\uC758 \uC7A5\uCE58\uC5D0 \uD769\uC5B4\uC838 \uC788\uB2E4. \uC55E
-      \uC870\uAC01\uACFC \uB4A4 \uC870\uAC01\uC744 \uB9DE\uCD94\uBA74 \uAE30\uB85D\uC774
-      \uB41C\uB2E4.\n42 \uC2EC\uD310\uAD00 \uC55E\uC5D0\uC11C\uB294 \uCC38\uB41C
-      \uACE0\uBC31\uB9CC\uC774 \uBC1C\uC744 \uBC1B\uCCD0 \uC900\uB2E4. \uAE30\uB85D\uC5D0
-      \uC788\uB294 \uC8C4\uB294 '\uD588\uB2E4', \uC5C6\uB294 \uC8C4\uB294 '\uD558\uC9C0
-      \uC54A\uC558\uB2E4'\uACE0 \uD55C \uBC14\uB2E5\uB9CC \uBC1F\uC544\uB77C."
+    sins: 
+    order: 050000000000000003000000020000000400000001000000
+    order2: 01000000030000000000000002000000
+    order3: 
+    order4: 
+    reverseRead: 0
+    clues: []
+    scrollText: "\uBC29\uBD80\uC0AC\uC758 \uC758\uC2DD (\uC138\uD2B8 \uB098)\n\uC885\uC774
+      \uC6B8\uB9AC\uBA74 \uC758\uC2DD\uC758 \uB3C4\uAD6C\uAC00 \uCC28\uB840\uB85C
+      \uBE5B\uB09C\uB2E4. \uBE5B\uB09C \uC21C\uC11C \uADF8\uB300\uB85C \uBC1F\uC544\uB77C.
+      \uC758\uC2DD\uC740 \uC810\uC810 \uAE38\uC5B4\uC9C4\uB2E4.\n\uD574\uAC00 \uC9C0\uBA74
+      \uC790\uCE7C \uC0AC\uC81C\uB4E4\uC758 \uB208\uC774 \uBE5B\uB09C\uB2E4. \uB9C8\uC9C0\uB9C9\uC5D0
+      \uBE5B\uB09C \uC0AC\uC81C\uBD80\uD130 \uAC70\uAFB8\uB85C \uAE68\uC6CC\uB77C."
   - label: "\uB2E4"
-    map: '#########
+    map: '###########
 
-      #####G###
+      #W.......W#
 
-      #fffftff#
+      #..Q...R..#
 
-      #ffftttf#
+      #.........#
 
-      #ttffftt#
+      #.S.....T.#
 
-      #ffttttf#
+      #.........#
 
-      #fftftff#
+      #..U...V..#
 
-      #fttffff#
+      #W...Y...W#
 
-      #tttttff#
+      #....P....#
 
-      #fffftff#
-
-      #ffffttf#
-
-      ####2P###
-
-      #########'
+      ###########'
     tabletWeights: 010000000200000003000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
     featherWeight: 1
-    sins: 0100000006000000070000000a0000000b000000
-    scrollText: "\uB9DD\uC790 \uB124\uD398\uB974\uC758 \uAE30\uB85D (\uC138\uD2B8
-      \uB2E4)\n\uB9DD\uC790\uC758 \uAE30\uB85D\uC740 \uCC22\uC5B4\uC838 \uD68C\uB791
-      \uC785\uAD6C\uC758 \uC7A5\uCE58\uC5D0 \uD769\uC5B4\uC838 \uC788\uB2E4. \uC55E
-      \uC870\uAC01\uACFC \uB4A4 \uC870\uAC01\uC744 \uB9DE\uCD94\uBA74 \uAE30\uB85D\uC774
-      \uB41C\uB2E4.\n42 \uC2EC\uD310\uAD00 \uC55E\uC5D0\uC11C\uB294 \uCC38\uB41C
-      \uACE0\uBC31\uB9CC\uC774 \uBC1C\uC744 \uBC1B\uCCD0 \uC900\uB2E4. \uAE30\uB85D\uC5D0
-      \uC788\uB294 \uC8C4\uB294 '\uD588\uB2E4', \uC5C6\uB294 \uC8C4\uB294 '\uD558\uC9C0
-      \uC54A\uC558\uB2E4'\uACE0 \uD55C \uBC14\uB2E5\uB9CC \uBC1F\uC544\uB77C."
+    sins: 
+    order: 020000000400000000000000050000000100000003000000
+    order2: 03000000010000000200000000000000
+    order3: 
+    order4: 
+    reverseRead: 0
+    clues: []
+    scrollText: "\uBC29\uBD80\uC0AC\uC758 \uC758\uC2DD (\uC138\uD2B8 \uB2E4)\n\uC885\uC774
+      \uC6B8\uB9AC\uBA74 \uC758\uC2DD\uC758 \uB3C4\uAD6C\uAC00 \uCC28\uB840\uB85C
+      \uBE5B\uB09C\uB2E4. \uBE5B\uB09C \uC21C\uC11C \uADF8\uB300\uB85C \uBC1F\uC544\uB77C.
+      \uC758\uC2DD\uC740 \uC810\uC810 \uAE38\uC5B4\uC9C4\uB2E4.\n\uD574\uAC00 \uC9C0\uBA74
+      \uC790\uCE7C \uC0AC\uC81C\uB4E4\uC758 \uB208\uC774 \uBE5B\uB09C\uB2E4. \uB9C8\uC9C0\uB9C9\uC5D0
+      \uBE5B\uB09C \uC0AC\uC81C\uBD80\uD130 \uAC70\uAFB8\uB85C \uAE68\uC6CC\uB77C."

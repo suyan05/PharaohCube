@@ -251,11 +251,13 @@ public class AnubisObjectiveGuide : MonoBehaviour
         {
             // [수정] 첫 단계 = 입구 비석 읽기 (ClueStele가 읽으면 F_CLUE_<id>_READ를 켬)
             Make("", FlagHallSteleRead, "입구의 비석을 읽어 보자"),
-            Make(AnubisItemIds.GoldJar, "", "양피지 조각을 모아 A1 모래 제단의 시험을 풀자"),
-            Make(AnubisItemIds.ClayPot, "", "열린 A2 톱니 구역에서 도르래 제단을 풀자"),
-            Make(AnubisItemIds.Obsidian, "", "A3 레버 구역의 지렛대 제단을 풀자"),
-            Make(AnubisItemIds.BronzeBowl, "", "A4 구역에서 42인의 심판관 마방진을 풀자"),
-            Make("", FlagMainDone, "심판의 저울(A5)에 깃털과 같은 무게의 보물을 올리자"),
+            // [수정] 새 시험 (다른 방 메인 퍼즐 방식) + A5 착시 갈림길
+            Make(AnubisItemIds.GoldJar, "", "A1 제단: 비석을 읽고 밤의 열두 시간 원판을 맞추자"),
+            Make(AnubisItemIds.ClayPot, "", "A2 제단: 종을 치고 미라 만들기 의식의 순서를 따르자"),
+            Make(AnubisItemIds.Obsidian, "", "A3 제단: 카르투시의 이름대로 상형문자 미로를 건너자"),
+            Make(AnubisItemIds.BronzeBowl, "", "A4 제단: 오시리스 가문의 별을 규칙대로 잇자"),
+            Make(AnubisItemIds.PathKey, "", "A5 제단: 신전을 돌려 두아트의 갈림길을 하나로 잇자"),
+            Make("", FlagMainDone, "심판의 제단: 다섯 시험의 답을 다시 증명하고 판결을 받자"),
             // [수정] 신상 대화 단계 제거 (신상 오브젝트가 아직 없음)
             Make("", "", "심판을 통과했다. 아누비스의 시련을 모두 마쳤다")
         };

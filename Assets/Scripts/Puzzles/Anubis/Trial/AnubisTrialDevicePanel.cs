@@ -13,6 +13,9 @@ using UnityEngine.UI;
 //   2 기록 조각 (A2, 메인) : 앞 조각과 뒤 조각을 눌러 짝을 맞춤 -> 망자의 기록(지은 죄)이 읽힘
 //   3 토트의 저울 (A3, 메인): 추를 접시에 올려 달아 봄 (횟수 제한) -> 어느 추가 몇 kg인지 알아내는 단서
 //   4 별자리 고리 (A4, 메인): 이어진 고리 셋을 돌려 별을 맞춤 -> 잠든 자칼이 깨어나 길을 보여 주기 시작
+//   [추가] 5 밤의 시간 원판 (라 방식) : 단서 비석으로 추론한 순서대로 둘레의 그림 6개를 누름
+//   [추가] 6 가문의 별 (호루스 방식)   : 가문 관계 단서로 추론한 순서대로 별 5개를 이음
+//   [추가] 7 카르투시 (토트 방식)      : 망자의 이름(상형문자)을 보여 줌. 자칼 머리가 바라보는 쪽부터 읽음
 // - 창은 실행 중 코드로 만듦 (Canvas Scaler 1920x1080, 가운데 고정). 열려 있는 동안 플레이어 이동 잠금
 // - 닫기: 창의 "닫기" 버튼 또는 X 키 / 마우스 오른쪽 버튼
 // - 특수 기호 없이 글자와 - , o 만 씀
@@ -53,6 +56,7 @@ public class AnubisTrialDevicePanel : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
+        gameObject.AddComponent<CanvasFitWhole>(); // [추가] 가로로 긴 화면에서도 창이 잘리지 않게
         gameObject.AddComponent<GraphicRaycaster>();
 
         root = new GameObject("Root");
@@ -426,5 +430,140 @@ public class AnubisTrialDevicePanel : MonoBehaviour
         Button(body, "둘째 + 셋째 돌리기", new Vector2(0f, -150f), new Vector2(300f, 60f), () => { if (done) return; p[1] = (p[1] + 1) % 8; p[2] = (p[2] + 1) % 8; draw(); check(); });
         Button(body, "셋째 돌리기", new Vector2(330f, -150f), new Vector2(300f, 60f), () => { if (done) return; p[2] = (p[2] + 1) % 8; draw(); check(); });
         draw();
+    }
+
+    // ================= [추가] 그림 칸 (아이콘 + 이름) =================
+    private Image Icon(Transform parent, Sprite sprite, Vector2 pos, float size)
+    {
+        var go = new GameObject("Icon");
+        go.transform.SetParent(parent, false);
+        var img = go.AddComponent<Image>();
+        img.sprite = sprite;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        if (sprite == null) img.color = new Color(0.6f, 0.5f, 0.3f);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = new Vector2(size, size);
+        return img;
+    }
+
+    // 순서 입력 공통: 누른 순서를 아래 칸에 쌓고, 다 차면 정답 확인
+    private void OrderInput(string[] names, Sprite[] icons, Vector2[] pos, float iconSize, int[] answer, string okText, Action solved, Action wrong)
+    {
+        int n = answer != null ? answer.Length : 0;
+        var picked = new List<int>();
+        var slots = new Image[n];
+        for (int i = 0; i < n; i++)
+        {
+            var slotBg = Icon(body, null, new Vector2((i - (n - 1) * 0.5f) * 92f, -205f), 80f);
+            slotBg.color = new Color(0.25f, 0.2f, 0.15f);
+            slots[i] = Icon(body, null, new Vector2((i - (n - 1) * 0.5f) * 92f, -205f), 70f);
+            slots[i].enabled = false;
+        }
+        bool done = false;
+        var buttons = new List<Button>();
+        Action redraw = () =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                slots[i].enabled = i < picked.Count;
+                if (i < picked.Count) { slots[i].sprite = icons != null && picked[i] < icons.Length ? icons[picked[i]] : null; slots[i].color = Color.white; }
+            }
+            for (int b = 0; b < buttons.Count; b++) buttons[b].interactable = !done && !picked.Contains(b);
+            status.text = picked.Count == 0 ? $"{n}개를 순서대로 누르자. 잘못 눌렀으면 '처음부터'." : $"{picked.Count} / {n}";
+        };
+        for (int i = 0; i < names.Length; i++)
+        {
+            int k = i;
+            Vector2 p = pos[i];
+            if (icons != null && k < icons.Length) Icon(body, icons[k], p + new Vector2(0f, 28f), iconSize);
+            var btn = Button(body, names[k], p + new Vector2(0f, -iconSize * 0.5f), new Vector2(190f, 44f), () =>
+            {
+                if (done || picked.Contains(k) || picked.Count >= n) return;
+                picked.Add(k);
+                GameAudio.Play("sfx_blip_mid", 0.5f, 0.9f + 0.05f * picked.Count);
+                if (picked.Count == n)
+                {
+                    bool ok = true;
+                    for (int j = 0; j < n; j++) if (picked[j] != answer[j]) { ok = false; break; }
+                    Debug.Log($"[AnubisTrialDevice] 입력 {string.Join(",", picked)} / 정답 {string.Join(",", answer)} -> {(ok ? "맞음" : "틀림")}");
+                    if (ok)
+                    {
+                        done = true;
+                        redraw();
+                        status.text = okText;
+                        GameAudio.Play("sfx_puzzle_solved", 0.7f);
+                        solved?.Invoke();
+                        Invoke(nameof(Close), 1.4f);
+                        return;
+                    }
+                    GameAudio.Play("sfx_th_wrong", 0.6f);
+                    picked.Clear();
+                    redraw();
+                    status.text = "<color=#FF8A7A>순서가 틀렸다. 처음부터 다시.</color>";
+                    wrong?.Invoke();
+                    return;
+                }
+                redraw();
+            });
+            buttons.Add(btn);
+        }
+        Button(body, "처음부터", new Vector2(-470f, -205f), new Vector2(150f, 50f), () => { if (done) return; picked.Clear(); redraw(); });
+        redraw();
+    }
+
+    // ================= [추가] 5) 밤의 시간 원판 (라 방식) =================
+    public void OpenHours(string[] names, Sprite[] icons, int[] answer, Action solved, Action wrong, Action closed)
+    {
+        Begin("밤의 시간 원판", "태양의 배가 두아트의 문을 하나씩 지난다. 비석의 단서로 배에 오르는 순서를 알아내\n첫째 시간부터 차례로 누르자. 여섯을 다 누르면 원판이 판단한다.", closed);
+        var pos = new Vector2[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            float a = Mathf.PI * 0.5f - i * Mathf.PI * 2f / names.Length; // 위에서 시계 방향으로 둘레에 놓음
+            pos[i] = new Vector2(Mathf.Cos(a) * 330f, Mathf.Sin(a) * 120f + 20f);
+        }
+        OrderInput(names, icons, pos, 64f, answer, "배가 여섯 문을 모두 지났다. 새벽이 온다!", solved, wrong);
+    }
+
+    // ================= [추가] 6) 가문의 별 (호루스 방식) =================
+    public void OpenFamily(string[] names, int seed, int[] answer, Action solved, Action wrong, Action closed)
+    {
+        Begin("가문의 별", "밤하늘에 오시리스 가문의 별 다섯이 떠 있다. 비석의 규칙과 가문 관계로 잇는 순서를 찾아\n차례로 누르자. 다섯을 다 이으면 하늘이 판단한다.", closed);
+        var rnd = new System.Random(seed);
+        var pos = new Vector2[names.Length];
+        for (int i = 0; i < names.Length; i++) pos[i] = new Vector2(-400f + i * 200f, (float)(rnd.NextDouble() * 140.0 - 40.0)); // 별 자리 (도전마다 높이가 다름)
+        Sprite star = AnubisTrialArt.Circle;
+        var icons = new Sprite[names.Length];
+        for (int i = 0; i < icons.Length; i++) icons[i] = star;
+        OrderInput(names, icons, pos, 40f, answer, "다섯 별이 하나의 선으로 이어졌다. 가문의 별이 빛난다!", solved, wrong);
+    }
+
+    // ================= [추가] 7) 망자의 카르투시 (토트 방식) =================
+    // 이름 글자를 카르투시 안에 보여 줌. reverse면 거꾸로 적고 자칼 머리를 왼쪽(끝)에 둠 -> 오른쪽부터 읽어야 함
+    public void OpenCartouche(Sprite[] glyphs, string[] glyphNames, int[] name, bool reverse, Sprite jackal, Action read, Action closed)
+    {
+        Begin("망자의 카르투시", "망자의 이름이 적혀 있다. 이름은 자칼이 바라보는 쪽 끝에서부터 읽는다.\n바닥의 상형문자를 이름 순서대로 밟고, 끝까지 부르면 다시 첫 글자부터 부른다.", closed);
+        int n = name != null ? name.Length : 0;
+        var frame = Icon(body, null, new Vector2(0f, 40f), 10f);
+        frame.color = new Color(0.85f, 0.7f, 0.35f);
+        ((RectTransform)frame.transform).sizeDelta = new Vector2(n * 120f + 160f, 150f);
+        var inner = Icon(body, null, new Vector2(0f, 40f), 10f);
+        inner.color = new Color(0.93f, 0.86f, 0.68f);
+        ((RectTransform)inner.transform).sizeDelta = new Vector2(n * 120f + 140f, 130f);
+        for (int i = 0; i < n; i++)
+        {
+            int g = reverse ? name[n - 1 - i] : name[i];
+            float x = (i - (n - 1) * 0.5f) * 120f;
+            Icon(body, glyphs != null && g < glyphs.Length ? glyphs[g] : null, new Vector2(x, 40f), 100f);
+        }
+        // 자칼 머리: 읽기 시작하는 쪽 끝에 두고 그 바깥쪽(시작 쪽)을 바라봄 (이집트 글처럼 얼굴이 글의 시작을 봄)
+        float jx = (reverse ? 1f : -1f) * (n * 60f + 50f);
+        var head = Icon(body, jackal, new Vector2(jx, 40f), 70f);
+        head.transform.localScale = new Vector3(reverse ? 1f : -1f, 1f, 1f); // 그림은 오른쪽을 봄 -> 앞으로 읽으면 왼쪽을 보게 뒤집음
+        status.text = "이름을 읽었다. 이제 바닥의 상형문자를 밟자.";
+        Debug.Log($"[AnubisTrialDevice] 카르투시 (거꾸로={reverse})");
+        read?.Invoke();
     }
 }

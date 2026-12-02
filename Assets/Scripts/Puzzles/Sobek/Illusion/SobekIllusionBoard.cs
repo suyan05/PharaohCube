@@ -680,6 +680,14 @@ public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] �
         UpdateHud();
     }
 
+    // [추가] 밖에서 처음 상태로 되돌림 (아누비스 A5: 보상을 잃고 다시 들어올 때, 이미 풀린 판도 다시 풀 수 있게)
+    public void ResetForRetry()
+    {
+        if (!initialized) return;
+        walking = animating = false;
+        ResetBoard();
+    }
+
     private void ResetBoard()
     {
         cleared = false;

@@ -15,202 +15,170 @@ MonoBehaviour:
   kind: 4
   trialId: MAIN
   displayName: "\uB450 \uC9C4\uB9AC\uC758 \uBC29"
-  intro: "\uB450 \uC9C4\uB9AC\uC758 \uBC29: \uBCC4\uC790\uB9AC\uB85C \uC790\uCE7C\uC744
-    \uAE68\uC6CC \uC5B4\uB460\uC744 \uC9C0\uB098\uACE0, \uAE30\uB85D\uC744 \uB9DE\uCDB0
-    \uC9C4\uC2E4\uC758 \uBC14\uB2E5\uC744 \uAC74\uB108\uACE0, \uD1A0\uD2B8\uC758
-    \uC800\uC6B8\uB85C \uCD94\uB97C \uC7AC\uC5B4 \uC2EC\uC7A5\uC758 \uC800\uC6B8\uC744
-    \uB9DE\uCDB0\uB77C. \uC2E4\uC218 \uB2E4\uC12F \uBC88\uC774\uBA74 \uB05D\uC774\uB2E4."
-  controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, E \uB4E4\uAE30/\uB193\uAE30, Q \uC6B0\uC544\uC2A4
-    \uC9C0\uD321\uC774, Z \uB418\uB3CC\uB9AC\uAE30, R \uD655\uC778 \uC9C0\uC810\uC73C\uB85C,
-    X \uB098\uAC00\uAE30"
+  intro: "\uB450 \uC9C4\uB9AC\uC758 \uBC29: \uB2E4\uC12F \uC2DC\uD5D8\uC5D0\uC11C
+    \uC5BB\uC740 \uB2F5\uC744 \uB2E4\uC2DC \uC99D\uBA85\uD558\uB77C. \uC2DC\uAC04
+    \uC6D0\uD310, \uC758\uC2DD\uC758 \uC885, \uC774\uB984\uC758 \uBBF8\uB85C, \uAC00\uBB38\uC758
+    \uBCC4, \uD68C\uC804 \uB2E4\uB9AC. \uD558\uB098\uB97C \uC9C0\uB0A0 \uB54C\uB9C8\uB2E4
+    \uC2EC\uC7A5\uC774 \uAC00\uBCBC\uC6CC\uC9C4\uB2E4. \uB2E4\uC12F\uC744 \uBAA8\uB450
+    \uC9C0\uB098\uACE0 \uD310\uACB0 \uB808\uBC84(K)\uB97C \uBC00\uC5B4\uB77C. \uC2E4\uC218
+    \uB2E4\uC12F \uBC88\uC774\uBA74 \uC554\uBB34\uD2B8\uAC00 \uAE68\uC5B4\uB09C\uB2E4."
+  controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, E \uC0B4\uD53C\uAE30/\uB204\uB974\uAE30,
+    R \uD655\uC778 \uC9C0\uC810\uC73C\uB85C, X \uB098\uAC00\uAE30"
   rewardItemId: 
   scrollId: 
   darkAll: 0
   footprintSeconds: 2.5
-  howlUses: 1
+  howlUses: 0
   mixedLines: 1
   maxMistakes: 5
   variants:
   - label: "\uAC00"
-    map: '#############
+    map: '#################
 
-      #==H==F===M=#
+      #K..=H=F=M=.....#
 
-      #...c.#.....#
+      #...............#
 
-      #...b.#.w.w.#
+      ########9########
 
-      #.#d.##.....#
+      #######  
+      #######
 
-      #..a.##.w.w.#
+      #######.+.#######
 
-      #........K..#
+      #######   #######
 
-      #####3k######
+      #...6.......O...#
 
-      #ffffftftfff#
+      ########8########
 
-      #ftffttfffff#
+      #####hjhllgl#####
 
-      #ffffftttttf#
+      #####ilmgmig#####
 
-      #ffffffffftt#
+      #####lgjlmlg#####
 
-      #fffffffffft#
+      #####lmhghih#####
 
-      #ffftffttttt#
+      ########.########
 
-      #fffftttffft#
+      #Y.Q..R..S..T...#
 
-      ######2k#####
+      #..5....U..V....#
 
-      #     
-      ,    #
+      #P..............#
 
-      #      ,;xx #
-
-      #  x xxx,,x #
-
-      #  xxx   ,  #
-
-      # 
-      xx ,,;,xx#
-
-      #  ,;,,x x  #
-
-      #xx,xxxx x  #
-
-      #xx,,;,,,,, #
-
-      #########4p##
-
-      #############'
-    tabletWeights: 01000000020000000300000005000000
+      #################'
+    tabletWeights: 010000000200000003000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
-    heartWeight: 4
+    heartWeight: 6
     featherWeight: 1
-    sins: 000000000300000006000000090000000b000000
+    sins: 
+    order: 000000000200000001000000030000000400000005000000
+    order2: 0000000004000000030000000100000005000000
+    order3: 000000000100000005000000020000000400000003000000
+    order4: 0000000003000000010000000200000004000000
+    reverseRead: 0
+    clues: []
     scrollText: 
   - label: "\uB098"
-    map: '#############
+    map: '#################
 
-      #H====F===M=#
+      #K..=H=F=M=.....#
 
-      #..b..#.....#
+      #...............#
 
-      #.c..a#.w.w.#
+      ########9########
 
-      #..#..#.....#
+      #######  
+      #######
 
-      ##..d##.w.w.#
+      #######.+.#######
 
-      #........K..#
+      #######   #######
 
-      #####3k######
+      #...6.......O...#
 
-      #tfftfttftff#
+      ########8########
 
-      #ffftfttttff#
+      #####gmlhjii#####
 
-      #fftffftttft#
+      #####ihmiggj#####
 
-      #fffftfttttf#
+      #####llhhjjj#####
 
-      #ttffffffftt#
+      #####imgijih#####
 
-      #ftffffffttt#
+      ########.########
 
-      #tftffftfftt#
+      #Y.Q..R..S..T...#
 
-      #########2k##
+      #..5....U..V....#
 
-      #   
-      xxx  , #
+      #P..............#
 
-      #      x,;, #
-
-      # x  ;,,,xx #
-
-      # x,,,xxx   #
-
-      #,;,xxx    
-      #
-
-      #,xxxxx     #
-
-      #,,;,xx     #
-
-      #xxx,,,,    #
-
-      ######4p#####
-
-      #############'
-    tabletWeights: 01000000020000000300000005000000
+      #################'
+    tabletWeights: 010000000200000003000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
-    heartWeight: 4
+    heartWeight: 6
     featherWeight: 1
-    sins: 0100000004000000070000000a0000000d000000
+    sins: 
+    order: 050000000000000003000000020000000400000001000000
+    order2: 0200000000000000050000000400000001000000
+    order3: 050000000000000004000000010000000200000003000000
+    order4: 0400000002000000010000000300000000000000
+    reverseRead: 0
+    clues: []
     scrollText: 
   - label: "\uB2E4"
-    map: '#############
+    map: '#################
 
-      #=H===F====M#
+      #K..=H=F=M=.....#
 
-      #.....#.....#
+      #...............#
 
-      #..d.b#.w.w.#
+      ########9########
 
-      #.#a#.#.....#
+      #######  
+      #######
 
-      #.c.#.#.w.w.#
+      #######.+.#######
 
-      #........K..#
+      #######   #######
 
-      #####3k######
+      #...6.......O...#
 
-      #fffffttffff#
+      ########8########
 
-      #fttfftfffff#
+      #####igilmjj#####
 
-      #fftfftftfff#
+      #####milgilg#####
 
-      #ffffftttttf#
+      #####gjmmigh#####
 
-      #fftfffffftt#
+      #####hlgjjgg#####
 
-      #ffffttffttt#
+      ########.########
 
-      #ttffttttttf#
+      #Y.Q..R..S..T...#
 
-      ####2k#######
+      #..5....U..V....#
 
-      #x  
-      ,      #
+      #P..............#
 
-      #x   ,  x   #
-
-      #,,,;, xx   #
-
-      #, xxxxxx   #
-
-      #;,,,,;,,,xx#
-
-      #
-      x xxxxx,xx#
-
-      # xxx ,,,;xx#
-
-      # x  ,,     #
-
-      ####4p#######
-
-      #############'
-    tabletWeights: 01000000020000000400000006000000
+      #################'
+    tabletWeights: 010000000200000003000000
     loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
-    heartWeight: 4
+    heartWeight: 6
     featherWeight: 1
-    sins: 0200000005000000080000000c00000000000000
+    sins: 
+    order: 020000000400000000000000050000000100000003000000
+    order2: 0300000005000000020000000000000004000000
+    order3: 010000000500000000000000020000000400000003000000
+    order4: 0400000002000000000000000300000001000000
+    reverseRead: 0
+    clues: []
     scrollText: 

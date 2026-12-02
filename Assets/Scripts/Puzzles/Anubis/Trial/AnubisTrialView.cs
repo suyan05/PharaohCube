@@ -128,6 +128,7 @@ public class AnubisTrialView : MonoBehaviour
         leverGlow.Clear();
         pedestalGhosts.Clear();
         devices.Clear();
+        ClearNew(); // [추가]
         jackal = null;
         facing = null;
     }
@@ -440,4 +441,143 @@ public class AnubisTrialView : MonoBehaviour
     }
 
     public bool FootprintsPlaying => pawRoutine != null;
+
+    // ================= [추가] 새 시험 칸 그리기 =================
+    // 의식 바닥판(Rite_0~5), 상형문자 바닥판(Glyph_0~5), 비석, 자칼 사제 석상(꺼짐/켜짐), 종, 회전 발판, 구간 끝 표시
+    // 그림은 Resources/Anubis/Trial2 (Tools/AnubisArt/anubis_trial2_art.py가 만듦)
+    private const string NewArt = "Anubis/Trial2/";
+    private readonly Dictionary<Vector2Int, SpriteRenderer> plateGlow = new Dictionary<Vector2Int, SpriteRenderer>();
+    private readonly Dictionary<Vector2Int, int> plateSym = new Dictionary<Vector2Int, int>();
+    private readonly List<SpriteRenderer> statueSr = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> statueGlow = new List<SpriteRenderer>();
+    private Sprite priestOff, priestOn;
+
+    private void ClearNew()
+    {
+        plateGlow.Clear();
+        plateSym.Clear();
+        statueSr.Clear();
+        statueGlow.Clear();
+    }
+
+    private static Sprite LoadNew(string name) => Resources.Load<Sprite>(NewArt + name);
+
+    public void BuildNew(AnubisTrialBoard.Cell[,] cells, int[,] symbol, int[,] statueIdx)
+    {
+        if (root == null || cells == null || symbol == null) return;
+        priestOff = LoadNew("Priest_Off");
+        priestOn = LoadNew("Priest_On");
+        var statueList = new SortedDictionary<int, Vector2Int>();
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                var c = new Vector2Int(x, y);
+                switch (cells[x, y])
+                {
+                    case AnubisTrialBoard.Cell.RitePlate:
+                    case AnubisTrialBoard.Cell.GlyphPlate:
+                    {
+                        bool rite = cells[x, y] == AnubisTrialBoard.Cell.RitePlate;
+                        Sprite sp = LoadNew((rite ? "Rite_" : "Glyph_") + symbol[x, y]);
+                        Make(root, rite ? "Rite" : "Glyph", sp != null ? sp : AnubisTrialArt.Square, c, GroundLayer, -28, 0.96f,
+                            sp != null ? Color.white : Color.HSVToRGB(symbol[x, y] / 6f, 0.5f, 0.8f));
+                        // 빛 (위에 겹쳐 그림, 평소엔 투명) - 어둠 위에도 보이게 OverLayer
+                        plateGlow[c] = Make(root, "PlateGlow", AnubisTrialArt.Outline, c, OverLayer, 2, 1f, new Color(1f, 1f, 1f, 0f));
+                        plateSym[c] = symbol[x, y];
+                        break;
+                    }
+                    case AnubisTrialBoard.Cell.Stele:
+                        Make(root, "Floor", FloorSprite(x, y), c, GroundLayer, -30, 1f, Color.white);
+                        Upright(Make(root, "Stele", LoadNew("Stele") ?? AnubisTrialArt.Square, c, ObjectLayer, -2, 1.25f, Color.white));
+                        break;
+                    case AnubisTrialBoard.Cell.Statue:
+                        Make(root, "Floor", FloorSprite(x, y), c, GroundLayer, -30, 1f, Color.white);
+                        statueList[statueIdx[x, y]] = c;
+                        break;
+                    case AnubisTrialBoard.Cell.Bell:
+                        Make(root, "Floor", FloorSprite(x, y), c, GroundLayer, -30, 1f, Color.white);
+                        Make(root, "Bell", LoadNew("Bell") ?? AnubisTrialArt.Circle, c, ObjectLayer, -2, 0.95f, Color.white);
+                        break;
+                    case AnubisTrialBoard.Cell.Rotator:
+                        Make(root, "Rotator", LoadNew("Rotator") ?? AnubisTrialArt.Outline, c, GroundLayer, -28, 0.96f, Color.white);
+                        break;
+                    case AnubisTrialBoard.Cell.Marker:
+                        Make(root, "MarkerGlow", AnubisTrialArt.Outline, c, GroundLayer, -28, 0.9f, new Color(0.5f, 0.9f, 1f, 0.8f));
+                        break;
+                }
+            }
+        foreach (var kv in statueList)
+        {
+            Vector2Int c = kv.Value;
+            var sr = Make(root, "Statue_" + kv.Key, priestOff != null ? priestOff : AnubisTrialArt.Square, c, ObjectLayer, -2, 1.6f, Color.white);
+            Upright(sr);
+            statueSr.Add(sr);
+            var glow = Make(root, "StatueEyes", AnubisTrialArt.Circle, c, OverLayer, 4, 0.7f, new Color(1f, 0.85f, 0.3f, 0f));
+            glow.transform.localPosition += new Vector3(0.1f, 0.85f, 0f); // 눈 높이
+            statueGlow.Add(glow);
+        }
+    }
+
+    // 아래가 기준인 그림(비석, 석상)은 칸 아래쪽에 세움
+    private void Upright(SpriteRenderer sr)
+    {
+        if (sr == null || sr.sprite == null) return;
+        float pivotY = sr.sprite.pivot.y / Mathf.Max(1f, sr.sprite.rect.height);
+        if (pivotY < 0.25f) sr.transform.localPosition += new Vector3(0f, -0.45f, 0f);
+    }
+
+    // 회전 블록 칸이 바뀌면 그 칸 그림만 다시
+    public void RefreshCell(Vector2Int c, AnubisTrialBoard.Cell t)
+    {
+        if (root == null) return;
+        Transform tr = root.Find($"C{c.x}_{c.y}");
+        if (tr == null) return;
+        var sr = tr.GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+        sr.sprite = CellSprite(t, c.x, c.y);
+        sr.color = CellTint(t);
+        AnubisTrialArt.Fit(sr, 1f);
+    }
+
+    public void SetAllPlates(bool on)
+    {
+        foreach (var g in plateGlow.Values) if (g != null) g.color = new Color(1f, 1f, 1f, on ? 0.9f : 0f);
+    }
+
+    public void SetPlate(Vector2Int c, bool on, Color col)
+    {
+        if (plateGlow.TryGetValue(c, out var g) && g != null) g.color = on ? new Color(col.r, col.g, col.b, 0.95f) : new Color(1f, 1f, 1f, 0f);
+    }
+
+    // 같은 그림의 바닥판을 모두 켜고 끔 (의식 순서 보여 주기)
+    public void GlowSymbol(int sym, bool on, Color col)
+    {
+        foreach (var kv in plateSym)
+            if (kv.Value == sym) SetPlate(kv.Key, on, col);
+    }
+
+    public void FlashPlate(Vector2Int c, Color col)
+    {
+        if (!plateGlow.ContainsKey(c)) return;
+        StartCoroutine(FlashRoutine(c, col));
+    }
+
+    private IEnumerator FlashRoutine(Vector2Int c, Color col)
+    {
+        SetPlate(c, true, col);
+        yield return new WaitForSeconds(0.35f);
+        SetPlate(c, false, col);
+    }
+
+    public void SetAllStatues(bool on)
+    {
+        for (int i = 0; i < statueSr.Count; i++) SetStatue(i, on);
+    }
+
+    public void SetStatue(int i, bool on)
+    {
+        if (i < 0 || i >= statueSr.Count) return;
+        if (statueSr[i] != null && priestOn != null && priestOff != null) statueSr[i].sprite = on ? priestOn : priestOff;
+        if (statueGlow[i] != null) statueGlow[i].color = new Color(1f, 0.85f, 0.3f, on ? 0.75f : 0f);
+    }
 }

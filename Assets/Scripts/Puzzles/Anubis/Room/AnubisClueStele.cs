@@ -98,6 +98,13 @@ public class AnubisClueStele : MonoBehaviour, IInteractable, IAnubisRetryable
             panel.Hide();
             return;
         }
+        // [수정] 창(CluePanel)이 이번 프레임에 E로 이미 닫혔으면 같은 E로 다시 열지 않음
+        //        (창이 먼저 E를 받아 닫히고 -> 비석이 같은 E로 바로 다시 열어서 안 닫히는 것처럼 보였음, 바스테트와 같은 버그)
+        if (panel.ClosedFrame == Time.frameCount)
+        {
+            Debug.Log($"[{name}] 이번 프레임에 E로 닫힘 -> 다시 열지 않음", this);
+            return;
+        }
 
         if (blockReadWhileLocked && !IsUnlocked)
         {

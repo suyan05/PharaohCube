@@ -12,16 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf22425de78788b42b3b10e3b4cad01d, type: 3}
   m_Name: AnubisTrial_A3
   m_EditorClassIdentifier: Assembly-CSharp::AnubisTrialData
-  kind: 2
+  kind: 7
   trialId: A3
-  displayName: "\uC800\uC6B8\uCD94\uC758 \uBC29"
-  intro: "\uC800\uC6B8\uCD94\uC758 \uBC29: \uCD94 \uB137\uC740 \uBB34\uAC8C\uAC00
-    \uC228\uACA8\uC838 \uC788\uB2E4. \uC785\uAD6C \uC606 \uD1A0\uD2B8\uC758 \uC800\uC6B8(E)\uB85C
-    \uB2EC\uC544 \uBCF4\uACE0, E\uB85C \uCD94\uB97C \uB4E4\uC5B4 \uC800\uC6B8\uB300\uC5D0
-    \uB193\uC544\uB77C. \uC591\uCABD\uC774 \uAC19\uC544\uC9C0\uBA74 \uB808\uBC84."
-  controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, E \uB4E4\uAE30/\uB193\uAE30, \uB808\uBC84\uC5D0
-    \uBD80\uB52A\uD788\uAE30 = \uD310\uACB0, Z \uB418\uB3CC\uB9AC\uAE30, R \uCC98\uC74C\uC73C\uB85C,
-    X \uB098\uAC00\uAE30"
+  displayName: "\uC774\uB984\uC758 \uBBF8\uB85C"
+  intro: "\uC774\uB984\uC758 \uBBF8\uB85C: \uC624\uB978\uCABD \uC544\uB798 \uCE74\uB974\uD22C\uC2DC(E)\uC5D0\uC11C
+    \uB9DD\uC790\uC758 \uC774\uB984\uC744 \uC77D\uC5B4\uB77C. \uBC14\uB2E5 \uAE00\uC790\uB97C
+    \uC774\uB984 \uC21C\uC11C\uB300\uB85C\uB9CC \uBC1F\uC544 \uC704\uCABD \uBB38\uAE4C\uC9C0
+    \uAC00\uB77C. \uD2C0\uB9B0 \uAE00\uC790\uB97C \uBC1F\uC73C\uBA74 \uCC98\uC74C\uC73C\uB85C."
+  controls: "\uBC29\uD5A5\uD0A4 \uC774\uB3D9, E \uC0B4\uD53C\uAE30/\uB204\uB974\uAE30,
+    R \uCC98\uC74C\uC73C\uB85C, X \uB098\uAC00\uAE30"
   rewardItemId: ITEM_ANUBIS_OBSIDIAN
   scrollId: SCROLL_ANUBIS_3
   darkAll: 0
@@ -31,89 +30,140 @@ MonoBehaviour:
   maxMistakes: 0
   variants:
   - label: "\uAC00"
-    map: '#############
+    map: '#####G#####
 
-      #o====F====o#
+      #hjhmjgjlj#
 
-      #.....K.....#
+      #jlmgljjmh#
 
-      #.w..w.w..w.#
+      #mgjlmmmml#
 
-      #...........#
+      #hjlghlmlh#
 
-      #####3P######'
-    tabletWeights: 01000000020000000300000004000000
-    loadWeights: 0700000001000000
+      #jglmhjijl#
+
+      #ijjhjimjj#
+
+      #jlhmlhmgh#
+
+      #iggggjmih#
+
+      #####.#####
+
+      #L...P..7.#
+
+      ###########'
+    tabletWeights: 010000000200000003000000
+    loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
     featherWeight: 1
     sins: 
-    scrollText: "\uD1A0\uD2B8\uC758 \uC800\uC6B8 (\uC138\uD2B8 \uAC00)\n\uC800\uC6B8\uB300\uB294
-      \uBB34\uAC8C\uB9CC \uBCF4\uC9C0 \uC54A\uB294\uB2E4. \uBB34\uAC8C x \uBC1B\uCE68\uC810\uC5D0\uC11C
-      \uB5A8\uC5B4\uC9C4 \uCE78 \uC218\uAC00 \uC591\uCABD \uAC19\uC544\uC57C \uC218\uD3C9\uC774
-      \uB41C\uB2E4.\n\uD1A0\uD2B8\uC758 \uCD94\uB294 \uBAA8\uB450 \uC800\uC6B8\uB300\uC5D0
-      \uC62C\uB824\uC57C \uD558\uBA70, \uD55C \uCE78\uC5D0\uB294 \uD558\uB098\uB9CC
-      \uB193\uC778\uB2E4. \uC591\uCABD \uB05D\uC758 \uC9D0\uB3C4 \uC78A\uC9C0 \uB9C8\uB77C.\n\uCD94\uB294
-      \uC0DD\uAE40\uC0C8\uAC00 \uAC19\uC544 \uBB34\uAC8C\uB97C \uC54C \uC218 \uC5C6\uB2E4.
-      \uC785\uAD6C \uC606 \uD1A0\uD2B8\uC758 \uC800\uC6B8(E)\uB85C \uC11C\uB85C \uB2EC\uC544
-      \uBCF4\uC544 \uC5B4\uB290 \uCD94\uAC00 \uBA87 kg\uC778\uC9C0 \uBC1D\uD600\uB77C.\n\uD2C0\uB9AC\uBA74
-      \uCD94\uAC00 \uBAA8\uB450 \uCC98\uC74C \uC790\uB9AC\uB85C \uAD74\uB7EC\uAC04\uB2E4.
-      \uB2F9\uAE30\uAE30 \uC804\uC5D0 \uACC4\uC0B0\uD558\uB77C."
+    order: 0000000004000000030000000100000005000000
+    order2: 
+    order3: 
+    order4: 
+    reverseRead: 0
+    clues:
+    - "\uB9DD\uC790\uC758 \uC774\uB984\uC744 \uBD80\uB974\uBA70 \uAC78\uC5B4\uB77C.
+      \uCE74\uB974\uD22C\uC2DC(E)\uC758 \uC790\uCE7C\uC774 \uBC14\uB77C\uBCF4\uB294
+      \uCABD \uB05D\uBD80\uD130 \uC77D\uACE0, \uBC14\uB2E5 \uAE00\uC790\uB97C \uADF8
+      \uC21C\uC11C\uB300\uB85C\uB9CC \uBC1F\uB294\uB2E4. \uB9C8\uC9C0\uB9C9 \uAE00\uC790
+      \uB2E4\uC74C\uC5D4 \uB2E4\uC2DC \uCCAB \uAE00\uC790. \uB2E4\uB978 \uAE00\uC790\uB97C
+      \uBC1F\uC73C\uBA74 \uB5A8\uC5B4\uC9C4\uB2E4."
+    scrollText: "\uD1A0\uD2B8\uC758 \uAE30\uB85D (\uC138\uD2B8 \uAC00)\n\uC774\uB984\uC744
+      \uC783\uC740 \uC790\uB294 \uB450\uC544\uD2B8\uB97C \uAC74\uB110 \uC218 \uC5C6\uB2E4.
+      \uC774\uC9D1\uD2B8\uC758 \uAE00\uC740 \uADF8\uB9BC\uC774 \uBC14\uB77C\uBCF4\uB294
+      \uCABD\uC5D0\uC11C \uC2DC\uC791\uB41C\uB2E4."
   - label: "\uB098"
-    map: '#############
+    map: '#####G#####
 
-      #o====Fo====#
+      #ihlmhgihl#
 
-      #.....K.....#
+      #hmgjlmjhm#
 
-      #..w.w.w.w..#
+      #miljigjlg#
 
-      #...........#
+      #mmijighhi#
 
-      #####3P######'
-    tabletWeights: 01000000020000000300000004000000
-    loadWeights: 0800000002000000
+      #gjghhgmlh#
+
+      #ilhhlihml#
+
+      #hhgmlhlhi#
+
+      #mmmgihilh#
+
+      #####.#####
+
+      #L...P..7.#
+
+      ###########'
+    tabletWeights: 010000000200000003000000
+    loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
     featherWeight: 1
     sins: 
-    scrollText: "\uD1A0\uD2B8\uC758 \uC800\uC6B8 (\uC138\uD2B8 \uB098)\n\uC800\uC6B8\uB300\uB294
-      \uBB34\uAC8C\uB9CC \uBCF4\uC9C0 \uC54A\uB294\uB2E4. \uBB34\uAC8C x \uBC1B\uCE68\uC810\uC5D0\uC11C
-      \uB5A8\uC5B4\uC9C4 \uCE78 \uC218\uAC00 \uC591\uCABD \uAC19\uC544\uC57C \uC218\uD3C9\uC774
-      \uB41C\uB2E4.\n\uD1A0\uD2B8\uC758 \uCD94\uB294 \uBAA8\uB450 \uC800\uC6B8\uB300\uC5D0
-      \uC62C\uB824\uC57C \uD558\uBA70, \uD55C \uCE78\uC5D0\uB294 \uD558\uB098\uB9CC
-      \uB193\uC778\uB2E4. \uC591\uCABD \uB05D\uC758 \uC9D0\uB3C4 \uC78A\uC9C0 \uB9C8\uB77C.\n\uCD94\uB294
-      \uC0DD\uAE40\uC0C8\uAC00 \uAC19\uC544 \uBB34\uAC8C\uB97C \uC54C \uC218 \uC5C6\uB2E4.
-      \uC785\uAD6C \uC606 \uD1A0\uD2B8\uC758 \uC800\uC6B8(E)\uB85C \uC11C\uB85C \uB2EC\uC544
-      \uBCF4\uC544 \uC5B4\uB290 \uCD94\uAC00 \uBA87 kg\uC778\uC9C0 \uBC1D\uD600\uB77C.\n\uD2C0\uB9AC\uBA74
-      \uCD94\uAC00 \uBAA8\uB450 \uCC98\uC74C \uC790\uB9AC\uB85C \uAD74\uB7EC\uAC04\uB2E4.
-      \uB2F9\uAE30\uAE30 \uC804\uC5D0 \uACC4\uC0B0\uD558\uB77C."
+    order: 0200000000000000050000000400000001000000
+    order2: 
+    order3: 
+    order4: 
+    reverseRead: 1
+    clues:
+    - "\uB9DD\uC790\uC758 \uC774\uB984\uC744 \uBD80\uB974\uBA70 \uAC78\uC5B4\uB77C.
+      \uCE74\uB974\uD22C\uC2DC(E)\uC758 \uC790\uCE7C\uC774 \uBC14\uB77C\uBCF4\uB294
+      \uCABD \uB05D\uBD80\uD130 \uC77D\uACE0, \uBC14\uB2E5 \uAE00\uC790\uB97C \uADF8
+      \uC21C\uC11C\uB300\uB85C\uB9CC \uBC1F\uB294\uB2E4. \uB9C8\uC9C0\uB9C9 \uAE00\uC790
+      \uB2E4\uC74C\uC5D4 \uB2E4\uC2DC \uCCAB \uAE00\uC790. \uB2E4\uB978 \uAE00\uC790\uB97C
+      \uBC1F\uC73C\uBA74 \uB5A8\uC5B4\uC9C4\uB2E4."
+    scrollText: "\uD1A0\uD2B8\uC758 \uAE30\uB85D (\uC138\uD2B8 \uB098)\n\uC774\uB984\uC744
+      \uC783\uC740 \uC790\uB294 \uB450\uC544\uD2B8\uB97C \uAC74\uB110 \uC218 \uC5C6\uB2E4.
+      \uC774\uC9D1\uD2B8\uC758 \uAE00\uC740 \uADF8\uB9BC\uC774 \uBC14\uB77C\uBCF4\uB294
+      \uCABD\uC5D0\uC11C \uC2DC\uC791\uB41C\uB2E4."
   - label: "\uB2E4"
-    map: '#############
+    map: '#####G#####
 
-      #o====F===o=#
+      #miglilgmg#
 
-      #.....K.....#
+      #jlmjmmhih#
 
-      #w...w.w...w#
+      #jghjgmgmh#
 
-      #...........#
+      #gihmmmhji#
 
-      #####3P######'
-    tabletWeights: 02000000040000000500000006000000
-    loadWeights: 0800000001000000
+      #hmhgihgji#
+
+      #mjglgiljl#
+
+      #llggmlhjh#
+
+      #hiimjgmhm#
+
+      #####.#####
+
+      #L...P..7.#
+
+      ###########'
+    tabletWeights: 010000000200000003000000
+    loadWeights: 06000000
     jarWeights: 03000000010000000200000005000000
     heartWeight: 4
     featherWeight: 1
     sins: 
-    scrollText: "\uD1A0\uD2B8\uC758 \uC800\uC6B8 (\uC138\uD2B8 \uB2E4)\n\uC800\uC6B8\uB300\uB294
-      \uBB34\uAC8C\uB9CC \uBCF4\uC9C0 \uC54A\uB294\uB2E4. \uBB34\uAC8C x \uBC1B\uCE68\uC810\uC5D0\uC11C
-      \uB5A8\uC5B4\uC9C4 \uCE78 \uC218\uAC00 \uC591\uCABD \uAC19\uC544\uC57C \uC218\uD3C9\uC774
-      \uB41C\uB2E4.\n\uD1A0\uD2B8\uC758 \uCD94\uB294 \uBAA8\uB450 \uC800\uC6B8\uB300\uC5D0
-      \uC62C\uB824\uC57C \uD558\uBA70, \uD55C \uCE78\uC5D0\uB294 \uD558\uB098\uB9CC
-      \uB193\uC778\uB2E4. \uC591\uCABD \uB05D\uC758 \uC9D0\uB3C4 \uC78A\uC9C0 \uB9C8\uB77C.\n\uCD94\uB294
-      \uC0DD\uAE40\uC0C8\uAC00 \uAC19\uC544 \uBB34\uAC8C\uB97C \uC54C \uC218 \uC5C6\uB2E4.
-      \uC785\uAD6C \uC606 \uD1A0\uD2B8\uC758 \uC800\uC6B8(E)\uB85C \uC11C\uB85C \uB2EC\uC544
-      \uBCF4\uC544 \uC5B4\uB290 \uCD94\uAC00 \uBA87 kg\uC778\uC9C0 \uBC1D\uD600\uB77C.\n\uD2C0\uB9AC\uBA74
-      \uCD94\uAC00 \uBAA8\uB450 \uCC98\uC74C \uC790\uB9AC\uB85C \uAD74\uB7EC\uAC04\uB2E4.
-      \uB2F9\uAE30\uAE30 \uC804\uC5D0 \uACC4\uC0B0\uD558\uB77C."
+    order: 0300000005000000020000000000000004000000
+    order2: 
+    order3: 
+    order4: 
+    reverseRead: 1
+    clues:
+    - "\uB9DD\uC790\uC758 \uC774\uB984\uC744 \uBD80\uB974\uBA70 \uAC78\uC5B4\uB77C.
+      \uCE74\uB974\uD22C\uC2DC(E)\uC758 \uC790\uCE7C\uC774 \uBC14\uB77C\uBCF4\uB294
+      \uCABD \uB05D\uBD80\uD130 \uC77D\uACE0, \uBC14\uB2E5 \uAE00\uC790\uB97C \uADF8
+      \uC21C\uC11C\uB300\uB85C\uB9CC \uBC1F\uB294\uB2E4. \uB9C8\uC9C0\uB9C9 \uAE00\uC790
+      \uB2E4\uC74C\uC5D4 \uB2E4\uC2DC \uCCAB \uAE00\uC790. \uB2E4\uB978 \uAE00\uC790\uB97C
+      \uBC1F\uC73C\uBA74 \uB5A8\uC5B4\uC9C4\uB2E4."
+    scrollText: "\uD1A0\uD2B8\uC758 \uAE30\uB85D (\uC138\uD2B8 \uB2E4)\n\uC774\uB984\uC744
+      \uC783\uC740 \uC790\uB294 \uB450\uC544\uD2B8\uB97C \uAC74\uB110 \uC218 \uC5C6\uB2E4.
+      \uC774\uC9D1\uD2B8\uC758 \uAE00\uC740 \uADF8\uB9BC\uC774 \uBC14\uB77C\uBCF4\uB294
+      \uCABD\uC5D0\uC11C \uC2DC\uC791\uB41C\uB2E4."
