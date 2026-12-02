@@ -12,6 +12,7 @@ using UnityEngine.SceneManagement;
 //   -> 막히는 충돌 상자가 있는 물건(진짜 서 있는 물건)이 주인이 되고, 빛/후광 같은 장식은 주인이 될 수 없음
 // - [수정] 정렬되는 물건은 원래 순서 0 근처의 바닥 타일맵, 효과보다 항상 위 구간에 그림 (스핑크스가 바닥에 묻히던 문제)
 // - 예외: 이름에 Floor/Ground/Rug/바닥 또는 순서 -5 이하 = 항상 아래 / 순서 20 이상 = 항상 위
+// - [수정] 항상 아래끼리는 작은 그림이 위, 항상 아래/위 물건의 자식 그림(반짝임 등)도 같이 옮김
 //   그 밖의 예외는 그 오브젝트에 YSortHint를 붙여서 정함
 // - 씬에 안 놓아도 씬이 열릴 때 자동으로 생김 (플레이어가 없는 씬은 아무것도 안 함)
 public class YSortSystem : MonoBehaviour
@@ -24,6 +25,12 @@ public class YSortSystem : MonoBehaviour
     // [수정] 바닥에 붙은 것(계단, 구멍, 갈라짐)은 바닥 타일(작은 번호)보다는 위, 정렬되는 물건(1000~)보다는 아래
     //        예전 -30000은 바닥 타일 밑으로 들어가서 싱크홀이 아예 안 보였음
     private const int BelowBase = 500;
+    // [수정] '항상 아래'끼리 원래 순서가 같으면(대부분 0) 겹칠 때 어느 쪽이 위인지 매번 달랐음
+    //        (토트 천창 달빛이 바닥 글자판, 달빛 속 조각을 덮어서 마지막 퍼즐이 안 보였음)
+    //        -> 원래 순서 1칸 = 10칸으로 벌리고, 같은 순서끼리는 작은 그림이 위 (큰 깔개 위에 작은 물건)
+    private const int BelowStep = 10;
+    private const int BelowRange = 49;          // 원래 순서 -49 ~ +49까지 구분 (500 +- 490 -> 바닥 타일 -10보다 위, 정렬 구간 1000보다 아래)
+    private const int ChildRange = 9;           // 붙은 자식 그림(반짝임 등)은 부모 +-9 안에서 원래 차이 유지
     private const int AboveBase = 30000;
     private const int NormalMin = -4;
     private const int NormalMax = 19;
@@ -52,6 +59,8 @@ public class YSortSystem : MonoBehaviour
 
     private readonly List<Entry> entries = new List<Entry>();
     private readonly HashSet<Transform> roots = new HashSet<Transform>();
+    private readonly Dictionary<Transform, Entry> byRoot = new Dictionary<Transform, Entry>();
+    private readonly HashSet<int> shifted = new HashSet<int>(); // 이미 부모 구간으로 옮긴 자식 그림 (두 번 옮기지 않게)
     private readonly HashSet<int> seen = new HashSet<int>(); // [최적화] 이미 살펴본 그림 (1초마다 다시 찾을 때 부모 따라가기를 건너뜀)
     private int layerId;
     private bool ready;
@@ -132,7 +141,11 @@ public class YSortSystem : MonoBehaviour
             Entry e = entries[i];
             if (e.root == null || (e.kind == Kind.Sorted && e.group == null))
             {
-                if (e.root != null) roots.Remove(e.root);
+                if (e.root != null)
+                {
+                    roots.Remove(e.root);
+                    byRoot.Remove(e.root);
+                }
                 entries.RemoveAt(i);
                 continue;
             }
@@ -183,7 +196,13 @@ public class YSortSystem : MonoBehaviour
             if (sr == null || !seen.Add(sr.GetInstanceID())) continue; // [최적화] 처음 본 그림만 (예전: 1초마다 모든 그림의 부모를 다시 따라감)
             if (sr.sortingLayerID != layerId) continue;
             Transform root = RootOf(sr.transform);
-            if (root == null || roots.Contains(root)) continue;
+            if (root == null) continue;
+            if (roots.Contains(root))
+            {
+                // [추가] 나중에 생긴 자식 그림(반짝임, 빛 등)도 '항상 아래/위' 부모 구간으로 옮김
+                if (byRoot.TryGetValue(root, out Entry owner)) ShiftChild(owner, sr);
+                continue;
+            }
             Register(root);
             added = true;
         }
@@ -230,9 +249,41 @@ public class YSortSystem : MonoBehaviour
         else if (main != null)
         {
             // 항상 아래 / 항상 위: 그림 순서만 맨 아래(위) 구간으로 옮김 (원래 순서끼리의 차이는 유지)
-            main.sortingOrder = (e.kind == Kind.Below ? BelowBase : AboveBase) + Mathf.Clamp(e.original, -400, 400);
+            main.sortingOrder = e.kind == Kind.Below ? BelowOrder(main, e.original) : AboveBase + Mathf.Clamp(e.original, -400, 400);
+            shifted.Add(main.GetInstanceID());
         }
         entries.Add(e);
+        byRoot[root] = e;
+        if (e.kind != Kind.Sorted) ShiftChildren(e);
+    }
+
+    // 항상 아래: 원래 순서 * 10 + (작은 그림일수록 +, 0~9)
+    private static int BelowOrder(SpriteRenderer main, int original)
+    {
+        int order = BelowBase + Mathf.Clamp(original, -BelowRange, BelowRange) * BelowStep;
+        if (main == null || main.sprite == null) return order;
+        Vector3 size = main.bounds.size;
+        int big = Mathf.Clamp(Mathf.FloorToInt(Mathf.Log(size.x * size.y + 1f, 2f)), 0, BelowStep - 1);
+        return order + (BelowStep - 1 - big);
+    }
+
+    // [추가] '항상 아래/위' 물건에 붙은 자식 그림은 SortingGroup이 없어서 원래 번호(예: 반짝임 2) 그대로 남았음
+    //        -> 부모가 500으로 올라가면 자식이 부모 밑에 깔려 안 보였음 (토트 먼지/조각 반짝임 등)
+    private void ShiftChildren(Entry e)
+    {
+        foreach (SpriteRenderer child in e.root.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (child == null || child.sortingLayerID != layerId) continue;
+            if (RootOf(child.transform) == e.root) ShiftChild(e, child); // 바닥 밑의 따로 정렬되는 물건, Ignore 표시는 건드리지 않음
+        }
+    }
+
+    private void ShiftChild(Entry e, SpriteRenderer child)
+    {
+        if (e.kind == Kind.Sorted || child == null || child == e.main || child.sortingLayerID != layerId) return;
+        if (!shifted.Add(child.GetInstanceID())) return;
+        int baseOrder = e.main != null ? e.main.sortingOrder : (e.kind == Kind.Below ? BelowBase : AboveBase);
+        child.sortingOrder = baseOrder + Mathf.Clamp(child.sortingOrder - e.original, -ChildRange, ChildRange);
     }
 
     private static Kind Classify(SpriteRenderer main, YSortHint hint)

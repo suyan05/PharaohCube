@@ -5,6 +5,8 @@ using UnityEngine.UI;
 // 토트의 방 큰 연출 3개 (ThothDirector가 차례로 부름)
 public static class ThothCutscenes
 {
+    private const int ThothGod = 2; // GodIllustration 번호 (0 라, 1 바스테트, 2 토트 ...)
+
     // ================= 처음 들어옴 =================
     // [수정] 플레이어가 있는 곳에서 시작 -> 제목 -> 천창 달빛(달 시계)을 보여 주고 -> 다시 플레이어로
     public static IEnumerator Intro(ThothDirector d)
@@ -96,33 +98,12 @@ public static class ThothCutscenes
     }
 
     // 토트 일러스트를 화면 가득 띄우고 대사 (대사창은 그 위에 뜸)
+    // [수정] 라 엔딩처럼: 번쩍 -> 다가오는 줌 + 푸른 달빛 줄기 + 빛 입자 + '지혜의 신, 토트' 이름 띠 (GodRevealCut)
     private static IEnumerator ShowThoth()
     {
-        RectTransform root = UIBuild.CreateCanvas(null, "ThothIllust", 92, out GameObject go);
-        Image black = UIBuild.Stretch(root, "Black").gameObject.AddComponent<Image>();
-        black.color = new Color(0f, 0f, 0f, 0f);
-        Image art = UIBuild.Stretch(root, "Art").gameObject.AddComponent<Image>();
-        Sprite god = GodIllustration.Get(2); // [수정] 공용 신 일러스트 (Illustration/Thoth.png) 우선
-        art.sprite = god != null ? god : ThothState.Art("UI/UI_Illust");
-        art.preserveAspect = true;
-        art.color = new Color(1f, 1f, 1f, 0f);
-        GameAudio.Play("sfx_dream_shimmer", 0.8f, 0.6f);
-        yield return FadeIllust(black, art, 0f, 1f, 1f);
+        GodRevealCut cut = GodRevealCut.Create(ThothGod, ThothState.Art("UI/UI_Illust"));
+        if (cut != null) yield return cut.Open();
         yield return Cine.Say(ThothLines.FinaleThoth);
-        yield return FadeIllust(black, art, 1f, 0f, 0.8f);
-        Object.Destroy(go);
-    }
-
-    private static IEnumerator FadeIllust(Image black, Image art, float from, float to, float seconds)
-    {
-        for (float t = 0f; t < seconds && !Cine.Skipping && !Cine.Hurry; t += Time.deltaTime)
-        {
-            float a = Mathf.Lerp(from, to, t / seconds);
-            black.color = new Color(0f, 0f, 0f, a * 0.9f);
-            art.color = new Color(1f, 1f, 1f, a);
-            yield return null;
-        }
-        black.color = new Color(0f, 0f, 0f, to * 0.9f);
-        art.color = new Color(1f, 1f, 1f, to);
+        if (cut != null) yield return cut.Close();
     }
 }
