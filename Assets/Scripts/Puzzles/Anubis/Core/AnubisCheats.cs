@@ -18,6 +18,8 @@ public class AnubisCheats : MonoBehaviour
     [SerializeField] private Key collectAllScrollsKey = Key.F3;
     [Tooltip("도움말 표시")]
     [SerializeField] private Key helpKey = Key.F4;
+    [Tooltip("[추가] 메인 시험 바로 통과 (아누비스 공개 컷 -> 형판 -> 발굴 현장 엔딩)")]
+    [SerializeField] private Key clearMainKey = Key.F7;
 
     [Header("설정")]
     [Tooltip("체크하면 정식 빌드에서도 동작 (출시 전 반드시 끄기)")]
@@ -53,12 +55,30 @@ public class AnubisCheats : MonoBehaviour
         else if (kb[grantAllRewardsKey].wasPressedThisFrame) StartCoroutine(GrantAllRewards());
         else if (kb[collectAllScrollsKey].wasPressedThisFrame) CollectAllScrolls();
         else if (kb[helpKey].wasPressedThisFrame) ShowHelp();
+        else if (kb[clearMainKey].wasPressedThisFrame) ClearMain();
     }
 
     // ================= F1: 열린 퍼즐 풀기 =================
     // FindFirstObjectByType은 활성 오브젝트만 찾으므로 '지금 열린 패널'의 퍼즐만 잡힘
+    // [추가] F7: 메인 통과 연출 그대로 (치트로 풀어도 엔딩이 나오게)
+    private void ClearMain()
+    {
+        var director = FindFirstObjectByType<AnubisTrialDirector>();
+        if (director == null) { Debug.LogWarning("[AnubisCheats] AnubisTrialDirector 없음"); return; }
+        Debug.Log("[AnubisCheats] F7 메인 통과");
+        director.CheatClearMain();
+    }
+
     private void SolveOpenPuzzle()
     {
+        // [추가] 걷는 시험 판 안이면 그 판을 통과 (메인이면 엔딩 연출까지)
+        foreach (var board in FindObjectsByType<AnubisTrialBoard>(FindObjectsSortMode.None))
+        {
+            if (!board.IsActive) continue;
+            Debug.Log($"[AnubisCheats] F1 걷는 시험 통과: {board.name}");
+            board.CheatClear();
+            return;
+        }
         // 실전 퍼즐
         if (TrySolve<SandPuzzleReal>(p => Call(p, "TestSolve"))) return;
         if (TrySolve<GearPuzzleReal>(p => Call(p, "TestSetAnswer") && Call(p, "OperateCrank"))) return;
@@ -262,4 +282,4 @@ public class AnubisCheats : MonoBehaviour
         }
         return f.GetValue(target) as T;
     }
-}
+}

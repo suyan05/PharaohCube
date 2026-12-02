@@ -42,6 +42,7 @@ public static class GameCheats
                 || scene.Contains("Horus") || scene.Contains("Anubis_Tilemap"))
             {
                 CallDemoCheat(scene);
+                if (scene.Contains("Anubis_Tilemap") && Grant(AnubisItemIds.PathKey)) CheatRunner.Toast("[치트] 아누비스 A5 길을 여는 열쇠도 지급"); // [추가] 새 시험 A5
                 return;
             }
             CheatRunner.Toast("이 방에는 서브 퍼즐 치트가 없습니다");
@@ -132,6 +133,20 @@ public static class GameCheats
     {
         string scene = SceneManager.GetActiveScene().name;
         Debug.Log($"[GameCheats] 모든 메인 퍼즐 완료 ({scene})");
+        // [추가] 아누비스의 방: 다른 방 메인만 켜고, 아누비스 메인은 실제로 푼 것처럼 연출 -> 형판 -> 발굴 현장 엔딩
+        if (scene.Contains("Anubis_Tilemap"))
+        {
+            var director = UnityEngine.Object.FindFirstObjectByType<AnubisTrialDirector>();
+            if (director != null)
+            {
+                foreach (string f in MainDoneFlags) if (f != AnubisObjectiveGuide.FlagMainDone) SetFlag(f);
+                for (int i = 0; i < 3; i++) SetFlag("F_SOBEK_MAIN_STAGE_" + i);
+                foreach (string id in AllPlates) if (id != "PLATE_ANUBIS") Grant(id);
+                CheatRunner.Toast("[치트] 아누비스 메인 통과 연출");
+                director.CheatClearMain();
+                return;
+            }
+        }
         int set = 0;
         foreach (string f in MainDoneFlags) if (SetFlagNew(f)) set++;
         for (int i = 0; i < 3; i++) SetFlag("F_SOBEK_MAIN_STAGE_" + i);

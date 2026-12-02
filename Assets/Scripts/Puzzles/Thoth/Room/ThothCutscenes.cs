@@ -98,6 +98,12 @@ public static class ThothCutscenes
     // 토트 일러스트를 화면 가득 띄우고 대사 (대사창은 그 위에 뜸)
     private static IEnumerator ShowThoth()
     {
+        // [수정] 라의 엔딩처럼: 일러스트 + 왼쪽 위 "지혜의 신, 토트 / 신들의 서기관" + 아래 대사창 (GodRevealCut)
+        if (GodIllustration.Get(2) != null)
+        {
+            yield return GodRevealCut.Play(2, ThothLines.FinaleThoth);
+            yield break;
+        }
         RectTransform root = UIBuild.CreateCanvas(null, "ThothIllust", 92, out GameObject go);
         Image black = UIBuild.Stretch(root, "Black").gameObject.AddComponent<Image>();
         black.color = new Color(0f, 0f, 0f, 0f);

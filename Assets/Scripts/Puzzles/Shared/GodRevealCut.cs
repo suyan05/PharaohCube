@@ -26,8 +26,16 @@ public static class GodRevealCut
 
     public static string SpeakerOf(int god) => god >= 0 && god < Speakers.Length ? Speakers[god] : "";
 
-    // 일러스트 + 이름 -> (대사가 있으면 차례로) -> 사라짐
+    // 일러스트 + 이름 -> (대사가 있으면 차례로) -> 사라짐. 말하는 사람 = 그 신
     public static IEnumerator Play(int god, params string[] lines)
+    {
+        var list = new DialogueLine[lines != null ? lines.Length : 0];
+        for (int i = 0; i < list.Length; i++) list[i] = new DialogueLine(SpeakerOf(god), lines[i]);
+        yield return Play(god, list);
+    }
+
+    // [추가] 말하는 사람이 줄마다 다른 대사 (예: 토트의 방 마지막 대사)
+    public static IEnumerator Play(int god, DialogueLine[] lines)
     {
         Sprite art = GodIllustration.Get(god);
         if (art == null)
@@ -37,10 +45,10 @@ public static class GodRevealCut
         }
         GameObject go = null;
         CanvasGroup group = null, titleGroup = null, boxGroup = null;
-        Text body = null;
+        Text body = null, speaker = null;
         try
         {
-            go = Build(art, god, out group, out titleGroup, out boxGroup, out body);
+            go = Build(art, god, out group, out titleGroup, out boxGroup, out body, out speaker);
             GameAudio.Play("sfx_dream_shimmer", 0.8f, 0.7f);
         }
         catch (Exception e)
@@ -55,7 +63,12 @@ public static class GodRevealCut
         if (lines != null && lines.Length > 0)
         {
             yield return Fade(boxGroup, 0f, 1f, 0.3f);
-            foreach (string line in lines) yield return TypeLine(body, line);
+            foreach (DialogueLine line in lines)
+            {
+                if (line == null) continue;
+                speaker.text = string.IsNullOrEmpty(line.speaker) ? SpeakerOf(god) : line.speaker;
+                yield return TypeLine(body, line.text);
+            }
         }
         else
         {
@@ -67,7 +80,7 @@ public static class GodRevealCut
     }
 
     // ================= 만들기 =================
-    private static GameObject Build(Sprite art, int god, out CanvasGroup group, out CanvasGroup titleGroup, out CanvasGroup boxGroup, out Text body)
+    private static GameObject Build(Sprite art, int god, out CanvasGroup group, out CanvasGroup titleGroup, out CanvasGroup boxGroup, out Text body, out Text speaker)
     {
         RectTransform root = UIBuild.CreateCanvas(null, "GodRevealCut", SortingOrder, out GameObject go);
         group = go.AddComponent<CanvasGroup>();
@@ -104,7 +117,7 @@ public static class GodRevealCut
         frame.raycastTarget = false;
         Image paper = UIBuild.Image(box, "Paper", Vector2.zero, new Vector2(1428f, 188f), null, Paper);
         paper.raycastTarget = false;
-        Text speaker = UIBuild.Text(box, "Speaker", bodyFont, 32, new Vector2(-560f, 58f), new Vector2(260f, 44f), NameColor);
+        speaker = UIBuild.Text(box, "Speaker", bodyFont, 32, new Vector2(-560f, 58f), new Vector2(260f, 44f), NameColor);
         speaker.alignment = TextAnchor.MiddleLeft;
         speaker.text = SpeakerOf(god);
         body = UIBuild.Text(box, "Body", bodyFont, 30, new Vector2(20f, -18f), new Vector2(1300f, 110f), Ink);

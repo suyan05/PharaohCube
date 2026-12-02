@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 // [추가] 아누비스 걷는 시험 감독 (씬에 하나, Managers 아래 "AnubisTrialDirector")
 // - 씬 시작: 문제 세트를 무작위로 고름 (가/나/다) + 방 양피지 글을 세트에 맞게 바꿈
-// - 메인 통과: 아누비스, 토트 대사 -> F_ANUBIS_MAIN_DONE -> 아누비스 일러스트 -> 자칼 형판 (예전 AnubisRoomProgress와 같은 보상)
+// - 메인 통과: 토트 대사 -> F_ANUBIS_MAIN_DONE -> 아누비스 공개 컷(GodRevealCut) -> 자칼 형판 -> [추가] 발굴 현장 엔딩(GameEpilogue)
 // - 메인 실패: 암무트가 어둠에서 나와 플레이어에게 다가옴
 //   부적이 있으면 (토트의 석판 -> 소베크의 이빨 -> 호루스의 축복 순서로 하나) 부적이 부서지며 시간이 되감김
 //     -> 모든 판이 다음 세트. 토트의 석판: 서브 보상 유지, 메인만 다시 / 다른 부적: 서브 보상 회수, A1부터 다시
@@ -103,16 +103,19 @@ public class AnubisTrialDirector : MonoBehaviour
     private IEnumerator ClearRoutine(AnubisTrialBoard board)
     {
         running = true;
-        Cine.Begin(true);
-        CineCamera.Focus(board.LeverWorld);
-        yield return Cine.Wait(0.8f);
-        yield return Cine.Say("토트", "기록하노라. 심장과 깃털이 꼭 같다.");
-        Cine.End();
+        if (board != null)
+        {
+            Cine.Begin(true);
+            CineCamera.Focus(board.LeverWorld);
+            yield return Cine.Wait(0.8f);
+            yield return Cine.Say("토트", "기록하노라. 심장과 깃털이 꼭 같다.");
+            Cine.End();
+        }
 
         GameManager gm = GameManager.Instance;
         if (gm != null && !gm.HasFlag(AnubisObjectiveGuide.FlagMainDone)) gm.SetFlag(AnubisObjectiveGuide.FlagMainDone);
 
-        yield return board.ExitRoutine(true);
+        if (board != null) yield return board.ExitRoutine(true);
         yield return new WaitForSecondsRealtime(0.8f);
         // [수정] 라의 엔딩처럼: 일러스트 + 왼쪽 위 "심판의 신, 아누비스 / 저승의 안내자" + 아래 대사창 (잘리지 않음)
         yield return GodRevealCut.Play(illustrationIndex,
@@ -126,7 +129,20 @@ public class AnubisTrialDirector : MonoBehaviour
             ItemPopup.Grant(plateItemId, () => closed = true);
             while (!closed) yield return null;
         }
+        // [추가] 마지막 신전 -> 처음 시작한 발굴 현장으로 돌아가 게임 끝 (GameEpilogue)
+        yield return new WaitForSecondsRealtime(0.8f);
+        GameEpilogue.Begin(art != null ? art.font : null);
         running = false;
+    }
+
+    // [추가] 치트 (설정 > 치트키 > 모든 메인 완료 / F7): 메인을 푼 것과 똑같이 연출 -> 형판 -> 발굴 현장 엔딩
+    //  - 메인 판 안이면 판 통과 연출부터, 밖이면 아누비스 공개 컷부터
+    public void CheatClearMain()
+    {
+        if (running) return;
+        if (mainBoard != null && mainBoard.IsActive) { mainBoard.CheatClear(); return; }
+        Debug.Log("[AnubisTrialDirector] 치트: 메인 통과 연출", this);
+        StartCoroutine(ClearRoutine(null));
     }
 
     // ================= 메인 실패 =================

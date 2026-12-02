@@ -381,7 +381,7 @@ public static class HorusCutscenes
         yield return SkyReturns(d);
         yield return MuralStage.Play(HorusMuralScenes.For(HorusMuralScenes.EndingKey));
         yield return FinaleLines(d);
-        yield return GodIllustration.Play(3); // [추가] 형판을 받기 직전 호루스 일러스트 (Illustration/Horus.png)
+        yield return GodRevealCut.Play(3, "별들이 제자리로 돌아왔다. 하늘의 눈이 다시 너를 지켜본다.", "나의 형판을 가져가라. 큐브의 한 면이 될 것이다."); // [수정] 라의 엔딩처럼 일러스트 + 신 이름 + 대사창
         yield return PlateToPlayer(plate);
         yield return Cine.Say(Khepri, "하늘이 우리 편이다.");
         yield return DoorOpens();

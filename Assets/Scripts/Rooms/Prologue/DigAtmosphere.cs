@@ -144,8 +144,14 @@ public class DigAtmosphere : MonoBehaviour
         sr.sortingLayerName = layer;
         sr.sortingOrder = ground;
         if (lit != null) sr.sharedMaterial = lit;
+        // [수정] 바닥에 깔린 그림(격자, 뱀 자국, 뼈, 조각, 새 그림자 등)은 앞뒤 자동 정렬에서 항상 플레이어 아래
+        //        (예전: 발밑 높이로 정렬돼서 격자나 자국 위에 서면 플레이어가 그림 뒤로 숨음)
+        if (IsFlat(art)) go.AddComponent<YSortHint>().mode = YSortHint.Mode.AlwaysBelow;
         return sr;
     }
+
+    // 서 있는 것(쓰러진 기둥, 깃발)만 발밑 높이로 앞뒤 정렬, 나머지는 바닥 그림
+    private static bool IsFlat(string art) => art != "Column" && !art.StartsWith("Flag");
 
     // ================= 복선 =================
     private void PlaceOmens()
