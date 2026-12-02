@@ -43,6 +43,10 @@ public class AnubisTrialDirector : MonoBehaviour
     private static readonly string[] AmuletOrder = { AnubisSecondChance.ThothTablet, AnubisSecondChance.SobekTooth, AnubisSecondChance.HorusBlessing };
 
     private bool running;
+    private bool forceNoAmulet; // [추가] 치트 실패 엔딩: 부적이 있어도 쓰지 않음
+
+    // [추가] 다른 방에서 "클리어 실패 엔딩" 치트를 누르면 이 씬을 불러온 뒤 바로 실패 엔딩
+    public static bool PendingFailCheat;
 
     private void Awake()
     {
@@ -58,6 +62,17 @@ public class AnubisTrialDirector : MonoBehaviour
         }
         AnubisTrialState.Changed += ApplyScrollTexts;
         StartCoroutine(LateScrollTexts());
+        if (PendingFailCheat)
+        {
+            PendingFailCheat = false;
+            StartCoroutine(LateFailCheat());
+        }
+    }
+
+    private IEnumerator LateFailCheat()
+    {
+        yield return new WaitForSecondsRealtime(1.2f); // 씬 시작 연출, 페이드가 끝난 뒤
+        CheatFailEnding();
     }
 
     private void OnDestroy()
@@ -145,6 +160,31 @@ public class AnubisTrialDirector : MonoBehaviour
         StartCoroutine(ClearRoutine(null));
     }
 
+    // [추가] 치트 (설정 > 치트키 > 클리어 실패 엔딩): 부적이 있어도 쓰지 않고 암무트 -> 1인칭 삼킴 -> 신전 삼킴 -> 미라
+    public void CheatFailEnding()
+    {
+        if (running) return;
+        Debug.Log("[AnubisTrialDirector] 치트: 실패 엔딩", this);
+        forceNoAmulet = true;
+        StartCoroutine(FailRoutine(mainBoard, "치트: 심장이 깃털보다 무겁다."));
+    }
+
+    // 판 안이면 판 위 플레이어, 밖이면 실제 플레이어 위치
+    private static Vector3 PlayerPos(AnubisTrialBoard board)
+    {
+        if (board != null && board.IsActive) return board.PlayerWorld;
+        var pc = FindAnyObjectByType<PlayerController2D>();
+        return pc != null ? pc.transform.position : Vector3.zero;
+    }
+
+    private static void HidePlayer(AnubisTrialBoard board)
+    {
+        if (board != null && board.IsActive) { board.SetPlayerVisible(false); return; }
+        var pc = FindAnyObjectByType<PlayerController2D>();
+        if (pc == null) return;
+        foreach (var sr in pc.GetComponentsInChildren<SpriteRenderer>(true)) sr.enabled = false;
+    }
+
     // ================= 메인 실패 =================
     private void HandleMainFailed(AnubisTrialBoard board, string reason)
     {
@@ -157,7 +197,7 @@ public class AnubisTrialDirector : MonoBehaviour
         running = true;
         Cine.Begin(true);
         var hud = AnubisTrialHud.Get(art != null ? art.font : null);
-        Vector3 p = board.PlayerWorld;
+        Vector3 p = PlayerPos(board);
         CineCamera.Focus(p);
         CineCamera.Zoom(4.2f, 0.8f);
         GameAudio.Play("sfx_rumble", 0.9f, 0.7f);
@@ -170,7 +210,8 @@ public class AnubisTrialDirector : MonoBehaviour
         hud.Caption("암무트: 심장을 먹는 자가 입을 벌린다.", new Color(1f, 0.55f, 0.45f));
         yield return OpenMouth(ammit, 0.8f);
 
-        string amulet = FirstAmulet();
+        string amulet = forceNoAmulet ? null : FirstAmulet();
+        forceNoAmulet = false;
         if (amulet != null)
         {
             yield return ReviveRoutine(board, ammit, amulet);
@@ -274,7 +315,7 @@ public class AnubisTrialDirector : MonoBehaviour
     private IEnumerator DevourRoutine(AnubisTrialBoard board, SpriteRenderer ammit)
     {
         var hud = AnubisTrialHud.Get(art != null ? art.font : null);
-        Vector3 p = board.PlayerWorld;
+        Vector3 p = PlayerPos(board);
         Sprite playerSprite = CapturePlayerSprite(board, out Vector3 playerScale);
         Debug.Log("[AnubisTrialDirector] 부적 없음 -> 1인칭 삼킴 연출 시작");
 
@@ -283,11 +324,11 @@ public class AnubisTrialDirector : MonoBehaviour
         CineCamera.Focus(p);
         CineCamera.Zoom(2.2f, 0.6f); // 플레이어 눈높이로 바짝
         yield return FirstPersonDevour(hud);
-        board.SetPlayerVisible(false);
+        HidePlayer(board);
         if (ammit != null) Destroy(ammit.gameObject);
 
         // 2) 방 전체를 한 입씩 삼킴
-        board.DetachNow(false, false);
+        if (board != null) board.DetachNow(false, false);
         TakeBackRewards(); // 처음부터 다시 하도록 서브 보상도 사라짐
         Camera cam = Camera.main;
         Vector3 center = CineCamera.MapCenter(Vector3.zero);

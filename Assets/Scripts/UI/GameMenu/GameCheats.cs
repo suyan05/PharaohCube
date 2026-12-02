@@ -20,6 +20,11 @@ using UnityEngine.UI;
 // - 라 방 F9 / F10: 밤으로 전환 / 지금 낮·밤 보기 (RaPhaseDebug를 잠깐 붙여서 부름)
 // - 이동 속도 +5: 누를 때마다 +5, 씬이 바뀌어도 유지 ("원래대로"로 0)
 // - 수첩 카드 모두 수집: 고고학 수첩의 유물 카드를 전부 해금 (획득 알림 없이 한꺼번에)
+// - [추가] 모든 방 지원: 서브/메인 완료가 라, 바스테트, 토트, 호루스, 소베크(허브, S1~S4, 메인), 아누비스 모두에서 동작
+//   메인 완료 = 다른 방 메인은 깬 상태 + 지금 방 메인은 실제로 푼 것처럼 그 방 엔딩 연출 (라 엔딩, 바스테트 엔딩, 토트 피날레 ...)
+// - [추가] 신 공개 컷 보기: 지금 방 신의 공개 컷 (라 엔딩 모양: 일러스트 + 신 이름 + 대사창). 신이 없는 방이면 여섯 신 차례로
+// - [추가] 게임 클리어 엔딩: 발굴 현장 에필로그 -> 끝 -> 타이틀 (GameEpilogue)
+// - [추가] 클리어 실패 엔딩: 아누비스 심판 실패 (암무트 1인칭 삼킴 -> 신전 삼킴 -> 미라). 다른 방이면 아누비스 방을 불러와서
 // 빌드에서 끄려면 AllowInBuild = false (에디터에서는 항상 켜짐)
 public static class GameCheats
 {
@@ -28,6 +33,78 @@ public static class GameCheats
 
     public const float SpeedStep = 5f;
     public static float SpeedBonus { get; private set; }
+
+    // ================= [추가] 지금 방 =================
+    public enum Room { None, Ra, Bastet, Thoth, Horus, Sobek, Anubis }
+
+    public static Room CurrentRoom()
+    {
+        string n = SceneManager.GetActiveScene().name;
+        if (n.Contains("Ra_Tilemap") || n.Contains("Test_Ra")) return Room.Ra;
+        if (n.Contains("Bastet")) return Room.Bastet;
+        if (n.Contains("Thoth")) return Room.Thoth;
+        if (n.Contains("Horus")) return Room.Horus;
+        if (n.StartsWith("Sobek_")) return Room.Sobek;
+        if (n.Contains("Anubis_Tilemap")) return Room.Anubis;
+        return Room.None;
+    }
+
+    // 방마다 "메인을 깼다" 플래그와 형판 (다른 방을 깬 상태로 만들 때)
+    private static string[] RoomFlags(Room r)
+    {
+        switch (r)
+        {
+            case Room.Ra: return new[] { "F_RA_P5_DONE", RaPhaseState.NightFlag, "F_RA_NIGHT_P5_DONE", "F_RA_PLATE_GIVEN" };
+            case Room.Bastet: return new[] { "F_BASTET_MAIN_DONE", "F_BASTET_PLATE_GIVEN" };
+            case Room.Thoth: return new[] { ThothIds.SpellDone, ThothIds.Done };
+            case Room.Horus: return new[] { "F_HO_H5_DONE", "F_HO_FINALE" };
+            case Room.Sobek: return new[] { SobekIds.FlagDoorOpen, SobekIds.FlagMainADone, SobekIds.FlagMainDone, SobekIds.FlagTabletReady, "F_SOBEK_MAIN_STAGE_0", "F_SOBEK_MAIN_STAGE_1", "F_SOBEK_MAIN_STAGE_2" };
+            case Room.Anubis: return new[] { AnubisObjectiveGuide.FlagMainDone };
+        }
+        return new string[0];
+    }
+
+    private static string RoomPlate(Room r)
+    {
+        switch (r)
+        {
+            case Room.Ra: return "PLATE_RA";
+            case Room.Bastet: return "PLATE_BASTET";
+            case Room.Thoth: return "PLATE_THOTH";
+            case Room.Horus: return "PLATE_HORUS";
+            case Room.Sobek: return "PLATE_SOBEK";
+            case Room.Anubis: return "PLATE_ANUBIS";
+        }
+        return null;
+    }
+
+    private static readonly Room[] AllRooms = { Room.Ra, Room.Bastet, Room.Thoth, Room.Horus, Room.Sobek, Room.Anubis };
+
+    // 지금 방을 뺀 나머지 방 메인 + 형판
+    private static void ClearOtherRooms(Room except)
+    {
+        foreach (Room r in AllRooms)
+        {
+            if (r == except) continue;
+            foreach (string f in RoomFlags(r)) SetFlag(f);
+            Grant(RoomPlate(r));
+        }
+    }
+
+    // 토트의 방 서브 (책상, 달 시계 + 달빛 연출, 벽화 3개)
+    private static readonly string[] ThothSubFlags =
+    {
+        ThothIds.Intro, ThothIds.DeskDone, ThothIds.RevealDone, ThothIds.DialDone,
+        ThothIds.FrescoDone("A"), ThothIds.FrescoDone("B"), ThothIds.FrescoDone("C")
+    };
+
+    private static void ThothSubs()
+    {
+        foreach (string f in ThothSubFlags) SetFlag(f);
+        Grant(ThothIds.Notes);
+        CheatRunner.Toast("[치트] 토트의 방 서브 퍼즐 완료 (책상, 달 시계, 벽화 3개) -> 마지막 주문으로");
+        ReloadScene();
+    }
 
     // ================= 1) 모든 서브 퍼즐 완료 =================
     public static void ClearSubPuzzles()
@@ -38,6 +115,7 @@ public static class GameCheats
         {
             if (scene == SobekIds.HubScene) { SobekHub(); return; }
             if (scene.StartsWith("Sobek_")) { SobekPuzzleScene(); return; }
+            if (CurrentRoom() == Room.Thoth) { ThothSubs(); return; } // [추가]
             if (scene.Contains("Ra_Tilemap") || scene.Contains("Bastet_Tliemap") || scene.Contains("Bastet_Tilemap")
                 || scene.Contains("Horus") || scene.Contains("Anubis_Tilemap"))
             {
@@ -123,7 +201,8 @@ public static class GameCheats
     {
         "F_RA_P5_DONE", RaPhaseState.NightFlag, "F_RA_NIGHT_P5_DONE", "F_RA_PLATE_GIVEN", // 라: 낮 메인 -> 밤 -> 밤 메인 -> 태양 형판
         "F_BASTET_MAIN_DONE", "F_BASTET_PLATE_GIVEN",                                     // 바스테트
-        "F_HO_H5_DONE",                                                                   // 호루스 (H5 호루스의 하늘)
+        "F_HO_H5_DONE", "F_HO_FINALE",                                                    // 호루스 (H5 호루스의 하늘 + 엔딩)
+        ThothIds.SpellDone, ThothIds.Done,                                                // [추가] 토트 (마지막 주문 + 형판)
         SobekIds.FlagDoorOpen, SobekIds.FlagMainADone, SobekIds.FlagMainDone, SobekIds.FlagTabletReady, // 소베크
         "F_ANUBIS_MAIN_DONE",                                                             // 아누비스 (심판의 저울)
     };
@@ -132,20 +211,16 @@ public static class GameCheats
     public static void ClearAllMains()
     {
         string scene = SceneManager.GetActiveScene().name;
-        Debug.Log($"[GameCheats] 모든 메인 퍼즐 완료 ({scene})");
-        // [추가] 아누비스의 방: 다른 방 메인만 켜고, 아누비스 메인은 실제로 푼 것처럼 연출 -> 형판 -> 발굴 현장 엔딩
-        if (scene.Contains("Anubis_Tilemap"))
+        Room room = CurrentRoom();
+        Debug.Log($"[GameCheats] 모든 메인 퍼즐 완료 ({scene}, {room})");
+        try
         {
-            var director = UnityEngine.Object.FindFirstObjectByType<AnubisTrialDirector>();
-            if (director != null)
-            {
-                foreach (string f in MainDoneFlags) if (f != AnubisObjectiveGuide.FlagMainDone) SetFlag(f);
-                for (int i = 0; i < 3; i++) SetFlag("F_SOBEK_MAIN_STAGE_" + i);
-                foreach (string id in AllPlates) if (id != "PLATE_ANUBIS") Grant(id);
-                CheatRunner.Toast("[치트] 아누비스 메인 통과 연출");
-                director.CheatClearMain();
-                return;
-            }
+            // [추가] 방 안이면: 다른 방은 깬 상태로, 지금 방은 실제로 푼 것처럼 그 방 엔딩 연출
+            if (room != Room.None && ClearRoomMain(room, scene)) return;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[GameCheats] {room} 메인 엔딩 오류 -> 플래그만 켜고 다시 불러옴: {e}");
         }
         int set = 0;
         foreach (string f in MainDoneFlags) if (SetFlagNew(f)) set++;
@@ -161,6 +236,151 @@ public static class GameCheats
         }
         CheatRunner.Toast($"[치트] 모든 메인 퍼즐 완료 (플래그 {set}개, 형판 {plates}장) -> 방을 다시 불러옴");
         ReloadScene(); // 방이 깬 상태로 다시 정리되게 (중앙 홀이면 큐브·문 상태도)
+    }
+
+    // [추가] 방별 메인 엔딩. 처리했으면 true
+    private static bool ClearRoomMain(Room room, string scene)
+    {
+        switch (room)
+        {
+            case Room.Ra:
+            {
+                if (GameManager.Instance != null && GameManager.Instance.HasFlag("F_RA_PLATE_GIVEN")) { CheatRunner.Toast("라의 엔딩은 이미 봤습니다"); return true; }
+                ClearOtherRooms(room);
+                SetFlag("F_RA_P5_DONE");
+                bool night = RaPhaseState.IsNight;
+                if (!night) SetFlag(RaPhaseState.NightFlag);
+                SetFlag("F_RA_NIGHT_P5_DONE"); // 밤이면 이 순간 라 엔딩(RaFinale)이 시작됨
+                CheatRunner.Toast("[치트] 라 메인 완료 -> 라의 엔딩");
+                if (!night) ReloadScene(); // 낮이면 밤 상태로 다시 열리며 엔딩
+                return true;
+            }
+            case Room.Bastet:
+            {
+                ClearOtherRooms(room);
+                SetFlag("F_BASTET_MAIN_DONE");
+                BastetEnding ending = UnityEngine.Object.FindFirstObjectByType<BastetEnding>(FindObjectsInactive.Include);
+                if (ending == null) ending = BastetEnding.CreateRuntime();
+                if (!ending.gameObject.activeSelf) ending.gameObject.SetActive(true);
+                ending.Play(); // 바스테트 공개 컷 -> 형판 -> 중앙 홀
+                CheatRunner.Toast("[치트] 바스테트 메인 완료 -> 바스테트 엔딩");
+                return true;
+            }
+            case Room.Thoth:
+            {
+                ClearOtherRooms(room);
+                foreach (string f in ThothSubFlags) SetFlag(f);
+                Grant(ThothIds.Notes);
+                SetFlag(ThothIds.SpellDone); // 다시 열리면 토트 피날레 (공개 컷 -> 형판)
+                CheatRunner.Toast("[치트] 토트 메인 완료 -> 토트의 피날레");
+                ReloadScene();
+                return true;
+            }
+            case Room.Horus:
+            {
+                ClearOtherRooms(room);
+                foreach (string f in HorusSubFlags) SetFlag(f);
+                SetFlag("F_HO_H5_DONE"); // 이 순간 호루스 엔딩 (하늘이 돌아옴 -> 공개 컷 -> 형판)
+                CheatRunner.Toast("[치트] 호루스 메인 완료 -> 호루스 엔딩");
+                return true;
+            }
+            case Room.Sobek:
+            {
+                if (scene == SobekIds.MainScene || scene == SobekIds.HubScene)
+                {
+                    ClearOtherRooms(room);
+                    ClearSobekMain(); // 메인 씬 = 마무리 연출, 허브 = 물 빠짐 연출
+                    return true;
+                }
+                // S1~S4: 허브로 가서 물 빠짐 연출
+                ClearOtherRooms(room);
+                foreach (string f in SobekIds.AmuletClearFlags) SetFlag(f);
+                foreach (string f in RoomFlags(Room.Sobek)) SetFlag(f);
+                Grant(SobekIds.Plate);
+                CheatRunner.Toast("[치트] 소베크 메인 완료 -> 소베크 신전(허브)");
+                SceneManager.LoadScene(SobekIds.HubScene);
+                return true;
+            }
+            case Room.Anubis:
+            {
+                var director = UnityEngine.Object.FindFirstObjectByType<AnubisTrialDirector>();
+                if (director == null) return false;
+                ClearOtherRooms(room);
+                CheatRunner.Toast("[치트] 아누비스 메인 통과 연출");
+                director.CheatClearMain(); // 공개 컷 -> 형판 -> 발굴 현장 엔딩
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static readonly string[] HorusSubFlags =
+    {
+        "F_HO_CHART_1", "F_HO_CHART_2", "F_HO_CHART_3", "F_HO_CHART_4",
+        "F_HO_H1_DONE", "F_HO_H3_DONE", "F_HO_H4_DONE", "F_HO_NOTE_4", "F_HO_MOON_EYE"
+    };
+
+    // ================= [추가] 신 공개 컷 보기 =================
+    private static readonly string[][] GodLines =
+    {
+        new[] { "나는 라. 새벽에는 케프리, 한낮에는 라, 해 질 녘에는 아툼이다.", "태양의 형판을 가져가라." },
+        new[] { "고양이의 눈은 어둠 속에서도 길을 본다.", "집을 지키는 나의 형판을 가져가라." },
+        new[] { "기록하노라. 그대는 달의 시간을 읽고 잃어버린 주문을 되찾았다.", "지혜의 형판을 가져가라." },
+        new[] { "별들이 제자리로 돌아왔다. 하늘의 눈이 다시 너를 지켜본다.", "나의 형판을 가져가라." },
+        new[] { "나일의 물이 너를 받아들였다.", "범람과 건기를 모두 건넌 자여, 나의 형판을 가져가라." },
+        new[] { "그대의 심장은 깃털처럼 가볍다.", "마지막 형판을 가져가라. 아알루의 갈대밭이 그대를 기다린다." },
+    };
+
+    public static void ShowGodCut()
+    {
+        Room room = CurrentRoom();
+        int god = room == Room.None ? -1 : (int)room - 1; // Ra=0 ... Anubis=5 (GodIllustration 순서와 같음)
+        CheatRunner.Get().StartCoroutine(GodCutRoutine(god));
+    }
+
+    private static IEnumerator GodCutRoutine(int god)
+    {
+        PlayerLock.Lock(typeof(GameCheats));
+        if (god >= 0)
+        {
+            CheatRunner.Toast("[치트] " + GodRevealCut.SpeakerOf(god) + " 공개 컷");
+            yield return GodRevealCut.Play(god, GodLines[god]);
+        }
+        else
+        {
+            CheatRunner.Toast("[치트] 여섯 신 공개 컷 차례로");
+            for (int i = 0; i < GodLines.Length; i++) yield return GodRevealCut.Play(i, GodLines[i]);
+        }
+        PlayerLock.Unlock(typeof(GameCheats));
+    }
+
+    // ================= [추가] 게임 클리어 / 실패 엔딩 =================
+    public static void GameClearEnding()
+    {
+        foreach (Room r in AllRooms)
+        {
+            foreach (string f in RoomFlags(r)) SetFlag(f);
+            Grant(RoomPlate(r));
+        }
+        CheatRunner.Toast("[치트] 게임 클리어 엔딩 -> 발굴 현장");
+        GameEpilogue.Begin(null);
+    }
+
+    public const string AnubisScene = "Puzzle_Test_Anubis_Tilemap";
+
+    public static void GameFailEnding()
+    {
+        var director = UnityEngine.Object.FindFirstObjectByType<AnubisTrialDirector>();
+        if (director != null)
+        {
+            CheatRunner.Toast("[치트] 클리어 실패 엔딩 (암무트)");
+            director.CheatFailEnding();
+            return;
+        }
+        if (!Application.CanStreamedLevelBeLoaded(AnubisScene)) { CheatRunner.Toast(AnubisScene + " 씬이 씬 목록에 없습니다"); return; }
+        CheatRunner.Toast("[치트] 아누비스 방으로 가서 실패 엔딩");
+        AnubisTrialDirector.PendingFailCheat = true;
+        SceneManager.LoadScene(AnubisScene);
     }
 
     // ================= 2) 다음 스테이지 =================

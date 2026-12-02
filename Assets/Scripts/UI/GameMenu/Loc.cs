@@ -51,7 +51,7 @@ public static class Loc
         { "cheat.title", new[] { "치트키 (시연, 테스트용)", "Cheats (Demo / Test)" } },
         { "cheat.subs", new[] { "모든 서브 퍼즐 완료", "Clear All Sub Puzzles" } },
         { "cheat.sobekmain", new[] { "소베크 메인 퍼즐 완료", "Clear Sobek Main Puzzle" } },
-        { "cheat.allmains", new[] { "모든 메인 퍼즐 완료", "Clear All Main Puzzles" } },
+        { "cheat.allmains", new[] { "모든 메인 퍼즐 완료 (엔딩)", "Clear All Main Puzzles (Ending)" } },
         { "cheat.next", new[] { "다음 스테이지로 이동", "Go to Next Stage" } },
         { "cheat.steles", new[] { "비석 모두 해석", "Decode All Steles" } },
         { "cheat.torch", new[] { "횃불 지급", "Give Torch" } },
@@ -61,6 +61,9 @@ public static class Loc
         { "cheat.speed", new[] { "이동 속도 +5", "Move Speed +5" } },
         { "cheat.speedreset", new[] { "이동 속도 원래대로", "Reset Move Speed" } },
         { "cheat.cards", new[] { "수첩 카드 모두 수집", "Unlock All Notebook Cards" } },
+        { "cheat.godcut", new[] { "신 공개 컷 보기 (지금 방)", "Show God Reveal (This Room)" } },
+        { "cheat.gameclear", new[] { "게임 클리어 엔딩", "Game Clear Ending" } },
+        { "cheat.gamefail", new[] { "클리어 실패 엔딩 (암무트)", "Game Over Ending (Ammit)" } },
         { "cheat.note", new[] { "방을 바꾸는 치트는 누르면 메뉴가 닫힙니다.", "Cheats that change the room close the menu." } },
     };
 

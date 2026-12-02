@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // [추가] 치트키 창 (설정 창의 "치트키" 버튼 -> 이 창, 게임 중 일시 정지 메뉴에서 연 설정에서만 보임)
-// 버튼 12개 (2줄 격자): 서브 퍼즐 완료 / 소베크 메인 완료 / 모든 메인 완료 / 다음 스테이지 / 비석 해석 / 횃불 / 아이템 전부 / 라 F9 / 라 F10 / 이속 +5 / 이속 원래대로
+// 버튼 15개 (2줄 격자): 서브 퍼즐 완료 / 소베크 메인 완료 / 모든 메인 완료 / 다음 스테이지 / 비석 해석 / 횃불 / 아이템 전부 / 라 F9 / 라 F10 / 이속 +5 / 이속 원래대로 / 수첩 카드
+// [추가] / 신 공개 컷 보기 / 게임 클리어 엔딩 / 클리어 실패 엔딩
 // - 방을 바꾸는 치트(서브 퍼즐 완료, 소베크 메인 완료, 모든 메인 완료, 다음 스테이지, 라 밤 전환): 창·설정·일시 정지를 모두 닫고 다음 프레임에 실행
 // - 나머지: 창을 연 채로 바로 실행 (여러 개 연달아 누를 수 있음), 결과는 화면 위 알림
 // 치트 내용은 GameCheats, 끄려면 GameCheats.AllowInBuild = false
@@ -37,7 +38,7 @@ public class CheatWindow : MonoBehaviour
     {
         MenuTheme th = MenuUI.Theme;
         MenuUI.FullScreen("Dim", root, th.dimColor);
-        Image panel = MenuUI.Panel("Panel", root, new Vector2(1000f, 910f));
+        Image panel = MenuUI.Panel("Panel", root, new Vector2(1000f, 1000f)); // [수정] 버튼 3개 추가
         MenuUI.Column(panel.transform, 14f, new RectOffset(50, 50, 36, 36));
 
         TextMeshProUGUI title = MenuUI.Text("Title", panel.transform, "cheat.title", 48f, th.accentColor);
@@ -45,10 +46,10 @@ public class CheatWindow : MonoBehaviour
 
         // 버튼 격자 (2줄)
         RectTransform grid = MenuUI.Rect("Grid", panel.transform);
-        MenuUI.Size(grid, 0f, 6 * 74f + 5 * 14f); // [수정] 버튼 11개 -> 6줄
+        MenuUI.Size(grid, 0f, 8 * 64f + 7 * 10f); // [수정] 버튼 15개 -> 8줄 (버튼 높이 74 -> 64로 줄여 화면 안에)
         var g = grid.gameObject.AddComponent<GridLayoutGroup>();
-        g.cellSize = new Vector2(440f, 74f);
-        g.spacing = new Vector2(20f, 14f);
+        g.cellSize = new Vector2(440f, 64f);
+        g.spacing = new Vector2(20f, 10f);
         g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         g.constraintCount = 2;
         g.childAlignment = TextAnchor.UpperCenter;
@@ -65,6 +66,9 @@ public class CheatWindow : MonoBehaviour
         Add(grid, "Speed", "cheat.speed", GameCheats.SpeedUp, false);
         Add(grid, "SpeedReset", "cheat.speedreset", GameCheats.SpeedReset, false);
         Add(grid, "Cards", "cheat.cards", GameCheats.UnlockAllCards, false); // [추가] 수첩 카드 전부
+        Add(grid, "GodCut", "cheat.godcut", GameCheats.ShowGodCut, true);         // [추가] 지금 방 신 공개 컷 (라 엔딩 모양)
+        Add(grid, "GameClear", "cheat.gameclear", GameCheats.GameClearEnding, true); // [추가] 발굴 현장 에필로그 -> 끝
+        Add(grid, "GameFail", "cheat.gamefail", GameCheats.GameFailEnding, true);    // [추가] 암무트 실패 엔딩
 
         status = MenuUI.Text("Status", panel.transform, null, 26f, th.textColor, TextAlignmentOptions.Center);
         MenuUI.Size(status, 0f, 40f);
