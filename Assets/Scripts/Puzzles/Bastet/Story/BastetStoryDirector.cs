@@ -63,6 +63,7 @@ public class BastetStoryDirector : MonoBehaviour
         if (panel == null) panel = FindFirstObjectByType<CluePanel>(FindObjectsInactive.Include);
         if (cat == null) Debug.LogError("[BastetStoryDirector] 검은 고양이(BastetCatGuide)가 없음 -> Tools/Bastet/★ 스토리·검은 고양이 세팅 실행", this);
         if (bastetVoice == null) Debug.LogWarning("[BastetStoryDirector] 바스테트 대사 창(RaDialogue)이 없음 -> 공용 대사창으로 대신 말함", this);
+        BringDialogueFront(bastetVoice); // [추가] 연출 중 검은 바에 대사창 아래가 가려지지 않게
 
         if (GameManager.Instance != null) { GameManager.Instance.OnFlagChanged += HandleFlag; subscribed = true; }
         else Debug.LogWarning("[BastetStoryDirector] GameManager가 없음 -> 스토리 연출이 시작되지 않음", this);
@@ -149,6 +150,22 @@ public class BastetStoryDirector : MonoBehaviour
     {
         return (panel != null && panel.IsOpen) || DialogueBox.IsOpen || Cine.Running || BastetMuralViewer.IsPlaying || ItemPopup.IsShowing
             || (bastetVoice != null && bastetVoice.IsPlaying) || BastetGoddess.Busy;
+    }
+
+    // [추가] 대사 창(RaDialogue)이 들어 있는 캔버스를 연출용 검은 바(LetterboxUI, 정렬 90)보다 앞으로
+    // - 벽화 4장을 다 본 뒤 연출 중 대사창 아래가 검은 바에 가려 잘리던 문제
+    // - 공용 대사창(DialogueBox, 100)보다는 뒤에 둠
+    public const int DialogueFrontOrder = 95;
+
+    public static void BringDialogueFront(Component dialogue)
+    {
+        if (dialogue == null) return;
+        Canvas c = dialogue.GetComponentInParent<Canvas>(true);
+        if (c == null) return;
+        c = c.rootCanvas;
+        if (c.sortingOrder >= DialogueFrontOrder) return;
+        Debug.Log($"[BastetStoryDirector] 대사 캔버스 {c.name} 정렬 {c.sortingOrder} -> {DialogueFrontOrder} (검은 바 앞으로)");
+        c.sortingOrder = DialogueFrontOrder;
     }
 
     // 바스테트 초상화 대사 (없으면 공용 대사창)

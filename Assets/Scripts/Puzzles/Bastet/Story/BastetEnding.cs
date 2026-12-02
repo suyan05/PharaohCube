@@ -373,6 +373,7 @@ public class BastetEnding : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
+        root.AddComponent<CanvasFitWhole>(); // [추가] 가로로 긴 화면에서도 엔딩 그림이 잘리지 않게
         root.AddComponent<GraphicRaycaster>(); // 뒤 UI 클릭 막기
         RectTransform r = (RectTransform)root.transform;
 

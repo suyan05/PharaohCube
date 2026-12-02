@@ -15,6 +15,7 @@ public class LetterboxUI : MonoBehaviour
     [SerializeField] private int sortingOrder = 90;
 
     private GameObject canvasGo;
+    private Canvas barCanvas; // [추가]
     private RectTransform top, bottom;
     private float current;
     private Coroutine sliding;
@@ -26,6 +27,19 @@ public class LetterboxUI : MonoBehaviour
             if (instance == null) instance = FindFirstObjectByType<LetterboxUI>();
             if (instance == null) instance = new GameObject("LetterboxUI").AddComponent<LetterboxUI>();
             return instance;
+        }
+    }
+
+    // [추가] 지금 아래 검은 바가 화면을 가리는 높이 (화면 픽셀). 대사창이 이만큼 위로 올라감
+    public static float BottomPixels
+    {
+        get
+        {
+            if (instance == null || instance.canvasGo == null || !instance.canvasGo.activeInHierarchy) return 0f;
+            if (instance.current <= 0f) return 0f;
+            if (instance.barCanvas == null) instance.barCanvas = instance.canvasGo.GetComponent<Canvas>(); // 한 번만 찾음
+            float scale = instance.barCanvas != null && instance.barCanvas.scaleFactor > 0f ? instance.barCanvas.scaleFactor : 1f;
+            return BarHeight * instance.current * scale;
         }
     }
 

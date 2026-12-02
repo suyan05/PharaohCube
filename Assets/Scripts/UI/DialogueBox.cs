@@ -48,6 +48,8 @@ public class DialogueBox : MonoBehaviour
 
     private readonly List<Text> choiceTexts = new List<Text>();
     private GameObject canvasGo;
+    private Canvas contentCanvas;
+    private RectTransform contentRoot; // [추가] 대사창 전체 (검은 바가 있으면 위로 올림)
     private RectTransform choicePanel;
     private Image portraitImage, nextImage;
     private Text speakerText, bodyText;
@@ -142,6 +144,7 @@ public class DialogueBox : MonoBehaviour
     private void Update()
     {
         if (!IsOpen) return;
+        LiftAboveLetterbox(); // [추가]
 
         try
         {
@@ -354,9 +357,21 @@ public class DialogueBox : MonoBehaviour
         // [추가] 화면 비율이 넓거나 Game 창이 낮아도 대화창이 아래로 잘리지 않게 세로 기준으로 맞춤
         var dialogueScaler = canvasGo.GetComponent<UnityEngine.UI.CanvasScaler>();
         if (dialogueScaler != null) dialogueScaler.matchWidthOrHeight = 1f;
-        BuildBox(root);
-        BuildChoicePanel(root);
+        contentRoot = UIBuild.Stretch(root, "Content"); // [추가] 검은 바만큼 통째로 올리려고 한 겹 감쌈
+        BuildBox(contentRoot);
+        BuildChoicePanel(contentRoot);
         canvasGo.SetActive(false);
+    }
+
+    // [추가] 연출 중 아래 검은 바(LetterboxUI)가 내려와 있으면 그 높이만큼 대사창을 올려 잘리지 않게
+    private void LiftAboveLetterbox()
+    {
+        if (contentRoot == null) return;
+        if (contentCanvas == null) contentCanvas = canvasGo.GetComponent<Canvas>(); // 한 번만 찾음
+        float scale = contentCanvas != null && contentCanvas.scaleFactor > 0f ? contentCanvas.scaleFactor : 1f;
+        float lift = LetterboxUI.BottomPixels / scale; // 화면 픽셀 -> 이 캔버스 단위
+        if (Mathf.Abs(contentRoot.anchoredPosition.y - lift) > 0.5f)
+            contentRoot.anchoredPosition = new Vector2(0f, lift);
     }
 
     private void BuildBox(RectTransform root)

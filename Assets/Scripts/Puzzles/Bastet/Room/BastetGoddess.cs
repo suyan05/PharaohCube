@@ -73,6 +73,7 @@ public class BastetGoddess : MonoBehaviour, IInteractable
     {
         if (dialogue == null) dialogue = FindFirstObjectByType<RaDialogue>(FindObjectsInactive.Include);
         if (dialogue == null) Debug.LogError("[BastetGoddess] 씬에 RaDialogue(대사 창)가 없음 -> Tools/Bastet/★ 비석·벽화·여신 대사 세팅 실행", this);
+        BastetStoryDirector.BringDialogueFront(dialogue); // [추가] 클리어 연출 중에도 대사창이 검은 바에 가려지지 않게
         if (newBubble != null)
         {
             bubbleBasePos = newBubble.transform.localPosition;

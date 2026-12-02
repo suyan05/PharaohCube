@@ -367,6 +367,7 @@ public class BastetMuralViewer : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
+        canvasGo.AddComponent<CanvasFitWhole>(); // [추가] 가로로 긴 화면에서도 벽화 위아래가 잘리지 않게
         RectTransform root = (RectTransform)canvasGo.transform;
 
         // 이야기 장면 (벽화 + 먼지 + 위아래 검은 띠 + 자막)

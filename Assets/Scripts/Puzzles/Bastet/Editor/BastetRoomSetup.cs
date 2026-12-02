@@ -126,7 +126,7 @@ public static class BastetRoomSetup
                 number = 1, suffix = "Footprint", popupName = "Popup_Bastet1_Footprint", prompt = "고양이 발자국 제단 조사",
                 requiredItem = "", reward = BastetItemIds.Paw, toast = "발자국을 끝까지 따라갔다! 은 발자국 인장을 얻었다.",
                 clueId = "BASTET_B1", clueTitle = "고양이 발자국",
-                clueBody = "바스테트는 지나온 길을 잊지 않는다.\n고양이 석상이 앞발을 내리치면 발자국이 빛난다.\n끝까지 지켜본 뒤, 같은 순서로 밟아라. 길을 벗어나면 횃불이 꺼진다.",
+                clueBody = "빛난 발자국을 끝까지 지켜본 뒤 같은 순서로 밟아라.\n같은 자리를 두 번 밟기도 한다." /* [수정] 비석 글 절반으로 */,
                 placeholderOffset = new Vector3(-6f, -2f, 0f),
                 puzzle = (PuzzleBase)Find<BastetFootprintWalk>() ?? Find<BastetFootprintPuzzle>() // [수정] 걷는 버전 우선
             },
@@ -135,7 +135,7 @@ public static class BastetRoomSetup
                 number = 2, suffix = "EyeStatue", popupName = "Popup_Bastet2_EyeSequence", prompt = "고양이 눈 제단 조사",
                 requiredItem = BastetItemIds.Paw, reward = BastetItemIds.Eye, toast = "고양이의 시선을 되감았다! 호박 눈을 얻었다.",
                 clueId = "BASTET_B2", clueTitle = "고양이의 눈",
-                clueBody = "고양이는 뒤를 돌아본다.\n작은 석상들의 눈이 빛난 순서를 기억하고, 마지막에 빛난 석상부터 거꾸로 찾아가라.\n틀리면 석상이 횃불을 삼킨다.",
+                clueBody = "함께 빛난 눈은 함께 누르고,\n마지막에 빛난 눈부터 거꾸로 짚어라." /* [수정] 비석 글 절반으로 */,
                 placeholderOffset = new Vector3(-6f, 3f, 0f),
                 puzzle = (PuzzleBase)Find<BastetEyeStatueRing>() ?? Find<BastetEyeSequencePuzzle>() // [수정] 걷는 버전 우선
             },
@@ -144,7 +144,7 @@ public static class BastetRoomSetup
                 number = 3, suffix = "Necklace", popupName = "Popup_Bastet3_Necklace", prompt = "고양이 목걸이 제단 조사",
                 requiredItem = BastetItemIds.Eye, reward = BastetItemIds.Necklace, toast = "목걸이가 좌우로 빛난다! 청금석 목걸이를 얻었다.",
                 clueId = "BASTET_B3", clueTitle = "목걸이 거울",
-                clueBody = "바스테트의 목걸이는 가운데 선을 거울로 삼는다.\n짝: 1↔5, 2↔6, 3↔7, 4↔8. 위아래는 그대로, 왼쪽 오른쪽은 반대로.\n조각 하나를 돌리면 이웃한 조각도 함께 돈다.",
+                clueBody = "가운데 선이 거울이다. 짝은 1-5, 2-6, 3-7, 4-8.\n하나를 돌리면 이웃 조각도 함께 돈다." /* [수정] 비석 글 절반으로 */,
                 placeholderOffset = new Vector3(6f, 3f, 0f),
                 puzzle = Find<BastetNecklacePuzzle>()
             },
@@ -153,7 +153,7 @@ public static class BastetRoomSetup
                 number = 4, suffix = "ClawPattern", popupName = "Popup_Bastet4_ClawPattern", prompt = "고양이 발톱 벽화 조사",
                 requiredItem = BastetItemIds.Necklace, reward = BastetItemIds.Claw, toast = "벽화의 무늬가 이어졌다! 발톱 인장을 얻었다.",
                 clueId = "BASTET_B4", clueTitle = "발톱 벽화",
-                clueBody = "벽화의 발톱 무늬에는 두 가지 규칙이 있다.\n한 줄 안에서는 왼쪽과 오른쪽이 거울처럼 같다.\n아래 줄로 내려갈수록 발톱이 하나씩 깊어지고, 가장 깊은 다음은 다시 하나로 돌아간다.",
+                clueBody = "한 줄은 좌우가 거울처럼 같다.\n아래로 갈수록 발톱이 하나씩 깊어지고, 셋 다음은 다시 하나." /* [수정] 비석 글 절반으로 */,
                 placeholderOffset = new Vector3(6f, -2f, 0f),
                 puzzle = Find<BastetClawPatternPuzzle>()
             },
@@ -163,7 +163,7 @@ public static class BastetRoomSetup
                 requiredItem = BastetItemIds.Claw, reward = "", flag = BastetItemIds.FlagMainDone,
                 toast = "새벽이 열렸다! 북쪽 문이 열린다.",
                 clueId = "BASTET_B5", clueTitle = "해와 달의 기억",
-                clueBody = "낮의 바스테트는 라의 눈. 태양의 배를 따라 걸은 발자국을 기억하라.\n밤이 오면 수호자는 지나온 길을 거슬러 돌아간다.\n마지막에 빛난 눈부터, 거꾸로.",
+                clueBody = "낮에는 빛난 발자국을 그대로 밟고,\n밤에는 마지막에 빛난 눈부터 거꾸로." /* [수정] 비석 글 절반으로 */,
                 placeholderOffset = new Vector3(0f, 7f, 0f),
                 puzzle = (PuzzleBase)Find<BastetSunMoonWalk>() ?? Find<BastetSunMoonMemoryPuzzle>() // [수정] 걷는 버전 우선
             }
@@ -413,9 +413,8 @@ public static class BastetRoomSetup
         Sprite steleSprite = FindSprite("Slate");
 
         // 입구 비석: 플레이어 근처
-        ClueData hall = EnsureClueData("BASTET_HALL", "바스테트의 신전",
-            "고양이 여신 바스테트는 낮에는 라의 눈으로 태양을 지키고, 밤에는 아펩을 막는 수호자가 된다.\n" +
-            "네 제단의 시험을 차례로 통과해 그녀의 흔적(발자국, 눈, 목걸이, 발톱)을 모아라.\n흔적이 모두 모이면 가운데 신상이 깨어난다.");
+        ClueData hall = EnsureClueData("BASTET_HALL", "바스테트의 신전", // [수정] 비석 글 절반으로
+            "바스테트는 낮엔 라의 눈, 밤엔 아펩을 막는 수호자.\n네 제단의 흔적을 모으면 가운데 신상이 깨어난다.");
         var player = Object.FindFirstObjectByType<PlayerController2D>(FindObjectsInactive.Include);
         Vector3 hallPos = (player != null ? player.transform.position : Vector3.zero) + new Vector3(-1.6f, 1.2f, 0f);
         SetupStele("Slate_Bastet_Hall", hallPos, hall, "", panel, steleSprite);
