@@ -82,7 +82,11 @@ public class CineSkip : MonoBehaviour
         if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         RectTransform root = UIBuild.CreateCanvas(transform, "SkipCanvas", 95, out canvasGo);
-        hint = UIBuild.Text(root, "Hint", font, 22, new Vector2(760f, 505f), new Vector2(360f, 36f), new Color(1f, 1f, 1f, 0.6f));
+        // [수정] 22 -> 28 + 검은 테두리: 작은 화면에서 도트 글꼴이 뭉개져 깨져 보이던 문제
+        hint = UIBuild.Text(root, "Hint", font, 28, new Vector2(720f, 500f), new Vector2(440f, 44f), new Color(1f, 1f, 1f, 0.8f));
         hint.alignment = TextAnchor.MiddleRight;
+        var line = hint.gameObject.AddComponent<UnityEngine.UI.Outline>();
+        line.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        line.effectDistance = new Vector2(2f, -2f);
     }
 }

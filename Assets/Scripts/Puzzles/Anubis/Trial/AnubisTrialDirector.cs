@@ -195,7 +195,7 @@ public class AnubisTrialDirector : MonoBehaviour
     private IEnumerator FailRoutine(AnubisTrialBoard board, string reason)
     {
         running = true;
-        Cine.Begin(true);
+        Cine.Begin(false); // [수정] 실패 엔딩은 건너뛰기 없음 -> 오른쪽 위 작은 "E: 넘기기 ESC 길게: 건너뛰기" 글자(뭉개져 보임)가 안 나옴
         var hud = AnubisTrialHud.Get(art != null ? art.font : null);
         Vector3 p = PlayerPos(board);
         CineCamera.Focus(p);
@@ -348,10 +348,16 @@ public class AnubisTrialDirector : MonoBehaviour
         yield return hud.FadeCover(Color.black, 0.6f);
         if (big != null) Destroy(big.gameObject);
         Vector3 tomb = center + new Vector3(0f, -400f, 0f); // 아무것도 없는 곳
+        // [수정] 관 윗부분이 잘리던 문제: 카메라 범위(방 경계)를 관 가운데에 맞추고, 관 키에 맞춰 넓게 봄
+        //        (예전: 범위 가운데가 관 발밑이라 카메라가 아래로 붙어 관 위가 화면 밖)
+        float coffinH = playerSprite != null ? playerSprite.bounds.size.y * Mathf.Abs(playerScale.y) * 1.45f : 2.6f;
+        float viewSize = Mathf.Max(2.4f, coffinH * 0.95f);
+        Vector3 view = tomb + new Vector3(0f, coffinH * 0.5f - viewSize * 0.15f, 0f); // 아래 자막 자리만큼 관을 살짝 위로
         var follow = cam != null ? cam.GetComponent<CameraFollow2D>() : null;
-        if (follow != null) follow.SetRoomBounds(new Bounds(tomb, new Vector3(2f, 2f, 1f)));
-        CineCamera.Focus(tomb + new Vector3(0f, 1.1f, 0f));
-        CineCamera.Zoom(2.4f, 0.05f);
+        if (follow != null) follow.SetRoomBounds(new Bounds(view, new Vector3(2f, 2f, 1f)));
+        Debug.Log($"[AnubisTrialDirector] 미라 화면: 관 높이 {coffinH:0.00}, 카메라 크기 {viewSize:0.00}");
+        CineCamera.Focus(view);
+        CineCamera.Zoom(viewSize, 0.05f);
         CineCamera.SnapZoom();
         if (follow != null) follow.SnapToTarget();
         hud.Caption("", Color.white);
