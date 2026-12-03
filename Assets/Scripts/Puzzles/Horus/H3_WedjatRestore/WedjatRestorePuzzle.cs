@@ -171,6 +171,7 @@ public class WedjatRestorePuzzle : PuzzleBase
             rotation[i] = ((pieces[i].startRotation % 4) + 4) % 4;
         }
         scatterCount++;
+        FailHint.Report("WedjatRestorePuzzle"); // [추가] 3번 흩어질 때마다 케프리 힌트
         // [수정] 난이도: 규칙은 토트의 방 벽화에서 배움. 여기서는 3번 흩어진 뒤에야 알려 줌 (노트도 그때)
         bool tell = scatterCount >= HorusDifficulty.H3ScattersForRule;
         Message(tell

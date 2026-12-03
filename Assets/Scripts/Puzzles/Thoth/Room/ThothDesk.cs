@@ -35,8 +35,8 @@ public class ThothDesk : ThothPanel, IInteractable
         {
             if (busy || IsOpen || ThothState.Busy) return;
             if (!ThothState.Has(ThothIds.Piece("B", DrawerPiece))) Cine.Run(Drawer());
-            else if (ThothState.Has(ThothIds.DeskDone)) Cine.Run(Talk(ThothLines.DeskAgain));
-            else if (!ThothState.Has(ThothIds.FrescoDone("B"))) Cine.Run(Talk(ThothLines.DeskNeedB));
+            else if (ThothState.Has(ThothIds.DeskDone)) Cine.Run(ThothState.Talk(ThothLines.DeskAgain));
+            else if (!ThothState.Has(ThothIds.FrescoDone("B"))) Cine.Run(ThothState.Talk(ThothLines.DeskNeedB));
             else OpenPanel();
         }
         catch (Exception e)
@@ -57,14 +57,6 @@ public class ThothDesk : ThothPanel, IInteractable
         busy = false;
     }
 
-    private IEnumerator Talk(DialogueLine[] lines)
-    {
-        busy = true;
-        Cine.Begin(false);
-        yield return Cine.Say(lines);
-        Cine.End();
-        busy = false;
-    }
 
     // ================= 화면 =================
     protected override void Build()
@@ -122,6 +114,7 @@ public class ThothDesk : ThothPanel, IInteractable
             return;
         }
         GameAudio.Play("sfx_th_wrong", 0.7f);
+        FailHint.Report("ThothDesk"); // [추가] 3번 틀리면 케프리 힌트
         message.text = ThothLines.DeskWrong;
         StartCoroutine(WrongThenClose(slot));
     }
@@ -164,6 +157,6 @@ public class ThothDesk : ThothPanel, IInteractable
         yield return new WaitForSecondsRealtime(PuzzleSolvedFx.HoldSeconds);
         solving = false;
         ClosePanel();
-        Cine.Run(Talk(ThothLines.DeskSolved));
+        Cine.Run(ThothState.Talk(ThothLines.DeskSolved));
     }
 }

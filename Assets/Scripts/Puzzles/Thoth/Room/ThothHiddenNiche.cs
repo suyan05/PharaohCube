@@ -38,7 +38,7 @@ public class ThothHiddenNiche : MonoBehaviour, IInteractable
         try
         {
             if (busy || ThothState.Busy) return;
-            if (ThothState.Has(ThothIds.Vault)) Cine.Run(Talk(ThothLines.NicheSeen));
+            if (ThothState.Has(ThothIds.Vault)) Cine.Run(ThothState.Talk(ThothLines.NicheSeen));
             else if (Ready) Cine.Run(Open());
         }
         catch (Exception e)
@@ -47,14 +47,6 @@ public class ThothHiddenNiche : MonoBehaviour, IInteractable
         }
     }
 
-    private IEnumerator Talk(DialogueLine[] lines)
-    {
-        busy = true;
-        Cine.Begin(false);
-        yield return Cine.Say(lines);
-        Cine.End();
-        busy = false;
-    }
 
     private IEnumerator Open()
     {
