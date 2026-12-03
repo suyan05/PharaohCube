@@ -104,6 +104,7 @@ public class HorusSunMirrors : PuzzleBase, IInteractable
     // ================= 빛 따라가기 =================
     // 거울을 돌릴 때마다 다시 계산. 결과: 목표에 닿음 / 붉은 돌 / 막힘 / 밖
     private enum Hit { None, Target, Red }
+    private Hit lastHit = Hit.Red; // [추가] 3번 틀리면 힌트용 (붉은 돌에 '새로' 닿았는지. 처음 상태는 안 셈)
 
     public void Trace()
     {
@@ -116,6 +117,8 @@ public class HorusSunMirrors : PuzzleBase, IInteractable
         }
         var pts = new List<Vector3> { World(Sun) + Vector3.right * 0.45f * cell };
         Hit hit = Walk(pts);
+        if (hit == Hit.Red && lastHit != Hit.Red && !done) FailHint.Report("HorusSunMirrors"); // [추가] 빛이 붉은 돌에 새로 닿을 때마다 1번 틀림
+        lastHit = hit;
         Color beamColor = hit == Hit.Red ? Red : Gold;
         if (beamFx != null) beamFx.Show(pts, beamColor); // [수정] 딱딱한 직선 대신 빛 연출이 그림 (판정은 그대로)
         else DrawPlainBeam(pts, beamColor);

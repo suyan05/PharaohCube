@@ -9,7 +9,7 @@ public class ThothGate : MonoBehaviour, IInteractable
     [SerializeField] private SpriteRenderer art;
     [SerializeField] private string hallScene = ThothIds.HallScene;
 
-    private bool used, busy;
+    private bool used;
 
     private bool Opened => ThothState.Has(ThothIds.SpellDone);
 
@@ -31,9 +31,9 @@ public class ThothGate : MonoBehaviour, IInteractable
     {
         try
         {
-            if (used || busy || ThothState.Busy) return;
+            if (used || ThothState.Busy) return;
             if (ThothState.Has(ThothIds.Done)) Cine.Run(Leave(who != null ? who.transform : CineActor.Player()));
-            else Cine.Run(Talk());
+            else Cine.Run(ThothState.Talk(ThothLines.GateClosed));
         }
         catch (Exception e)
         {
@@ -41,14 +41,6 @@ public class ThothGate : MonoBehaviour, IInteractable
         }
     }
 
-    private IEnumerator Talk()
-    {
-        busy = true;
-        Cine.Begin(false);
-        yield return Cine.Say(ThothLines.GateClosed);
-        Cine.End();
-        busy = false;
-    }
 
     private IEnumerator Leave(Transform player)
     {

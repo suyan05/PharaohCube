@@ -79,6 +79,7 @@ public static class HorusCutscenes
     }
 
     private const string Khepri = "케프리";
+    private const int HorusGod = 3; // GodIllustration 번호 (0 라, 1 바스테트, 2 토트, 3 호루스 ...)
 
     private static Vector3 StatuePos() => Pos("OBJ_HA0_IsisStatue", new Vector3(8.9f, -2.9f, 0f));
 
@@ -380,8 +381,7 @@ public static class HorusCutscenes
         yield return PlateRises(d, altar, sr => plate = sr);
         yield return SkyReturns(d);
         yield return MuralStage.Play(HorusMuralScenes.For(HorusMuralScenes.EndingKey));
-        yield return FinaleLines(d);
-        yield return GodRevealCut.Play(3, "별들이 제자리로 돌아왔다. 하늘의 눈이 다시 너를 지켜본다.", "나의 형판을 가져가라. 큐브의 한 면이 될 것이다."); // [수정] 라의 엔딩처럼 일러스트 + 신 이름 + 대사창
+        yield return FinaleWithIllustration(d); // [수정] 호루스 일러스트 위에서 마지막 대사 (라 엔딩과 같은 방식)
         yield return PlateToPlayer(plate);
         yield return Cine.Say(Khepri, "하늘이 우리 편이다.");
         yield return DoorOpens();
@@ -421,6 +421,16 @@ public static class HorusCutscenes
         yield return HorusVoice(d, "지평선에서 너를 맞이한 문지기도 나였다. 세트는 내가 죽이지 않았다. 라의 배 앞을 지키는 자리를 그에게 주었다.");
         yield return HorusVoice(d, "태양의 조각을 가져가라. 심판의 방에서는 매가 네 위를 날 것이다.");
         yield return HorusVoice(d, "강이 마르면 배가 멈춘다. 물의 주인에게 가라.");
+    }
+
+    // [추가] 형판을 받기 직전: 호루스 일러스트(번쩍 + 하늘빛 줄기 + 금빛 입자 + '하늘의 신, 호루스' 이름 띠)를 띄우고
+    // 그 위에서 호루스의 마지막 대사 3줄 (예전: 대사가 끝난 뒤 그림만 따로 6초)
+    private static IEnumerator FinaleWithIllustration(HorusDirector d)
+    {
+        GodRevealStage cut = GodRevealStage.Create(HorusGod);
+        if (cut != null) yield return cut.Open();
+        yield return FinaleLines(d);
+        if (cut != null) yield return cut.Close();
     }
 
     private static IEnumerator PlateToPlayer(SpriteRenderer plate)

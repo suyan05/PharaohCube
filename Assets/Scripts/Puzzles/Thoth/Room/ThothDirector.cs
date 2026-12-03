@@ -30,6 +30,13 @@ public class ThothDirector : MonoBehaviour
     private bool subscribed;
     private string lastGoal;
 
+    // [추가] 천창 달빛 바닥 그림은 바닥 장식 중 맨 아래로 (글자판, 달빛 속 조각이 그 위에 보이게)
+    // YSortSystem이 Start에서 등록하기 전에 정해야 해서 Awake
+    private void Awake()
+    {
+        if (moonbeam != null) moonbeam.sortingOrder = Mathf.Min(moonbeam.sortingOrder, -1);
+    }
+
     private void Start()
     {
         try

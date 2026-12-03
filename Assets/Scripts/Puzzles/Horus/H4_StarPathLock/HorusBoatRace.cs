@@ -367,7 +367,7 @@ public class HorusBoatRace : PuzzleBase, IInteractable
         {
             if (DialogueBox.IsOpen || Cine.Running || sliding) return;
             if (done) HorusWorld.Say("\"호루스는 나무배에 돌색을 칠했고, 세트의 돌배는 가라앉았다.\"");
-            else if (Unlocked) ResetRace();
+            else if (Unlocked) { FailHint.Report("HorusBoatRace"); ResetRace(); } // [추가] 처음부터 = 막혀서 1번 틀림
             else if (HasSeal()) StartCoroutine(UnlockRoutine());
             else HorusWorld.Say("\"두 신은 돌로 만든 배로 나일을 건너기로 했다.\" 경기장 입구를 붉은 봉인이 막고 있어. 매의 인장이 필요해.");
         }

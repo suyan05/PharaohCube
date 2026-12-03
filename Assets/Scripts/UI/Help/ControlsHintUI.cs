@@ -28,6 +28,7 @@ public class ControlsHintUI : MonoBehaviour
 
     private CanvasGroup group;
     private PlayerController2D player;
+    private float nextFind;
 
     private void Awake()
     {
@@ -84,7 +85,11 @@ public class ControlsHintUI : MonoBehaviour
     private void Update()
     {
         if (group == null) return;
-        if (player == null) player = FindFirstObjectByType<PlayerController2D>();
+        if (player == null && Time.unscaledTime >= nextFind) // [최적화] 플레이어가 없는 씬(타이틀)에서 매 프레임 찾지 않게 0.5초마다
+        {
+            nextFind = Time.unscaledTime + 0.5f;
+            player = FindFirstObjectByType<PlayerController2D>();
+        }
 
         bool locked = player != null && !player.enabled;
         bool busy = locked || Cine.Running || DialogueBox.IsOpen || ItemPopup.IsShowing || PuzzleOverlayFocus.IsActive;
