@@ -115,7 +115,7 @@ public class CheatWindow : MonoBehaviour
         if (status == null) return;
         string room = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         string god = GameCheats.RoomLabel(GameCheats.CurrentRoom()); // [추가] 신의 방이면 이름도 표시
-        string where = string.IsNullOrEmpty(god) ? room : $"{room} ({god}의 방)";
+        string where = string.IsNullOrEmpty(god) ? room : $"{god}의 방"; // 씬 이름까지 붙이면 두 줄로 넘어가서 방 이름만
         status.text = $"지금 방: {where}   |   이동 속도 보너스: +{GameCheats.SpeedBonus:0}";
     }
 

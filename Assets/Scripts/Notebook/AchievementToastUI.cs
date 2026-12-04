@@ -23,6 +23,7 @@ public class AchievementToastUI : MonoBehaviour
     private Image cardArt; // [추가] 카드 안 유물 그림 (처음 발굴할 때 이 알림에서 보여줌)
     private Text nameText, titleText;
     private CanvasGroup keyGroup;
+    private CanvasGroup rootGroup; // [추가] 일시 정지, 설정 창이 열리면 알림 전체를 숨김
     private bool showing;
 
     private void Awake()
@@ -51,6 +52,7 @@ public class AchievementToastUI : MonoBehaviour
     private void Update()
     {
         if (keyGroup == null) return;
+        if (rootGroup != null) rootGroup.alpha = Mathf.MoveTowards(rootGroup.alpha, MenuOpen ? 0f : 1f, Time.unscaledDeltaTime * 8f); // [추가]
         keyGroup.alpha = Mathf.MoveTowards(keyGroup.alpha, NotebookUI.Blocked ? 0f : 1f, Time.unscaledDeltaTime * 6f);
         bool fresh = (AchievementSystem.Instance != null && AchievementSystem.Instance.HasNew) || NotebookNotes.HasNew;
         dot.enabled = fresh;
@@ -68,9 +70,12 @@ public class AchievementToastUI : MonoBehaviour
         showing = false;
     }
 
+    // [추가] 일시 정지 메뉴, 설정 창, 치트 창이 열려 있음
+    private static bool MenuOpen => PauseMenu.IsPaused || SettingsWindow.IsOpen;
+
     private static bool CanShow()
     {
-        if (NotebookUI.Blocked || NotebookUI.IsOpen) return false;
+        if (NotebookUI.Blocked || NotebookUI.IsOpen || MenuOpen) return false;
         GameObject alerts = GameObject.Find("GameMessageCanvas");
         Transform toastRoot = alerts != null ? alerts.transform.Find("ToastRoot") : null;
         return toastRoot == null || toastRoot.childCount == 0;
@@ -91,7 +96,13 @@ public class AchievementToastUI : MonoBehaviour
 
         yield return Slide(new Vector2(PanelSize.x + 40f, -80f), new Vector2(-30f, -80f), 0.35f);
         yield return Stamp();
-        yield return new WaitForSecondsRealtime(3f);
+        // [수정] 3초 동안 보여 줌 (메뉴가 열려 있는 동안은 시간이 멈춤 -> 메뉴를 닫으면 남은 시간만큼 다시 보임)
+        float shown = 0f;
+        while (shown < 3f)
+        {
+            if (!MenuOpen) shown += Time.unscaledDeltaTime;
+            yield return null;
+        }
         yield return FlyToKey();
         panel.gameObject.SetActive(false);
     }
@@ -135,6 +146,8 @@ public class AchievementToastUI : MonoBehaviour
     {
         root = UIBuild.CreateCanvas(transform, "AchievementCanvas", sortingOrder, out GameObject canvasGo);
         canvasGo.GetComponent<GraphicRaycaster>().enabled = false;
+        rootGroup = canvasGo.AddComponent<CanvasGroup>();
+        rootGroup.blocksRaycasts = false;
         BuildKeyHint();
         BuildPanel();
     }

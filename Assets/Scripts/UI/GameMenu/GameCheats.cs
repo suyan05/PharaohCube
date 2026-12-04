@@ -419,7 +419,43 @@ public static class GameCheats
     public static void NextStage()
     {
         Debug.Log("[GameCheats] 다음 스테이지로 이동");
+        // [수정] Build Profiles 번호 순서는 토트가 아누비스 뒤에 있어서 건너뛰어짐 -> 게임 진행 순서표로 이동
+        string next = NextInStory(SceneManager.GetActiveScene().name);
+        if (next != null)
+        {
+            Debug.Log($"[GameCheats] 진행 순서 -> {next}");
+            SceneManager.LoadScene(next);
+            return;
+        }
         if (!SceneFlow.LoadNext()) CheatRunner.Toast("다음 씬이 없습니다 (Build Profiles 씬 목록 확인)");
+    }
+
+    // 게임 진행 순서: 발굴 현장 > 스핑크스 > 중앙 홀 > 라 > 바스테트 > 토트 > 호루스 > 소베크 > 아누비스
+    private static readonly string[] StoryOrder =
+    {
+        "Prologue_Dig", "Prologue_Sphinx", HallScenes.Main,
+        "Puzzle_Test_Ra_Tilemap", "Puzzle_Test_Bastet_Tliemap", ThothIds.Scene,
+        "Puzzle_Horus_Tilemap", SobekIds.HubScene, "Puzzle_Test_Anubis_Tilemap"
+    };
+
+    // 지금 씬 다음 순서의 씬 이름 (순서표에 없는 씬이면 null -> 예전처럼 번호 순서)
+    private static string NextInStory(string scene)
+    {
+        int at = Array.IndexOf(StoryOrder, scene);
+        if (at < 0)
+        {
+            // 방 안의 다른 씬(소베크 S1~S4·메인, 테스트 씬 등)은 그 방 자리로 봄
+            Room room = CurrentRoom();
+            int[] roomAt = { -1, 3, 4, 5, 6, 7, 8 }; // None, Ra, Bastet, Thoth, Horus, Sobek, Anubis
+            at = roomAt[(int)room];
+            if (at < 0) return null;
+        }
+        for (int i = at + 1; i < StoryOrder.Length; i++)
+        {
+            if (Application.CanStreamedLevelBeLoaded(StoryOrder[i])) return StoryOrder[i];
+            Debug.LogWarning($"[GameCheats] '{StoryOrder[i]}' 씬이 Scene List에 없어 건너뜀");
+        }
+        return null; // 아누비스가 마지막
     }
 
     // ================= 3) 비석 모두 해석 =================

@@ -26,6 +26,8 @@ public class InteractionSystem : MonoBehaviour
 
         // [수정] 획득 팝업(또는 수첩)이 떠 있는 동안의 E는 그것을 닫는 키 -> 그 E로 옆 물건까지 조사되면 팝업이 안 넘어가는 것처럼 보였음
         if (ItemPopup.IsShowing || NotebookUI.IsOpen) return;
+        // [추가] 대사창을 닫은 E로 같은 물건이 바로 다시 조사되던 것 방지 (발굴 현장 상자 "이제 비어 있다." 두 번)
+        if (DialogueBox.IsOpen || DialogueBox.ClosedFrame == Time.frameCount) return;
 
         if (currentTarget != null && Input.GetKeyDown(interactKey))
         {
@@ -83,4 +85,4 @@ public class InteractionSystem : MonoBehaviour
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, interactRange);
     }
-}
+}

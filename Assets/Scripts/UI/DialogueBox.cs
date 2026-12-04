@@ -128,6 +128,7 @@ public class DialogueBox : MonoBehaviour
             choices = newChoices;
             onChosen = chosen;
             openedFrame = Time.frameCount;
+            atTop = newChoices == null && PlayerNearBottom(); // [추가] 플레이어가 화면 아래쪽이면 대사창을 위로 (선택지가 있으면 그대로)
 
             PlayerLock.Lock(this);
             canvasGo.SetActive(true);
@@ -370,8 +371,27 @@ public class DialogueBox : MonoBehaviour
         if (contentCanvas == null) contentCanvas = canvasGo.GetComponent<Canvas>(); // 한 번만 찾음
         float scale = contentCanvas != null && contentCanvas.scaleFactor > 0f ? contentCanvas.scaleFactor : 1f;
         float lift = LetterboxUI.BottomPixels / scale; // 화면 픽셀 -> 이 캔버스 단위
-        if (Mathf.Abs(contentRoot.anchoredPosition.y - lift) > 0.5f)
-            contentRoot.anchoredPosition = new Vector2(0f, lift);
+        // [추가] 위쪽에 둘 때는 아래 자리와 위아래 대칭 (위 검은 바만큼 내림)
+        float y = atTop ? -BoxPos.y * 2f - lift : lift;
+        if (Mathf.Abs(contentRoot.anchoredPosition.y - y) > 0.5f)
+            contentRoot.anchoredPosition = new Vector2(0f, y);
+    }
+
+    // [추가] 대사창이 플레이어를 가리는지 (대사를 열 때 한 번만 확인 -> 대사 도중에 위아래로 튀지 않음)
+    private bool atTop;
+    private PlayerController2D player; // 한 번만 찾아 둠
+    [Tooltip("플레이어가 화면 아래 이 비율 안에 있으면 대사창을 위쪽에 띄움 (0이면 끔)")]
+    [Range(0f, 0.5f)] [SerializeField] private float topWhenPlayerBelow = 0.36f;
+
+    private bool PlayerNearBottom()
+    {
+        if (topWhenPlayerBelow <= 0f || Camera.main == null) return false;
+        if (player == null) player = FindFirstObjectByType<PlayerController2D>();
+        if (player == null || !player.gameObject.activeInHierarchy) return false;
+        SpriteRenderer body = player.GetComponentInChildren<SpriteRenderer>();
+        if (body != null && !body.enabled) return false; // 연출에서 숨긴 플레이어는 무시
+        Vector3 v = Camera.main.WorldToViewportPoint(player.transform.position);
+        return v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < topWhenPlayerBelow;
     }
 
     private void BuildBox(RectTransform root)
