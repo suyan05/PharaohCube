@@ -50,7 +50,7 @@ public static class Loc
         { "settings.cheat", new[] { "치트키", "Cheats" } },
         { "cheat.title", new[] { "치트키 (시연, 테스트용)", "Cheats (Demo / Test)" } },
         { "cheat.subs", new[] { "모든 서브 퍼즐 완료", "Clear All Sub Puzzles" } },
-        { "cheat.sobekmain", new[] { "소베크 메인 퍼즐 완료", "Clear Sobek Main Puzzle" } },
+        { "cheat.roommain", new[] { "이 방 메인 퍼즐 완료", "Clear This Room's Main Puzzle" } }, // [수정] 소베크 전용 -> 지금 방
         { "cheat.allmains", new[] { "모든 메인 퍼즐 완료 (엔딩)", "Clear All Main Puzzles (Ending)" } },
         { "cheat.next", new[] { "다음 스테이지로 이동", "Go to Next Stage" } },
         { "cheat.steles", new[] { "비석 모두 해석", "Decode All Steles" } },

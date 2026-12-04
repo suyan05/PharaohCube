@@ -3,7 +3,7 @@ using UnityEngine;
 
 // [추가] 아누비스의 신전에 처음 들어왔을 때 이야기 (벽화 복도 서쪽 끝에서 시작)
 // - 처음 한 번만 (F_AN_INTRO_DONE). 끝나면 벽화 복도를 걸으며 벽화 4장을 볼 수 있음
-// - 아누비스의 목소리 -> 케프리 -> 나 (지금 할 일: 벽화 보기 -> 홀의 신상 -> 네 시험)
+// - 아누비스의 목소리 -> 케프리 -> 나 (지금 할 일: 입구 비석 -> 벽화 보기 -> 시험)
 // 붙이는 곳: Managers/AnubisTempleIntro (신전 리모델링 메뉴가 만듦)
 public class AnubisTempleIntro : MonoBehaviour
 {
@@ -35,11 +35,11 @@ public class AnubisTempleIntro : MonoBehaviour
             AnubisStory.Anubis, "나는 저울을 지키는 자. 이곳에서는 심장이 너를 대신하여 말한다.",
             AnubisStory.Khepri, "여기가 마지막 신전, 아누비스의 심판정이야. 큐브의 마지막 형판이 이 안에 있어.",
             AnubisStory.Khepri, "복도 벽에 벽화가 넷 있어. 이 신전이 무엇을 시험하는지 그려져 있을 거야.",
-            AnubisStory.Me, "벽화를 보고, 홀의 아누비스 신상에게 가 보자.");
+            AnubisStory.Me, "먼저 입구의 비석을 읽고, 벽화도 하나씩 살펴보자."); // [수정] 목표 안내(입구 비석)와 맞춤
         CineCamera.Release();
         Cine.End();
         AnubisStory.SetFlag(FlagDone);
-        AnubisToast.Show("벽화 복도의 벽화(!)를 살펴보자 - 가까이 가서 E", 4f);
+        // [수정] 위쪽 목표 안내와 겹쳐 보여서 알림은 띄우지 않음 (목표: 입구의 비석을 읽어 보자)
         Debug.Log("[AnubisTempleIntro] 첫 이야기 끝");
     }
 

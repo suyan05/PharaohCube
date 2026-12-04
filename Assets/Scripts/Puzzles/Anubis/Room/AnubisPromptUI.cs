@@ -30,6 +30,7 @@ public class AnubisPromptUI : MonoBehaviour
     [Range(1f, 10f)] [SerializeField] private float doorToastTime = 3.5f;
 
     private GameObject box;
+    private RectTransform boxRt; // [추가] 글자 길이에 맞춰 너비를 늘림
     private TextMeshProUGUI text;
     private string shown; // 같은 문구면 TMP를 다시 갱신하지 않음
 
@@ -61,6 +62,9 @@ public class AnubisPromptUI : MonoBehaviour
         {
             shown = prompt;
             text.text = prompt;
+            // [수정] 긴 안내("E: 벽화 '미라를 만든 신' 보기")가 두 줄로 꺾이지 않게 상자를 글자 길이만큼 넓힘
+            float w = text.GetPreferredValues(prompt, 4000f, boxSize.y).x + 48f;
+            boxRt.sizeDelta = new Vector2(Mathf.Clamp(w, boxSize.x, 1400f), boxSize.y);
         }
     }
 
@@ -100,6 +104,7 @@ public class AnubisPromptUI : MonoBehaviour
         rt.pivot = new Vector2(0.5f, 0f);
         rt.anchoredPosition = offset;
         rt.sizeDelta = boxSize;
+        boxRt = rt;
 
         var bg = box.GetComponent<Image>();
         bg.color = new Color(0.10f, 0.07f, 0.04f, 0.85f);
@@ -117,9 +122,7 @@ public class AnubisPromptUI : MonoBehaviour
         text = textGo.AddComponent<TextMeshProUGUI>();
         if (font != null) text.font = font;
         text.fontSize = fontSize;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 16;
-        text.fontSizeMax = fontSize;
+        text.enableAutoSizing = false; // [수정] 자동 크기 대신 상자를 넓힘 (글자 크기 일정)
         text.color = new Color(0.96f, 0.95f, 0.91f); // #F6F1E7
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;

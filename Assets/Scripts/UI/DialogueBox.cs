@@ -382,7 +382,10 @@ public class DialogueBox : MonoBehaviour
         // [수정] 아트 칸이 비어 있으면 도트 파피루스 판을 씀 (예전: 노란 테두리 + 흰 상자)
         bool papyrus = boxSprite == null && UIFrames.Papyrus != null;
         if (papyrus) UIFrames.Apply(box, UIFrames.Papyrus);
-        UIBuild.Image(root, "Inner", BoxPos, BoxSize - new Vector2(12f, 12f), null, Hex("#F6F1E7")).enabled = boxSprite == null && !papyrus;
+        // [수정] 파피루스 판 가운데 결 무늬가 길게 늘어나 글자 뒤에 줄무늬가 생겨서, 안쪽은 단색으로 덮음 (테두리 14px만 남김)
+        Vector2 innerSize = papyrus ? BoxSize - new Vector2(28f, 28f) : BoxSize - new Vector2(12f, 12f);
+        Color innerColor = papyrus ? new Color32(244, 236, 214, 255) : Hex("#F6F1E7");
+        UIBuild.Image(root, "Inner", BoxPos, innerSize, null, innerColor).enabled = boxSprite == null;
 
         Vector2 portraitPos = BoxPos + new Vector2(-BoxSize.x * 0.5f + 30f + PortraitSize.x * 0.5f, 0f);
         portraitImage = UIBuild.Image(root, "Portrait", portraitPos, PortraitSize, null, Color.white);
@@ -396,7 +399,37 @@ public class DialogueBox : MonoBehaviour
         bodyText.lineSpacing = 1.2f;
 
         Vector2 nextPos = BoxPos + new Vector2(BoxSize.x * 0.5f - 44f, -BoxSize.y * 0.5f + 34f);
-        nextImage = UIBuild.Image(root, "Next", nextPos, new Vector2(24f, 24f), nextSprite, Hex("#C9A66B"));
+        // [수정] 넘김 표시 그림이 비어 있으면 네모 대신 아래 화살표(삼각형)를 씀
+        Sprite next = nextSprite != null ? nextSprite : FallbackNextArrow();
+        nextImage = UIBuild.Image(root, "Next", nextPos, new Vector2(24f, 24f), next, nextSprite != null ? Color.white : Hex("#C0602A"));
+        nextImage.preserveAspect = true;
+    }
+
+    private static Sprite fallbackArrow; // 한 번만 만들어 모든 대사창이 같이 씀
+
+    // 12x12 도트 아래 화살표 (흰색, Image 색으로 물들임)
+    private static Sprite FallbackNextArrow()
+    {
+        if (fallbackArrow != null) return fallbackArrow;
+        const int n = 12;
+        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Color32[] px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+        {
+            // 위쪽(y 큰 쪽)이 넓고 아래로 갈수록 좁아짐
+            int half = (y - 2) / 2 + 1;
+            for (int x = 0; x < n; x++)
+            {
+                bool on = y >= 2 && y <= 11 && Mathf.Abs(x * 2 + 1 - n) <= half * 2 - 1;
+                px[y * n + x] = on ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+            }
+        }
+        tex.SetPixels32(px);
+        tex.Apply();
+        fallbackArrow = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        return fallbackArrow;
     }
 
     private void BuildChoicePanel(RectTransform root)

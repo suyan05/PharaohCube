@@ -238,6 +238,38 @@ public static class GameCheats
         ReloadScene(); // 방이 깬 상태로 다시 정리되게 (중앙 홀이면 큐브·문 상태도)
     }
 
+    // [추가] 이 방 메인 퍼즐 완료: 지금 방만 메인을 깬 것처럼 그 방 엔딩 연출 (방이 아니면 안내만)
+    public static void ClearThisRoomMain()
+    {
+        string scene = SceneManager.GetActiveScene().name;
+        Room room = CurrentRoom();
+        Debug.Log($"[GameCheats] 이 방 메인 퍼즐 완료 ({scene}, {room})");
+        if (room == Room.None) { CheatRunner.Toast("신의 방(라~아누비스) 안에서만 쓸 수 있습니다"); return; }
+        try
+        {
+            if (!ClearRoomMain(room, scene)) CheatRunner.Toast("이 방의 메인 퍼즐을 찾지 못했습니다");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[GameCheats] {room} 메인 완료 오류: {e}");
+        }
+    }
+
+    // [추가] 버튼 글자용 방 이름
+    public static string RoomLabel(Room r)
+    {
+        switch (r)
+        {
+            case Room.Ra: return "라";
+            case Room.Bastet: return "바스테트";
+            case Room.Thoth: return "토트";
+            case Room.Horus: return "호루스";
+            case Room.Sobek: return "소베크";
+            case Room.Anubis: return "아누비스";
+        }
+        return "";
+    }
+
     // [추가] 방별 메인 엔딩. 처리했으면 true
     private static bool ClearRoomMain(Room room, string scene)
     {

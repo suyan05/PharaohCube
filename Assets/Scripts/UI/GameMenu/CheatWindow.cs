@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // [추가] 치트키 창 (설정 창의 "치트키" 버튼 -> 이 창, 게임 중 일시 정지 메뉴에서 연 설정에서만 보임)
-// 버튼 15개 (2줄 격자): 서브 퍼즐 완료 / 소베크 메인 완료 / 모든 메인 완료 / 다음 스테이지 / 비석 해석 / 횃불 / 아이템 전부 / 라 F9 / 라 F10 / 이속 +5 / 이속 원래대로 / 수첩 카드
+// 버튼 15개 (2줄 격자): 서브 퍼즐 완료 / 이 방 메인 완료 / 모든 메인 완료 / 다음 스테이지 / 비석 해석 / 횃불 / 아이템 전부 / 라 F9 / 라 F10 / 이속 +5 / 이속 원래대로 / 수첩 카드
 // [추가] / 신 공개 컷 보기 / 게임 클리어 엔딩 / 클리어 실패 엔딩
 // - 방을 바꾸는 치트(서브 퍼즐 완료, 소베크 메인 완료, 모든 메인 완료, 다음 스테이지, 라 밤 전환): 창·설정·일시 정지를 모두 닫고 다음 프레임에 실행
 // - 나머지: 창을 연 채로 바로 실행 (여러 개 연달아 누를 수 있음), 결과는 화면 위 알림
@@ -55,7 +55,7 @@ public class CheatWindow : MonoBehaviour
         g.childAlignment = TextAnchor.UpperCenter;
 
         first = Add(grid, "Subs", "cheat.subs", GameCheats.ClearSubPuzzles, true);
-        Add(grid, "SobekMain", "cheat.sobekmain", GameCheats.ClearSobekMain, true); // [추가]
+        Add(grid, "RoomMain", "cheat.roommain", GameCheats.ClearThisRoomMain, true); // [수정] 소베크 전용 -> 지금 방 메인 완료 (라~아누비스 모두)
         Add(grid, "AllMains", "cheat.allmains", GameCheats.ClearAllMains, true); // [추가]
         Add(grid, "Next", "cheat.next", GameCheats.NextStage, true);
         Add(grid, "Steles", "cheat.steles", GameCheats.DecodeAllSteles, false);
@@ -114,7 +114,9 @@ public class CheatWindow : MonoBehaviour
     {
         if (status == null) return;
         string room = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        status.text = $"지금 방: {room}   |   이동 속도 보너스: +{GameCheats.SpeedBonus:0}";
+        string god = GameCheats.RoomLabel(GameCheats.CurrentRoom()); // [추가] 신의 방이면 이름도 표시
+        string where = string.IsNullOrEmpty(god) ? room : $"{room} ({god}의 방)";
+        status.text = $"지금 방: {where}   |   이동 속도 보너스: +{GameCheats.SpeedBonus:0}";
     }
 
     // ================= 닫기 =================

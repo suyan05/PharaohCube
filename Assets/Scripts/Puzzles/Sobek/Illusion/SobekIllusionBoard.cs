@@ -764,7 +764,7 @@ public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] �
     {
         if (level == null || !isActiveAndEnabled) return;
         var sb = new System.Text.StringBuilder();
-        sb.Append("<b>").Append(hudPrefix).Append(level.DisplayName).Append("</b>\n");
+        sb.Append("<b>").Append(Plain(hudPrefix)).Append(Plain(level.DisplayName)).Append("</b>\n");
         sb.Append("<size=80%>드래그 / <color=#FFD27A>Q E</color> 신전 돌리기 - <color=#FFD27A>클릭</color> 이동 - <color=#FFD27A>Z</color> 되돌리기 - <color=#FFD27A>R</color> 처음으로 - <color=#FFD27A>H</color> 힌트 - <color=#FFD27A>Esc</color> 나가기</size>\n"); // [수정] H 안내
         if (model != null && model.Mechs.Count > 0)
         {
@@ -779,11 +779,14 @@ public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] �
             sb.Append("</size>\n");
         }
         sb.Append("<size=80%>각도 ").Append(yaw < 0 ? "도는 중…" : SobekIllusionGraph.YawDegrees(yaw) + "°");
-        sb.Append(" · 걸음 ").Append(steps).Append(" · 회전 ").Append(turns);
-        if (cleared) sb.Append(" · <color=#FFD27A>완료!</color>");
+        sb.Append(" - 걸음 ").Append(steps).Append(" - 회전 ").Append(turns);
+        if (cleared) sb.Append(" - <color=#FFD27A>완료!</color>");
         sb.Append("</size>");
         SobekHud.Get(hudFont).Show(sb.ToString());
     }
+
+    // [추가] 게임 글자에는 가운뎃점 대신 "-" (씬에 저장된 접두어·레벨 이름도 같이 바꿈)
+    private static string Plain(string s) => string.IsNullOrEmpty(s) ? s : s.Replace(" · ", " - ").Replace("·", "-");
 
     // ================= 테스트 · 디버그 =================
     [ContextMenu("정답 확인 (BFS)")]
