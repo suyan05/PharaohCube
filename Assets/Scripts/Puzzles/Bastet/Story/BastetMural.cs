@@ -158,7 +158,7 @@ public class BastetMural : MonoBehaviour, IInteractable
 
         if (noteNumber > 0)
             Debug.Log($"[노트 {noteNumber}] 벽화 '{Title}': {BastetMuralScenes.WallLines[index - 1]}"); // NotebookNotes가 이 로그를 받아 수첩에 저장
-        AnubisToast.Show($"벽화 {seen}/{BastetStoryIds.MuralCount}  ·  고고학 수첩에 기록되었다 (J)", 2.5f);
+        AnubisToast.Show($"벽화 {seen}/{BastetStoryIds.MuralCount}  -  고고학 수첩에 기록되었다 (J)", 2.5f);
         Debug.Log($"[BastetMural] 벽화 {index} 처음 봄 ({seen}/{BastetStoryIds.MuralCount})", this);
 
         Viewed?.Invoke(index);

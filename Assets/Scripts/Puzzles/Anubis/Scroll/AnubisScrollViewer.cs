@@ -138,8 +138,8 @@ public class AnubisScrollViewer : MonoBehaviour
 
         titleText.text = current.Title;
         countText.text = complete
-            ? "양피지 완성!   [H] 다시 보기 · [Esc] 닫기"
-            : $"조각 {got} / {current.PieceCount}   [H] 다시 보기 · [Esc] 닫기";
+            ? "양피지 완성!   [H] 다시 보기 - [Esc] 닫기"
+            : $"조각 {got} / {current.PieceCount}   [H] 다시 보기 - [Esc] 닫기";
 
         for (int i = 0; i < MaxPieces; i++)
         {

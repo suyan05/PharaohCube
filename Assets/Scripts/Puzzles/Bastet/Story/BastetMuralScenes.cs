@@ -40,7 +40,7 @@ public static class BastetMuralScenes
     public static string Title(int index) => index >= 1 && index <= Count ? Titles[index - 1] : "벽화";
 
     // 그림 먼저 보기 화면의 제목 / 글 / 그림 이름
-    public static string PictureTitle(int index, int number) => $"벽화 {number}/{Count}  ·  {Title(index)}";
+    public static string PictureTitle(int index, int number) => $"벽화 {number}/{Count}  -  {Title(index)}";
     public static string WallLine(int index) => index >= 1 && index <= Count ? WallLines[index - 1] : "";
     public static string PictureArt(int index) => $"BastetP{index}";
 
