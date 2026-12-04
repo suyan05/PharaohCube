@@ -79,7 +79,7 @@ public class AnubisToast : MonoBehaviour
         rt.SetParent(canvasGo.transform, false);
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
         rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = new Vector2(0, -40);
+        rt.anchoredPosition = new Vector2(0, -150); // [수정] -40 -> -150: 위쪽 목표 안내(왼쪽 위 상자, 아누비스 위 가운데 띠)와 겹치지 않게
         rt.sizeDelta = new Vector2(1200, 150);
         var bg = box.GetComponent<Image>();
         bg.color = new Color(0.10f, 0.07f, 0.04f, 0.88f);
@@ -105,4 +105,4 @@ public class AnubisToast : MonoBehaviour
 
         box.SetActive(false);
     }
-}
+}

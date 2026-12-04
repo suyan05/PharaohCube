@@ -73,13 +73,25 @@ public class SobekIllusionFlow : MonoBehaviour
     private void OnDestroy()
     {
         if (stages != null) foreach (Stage s in stages) if (s.board != null) s.board.Cleared -= HandleCleared;
+        PuzzleOverlayFocus.Exit(this); // [추가]
     }
+
+    private bool pausedLastFrame; // [추가] 지난 프레임에 일시 정지 메뉴가 열려 있었는지
 
     private void Update()
     {
         Keyboard kb = Keyboard.current;
-        if (kb != null && kb.escapeKey.wasPressedThisFrame && !leaving && !SobekStory.Busy)
+        bool esc = kb != null && kb.escapeKey.wasPressedThisFrame;
+        // [수정] Esc 한 번에 "퍼즐 나가기"와 "일시 정지"가 같이 되던 것 방지
+        // - 메뉴가 열려 있던 상태의 Esc는 메뉴 쪽 (나가지 않음)
+        // - 나갈 때는 PuzzleOverlayFocus로 Esc를 먼저 차지하고, 같은 프레임에 이미 열린 일시 정지는 닫음
+        if (esc && !pausedLastFrame && !SettingsWindow.IsOpen && !leaving && !SobekStory.Busy)
+        {
+            PuzzleOverlayFocus.Enter(this);
+            if (PauseMenu.IsPaused) PauseMenu.ResumeIfPaused();
             StartCoroutine(Leave("퍼즐을 그만두고 신전으로 돌아간다.", false));
+        }
+        pausedLastFrame = PauseMenu.IsPaused || SettingsWindow.IsOpen;
     }
 
     private IEnumerator Enter(int i, bool fade)
