@@ -60,7 +60,7 @@ public class BastetSunMoonWalk : BastetWalkPuzzleBase, IBastetStatueOwner
     [Tooltip("엔딩(BastetEnding)이 없을 때만 씀. 켜면 보상 팝업을 닫은 뒤 다음 씬으로 넘어감. 끄면 북쪽 출구(Exit_ToThoth)를 밟아야 넘어감")]
     [SerializeField] private bool autoExitOnClear = true;
     [Tooltip("Build Profiles의 Scene List에 있는 씬 이름. 토트 씬이 완성되면 Puzzle_Test_Thoth로 바꾸기")]
-    [SerializeField] private string nextSceneName = "Puzzle_Test_Anubis_Tutorial";
+    [SerializeField] private string nextSceneName = HallScenes.Main; // [수정] 엔딩이 없을 때도 중앙 홀로 (튜토리얼 씬을 지움)
     [Tooltip("보상 팝업을 닫은 뒤 기다리는 시간 (초)")]
     [Range(0f, 5f)] [SerializeField] private float autoExitDelay = 1.5f;
     [TextArea(1, 2)] [SerializeField] private string exitMessage = "아누비스의 신전으로 향합니다...";
@@ -391,6 +391,7 @@ public class BastetSunMoonWalk : BastetWalkPuzzleBase, IBastetStatueOwner
             yield break;
         }
 
+        if (nextSceneName == "Puzzle_Test_Anubis_Tutorial") nextSceneName = HallScenes.Main; // [추가] 씬에 저장된 예전 값
         if (sceneExit == null) sceneExit = FindFirstObjectByType<AnubisSceneExit>();
         if (sceneExit != null && sceneExit.GoNow(nextSceneName, exitMessage))
         {

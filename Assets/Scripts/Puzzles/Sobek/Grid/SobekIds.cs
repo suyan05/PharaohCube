@@ -43,6 +43,14 @@ public static class SobekIds
     public const string MainScene = "Sobek_Main";
     // 착시 퍼즐 씬 (허브 섬 게이트 -> 여기, Tools/Sobek/5가 만듦)
     public const string SubScene1 = "Sobek_S1", SubScene2 = "Sobek_S2", SubScene3 = "Sobek_S3", SubScene4 = "Sobek_S4";
-    public const string AnubisScene = "Puzzle_Test_Anubis_Tutorial";
+    public const string AnubisScene = "Puzzle_Test_Anubis_Tilemap"; // [수정] 튜토리얼 씬을 지움 -> 실전 방
+    private const string RetiredAnubisTutorial = "Puzzle_Test_Anubis_Tutorial";
+
+    // [추가] 씬에 예전 이름(지운 아누비스 튜토리얼)이 저장돼 있어도 실전 방으로 바꿔 줌
+    public static string ResolveScene(string scene)
+    {
+        if (scene == RetiredAnubisTutorial && !UnityEngine.Application.CanStreamedLevelBeLoaded(scene)) return AnubisScene;
+        return scene;
+    }
     public const string CentralHallScene = HallScenes.Main; // 기획서: 신전을 깨면 중앙 홀로 돌아감 ([수정] 진짜 중앙 홀 CentralRoom_Tilemap)
 }

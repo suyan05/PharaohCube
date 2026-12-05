@@ -21,6 +21,7 @@ public class GameEpilogue : MonoBehaviour
     [Header("깨어나는 곳 (Prologue_Dig 발굴 구덩이: 줄 x 18.5~25.5, y 2~7 가운데)")]
     [SerializeField] private Vector2 wakePoint = new Vector2(22.1f, 4.4f);
     [SerializeField] private Vector2 cubeOffset = new Vector2(0.85f, -0.2f);   // 손 옆에 놓인 큐브
+    [Range(0.3f, 1.5f)] [SerializeField] private float featherScale = 0.8f; // [추가] 깃털 크기 (마아트의 깃털 16x33 그림 기준)
     [SerializeField] private Vector2 featherOffset = new Vector2(0.3f, -0.25f); // 손에 든 깃털 (서 있을 때 기준) [수정] 모자 옆에 떠 보여서 손 높이로 내림
     [SerializeField, Min(1f)] private float wakeZoom = 3.2f;
 
@@ -147,7 +148,7 @@ public class GameEpilogue : MonoBehaviour
             feather.transform.SetParent(body.transform, false);              // 눕힌 몸을 따라 같이 돎
             feather.transform.localPosition = featherOffset / Mathf.Max(0.01f, body.transform.lossyScale.y);
             feather.transform.localRotation = Quaternion.Euler(0f, 0f, -20f);
-            feather.transform.localScale = Vector3.one / Mathf.Max(0.01f, body.transform.lossyScale.y);
+            feather.transform.localScale = Vector3.one * featherScale / Mathf.Max(0.01f, body.transform.lossyScale.y); // [수정] 새 깃털 그림(16x33)이 커서 줄임
             feather.sortingLayerName = layer;
             feather.sortingOrder = order + 1;
         }

@@ -52,7 +52,7 @@ public class BastetEnding : MonoBehaviour
 
     [Header("중앙 홀 복귀 후 다음 방")]
     [Tooltip("Scene List에 있는 씬 이름. 비우면 Scene List 다음 번호 씬")]
-    [SerializeField] private string nextSceneName = "Puzzle_Test_Anubis_Tutorial";
+    [SerializeField] private string nextSceneName = "Puzzle_Test_Anubis_Tilemap"; // [수정] 튜토리얼 씬을 지움
     [TextArea(1, 2)] [SerializeField] private string exitMessage = "다음 신의 방으로 향합니다...";
 
     [Header("[추가] 스토리 연출 + 중앙 홀에서 큐브 끼우기 (바스테트는 메뉴가 켬)")]
@@ -168,7 +168,10 @@ public class BastetEnding : MonoBehaviour
         platePage.alpha = 0f;
 
         // [수정] 큐브는 진짜 중앙 홀에서 끼움 -> 형판만 들고 이동
-        if (cubeInHall)
+        // [수정] 바스테트는 씬 값과 상관없이 항상 중앙 홀로 (예전 씬 값 cubeInHall = 꺼짐 -> 홀과 토트를 건너뛰고 아누비스로 감)
+        //        소베크(5번째 칸)는 그대로: 큐브 연출 후 허브 -> 물이 빠진 길로 아누비스
+        bool toHall = cubeInHall || (bastetSlot != 4 && Application.CanStreamedLevelBeLoaded(hallSceneName));
+        if (toHall)
         {
             if (GameManager.Instance != null) GameManager.Instance.SetFlag(endingDoneFlag); // 중앙 홀(HallRoute)이 이 플래그로 '바스테트 끝'을 앎
             Debug.Log($"[BastetEnding] 형판 획득 -> 중앙 홀 '{hallSceneName}'에서 큐브에 끼움", this);
@@ -220,6 +223,7 @@ public class BastetEnding : MonoBehaviour
     private void GoNext()
     {
         PlayerLock.Unlock(this);
+        nextSceneName = SobekIds.ResolveScene(nextSceneName); // [추가] 지운 아누비스 튜토리얼 이름이 저장돼 있으면 실전 방으로
         if (!string.IsNullOrEmpty(nextSceneName) && Application.CanStreamedLevelBeLoaded(nextSceneName))
         {
             AnubisSceneFader.Begin(nextSceneName, exitMessage, font, 0.8f, 0.6f, 0.8f); // 팀 공용 어두워짐 연출

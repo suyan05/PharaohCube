@@ -43,6 +43,7 @@ public class SobekSceneExit : MonoBehaviour
 
     private IEnumerator Go()
     {
+        nextSceneName = SobekIds.ResolveScene(nextSceneName); // [추가] 지운 튜토리얼 이름 -> 아누비스 실전 방
         if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
             Debug.LogWarning($"[SobekSceneExit] '{nextSceneName}' 씬이 Scene List에 없음 -> 다음 번호 씬으로", this);
         PlayerLock.Lock(this);
