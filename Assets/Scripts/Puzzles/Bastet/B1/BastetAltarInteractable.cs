@@ -33,6 +33,7 @@ public class BastetAltarInteractable : MonoBehaviour, IInteractable
     private PlayerController2D player;
     private Rigidbody2D playerRb;
     private bool isOpen;
+    private int closedFrame = -1; // [추가] 창을 닫은 E로 같은 제단이 바로 다시 열리지 않게
 
     public bool IsUnlocked => string.IsNullOrEmpty(requiredItemId)
                               || (ItemInventory.Instance != null && ItemInventory.Instance.Has(requiredItemId));
@@ -66,7 +67,7 @@ public class BastetAltarInteractable : MonoBehaviour, IInteractable
 
     public void Interact(GameObject player)
     {
-        if (isOpen || PuzzleOverlayFocus.IsActive) return; // 이미 다른 화면이 열려 있으면 무시
+        if (isOpen || PuzzleOverlayFocus.IsActive || Time.frameCount == closedFrame) return; // 이미 다른 화면이 열려 있거나 방금 닫았으면 무시
 
         // [추가] 잠금
         if (!IsUnlocked)
@@ -111,10 +112,27 @@ public class BastetAltarInteractable : MonoBehaviour, IInteractable
     {
         if (!isOpen) return;
 
-        if (closeWithEscape && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && puzzleUIPanel != null)
+        Keyboard kb = Keyboard.current;
+        if (closeWithEscape && kb != null && kb.escapeKey.wasPressedThisFrame && puzzleUIPanel != null)
             puzzleUIPanel.SetActive(false);
 
+        // [추가] 정답을 맞춘 뒤: E, Esc, WASD, 방향키로 창 닫기 (예전에는 창이 떠 있는 채로 걸어 다닐 수 있었음)
+        if (targetPuzzle != null && targetPuzzle.IsCleared && puzzleUIPanel != null && puzzleUIPanel.activeSelf)
+        {
+            bool busy = ItemPopup.IsShowing || Cine.Running || DialogueBox.IsOpen; // 보상 팝업, 연출, 대사가 먼저
+            if (!busy && kb != null && AnyCloseKey(kb)) puzzleUIPanel.SetActive(false);
+            else if (busy == false && lockPlayerWhileOpen && player != null && player.enabled) player.enabled = false; // 다시 풀린 이동을 막음
+        }
+
         if (puzzleUIPanel == null || !puzzleUIPanel.activeInHierarchy) SetOpen(false);
+    }
+
+    private static bool AnyCloseKey(Keyboard kb)
+    {
+        return kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame
+            || kb.wKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame
+            || kb.upArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame
+            || kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame;
     }
 
     private void OnDisable()
@@ -128,7 +146,7 @@ public class BastetAltarInteractable : MonoBehaviour, IInteractable
         isOpen = open;
 
         if (open) PuzzleOverlayFocus.Enter(this);
-        else PuzzleOverlayFocus.Exit(this);
+        else { PuzzleOverlayFocus.Exit(this); closedFrame = Time.frameCount; }
 
         if (!lockPlayerWhileOpen) return;
         if (player == null)

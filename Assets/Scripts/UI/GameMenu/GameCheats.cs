@@ -106,7 +106,7 @@ public static class GameCheats
         ReloadScene();
     }
 
-    // ================= 1) 모든 서브 퍼즐 완료 =================
+    // ================= 1) 이 방 서브 퍼즐 모두 완료 (지금 방만) =================
     public static void ClearSubPuzzles()
     {
         string scene = SceneManager.GetActiveScene().name;
@@ -196,6 +196,7 @@ public static class GameCheats
     }
 
     // ================= 1-3) 모든 메인 퍼즐 완료 =================
+    // [수정] 치트 창 버튼에서는 뺌 (다른 방까지 깬 상태가 됨). 함수는 테스트용으로 남겨 둠
     // 방마다 "메인을 깼다"로 보는 플래그 (중앙 홀 HallRoute, 각 방 진행 코드 기준)
     private static readonly string[] MainDoneFlags =
     {
@@ -271,6 +272,7 @@ public static class GameCheats
     }
 
     // [추가] 방별 메인 엔딩. 처리했으면 true
+    // [수정] 지금 방만 완료 (예전에는 다른 방 메인, 형판까지 같이 켜져서 "이 방 메인 완료"가 모든 방을 깬 상태로 만듦)
     private static bool ClearRoomMain(Room room, string scene)
     {
         switch (room)
@@ -278,7 +280,6 @@ public static class GameCheats
             case Room.Ra:
             {
                 if (GameManager.Instance != null && GameManager.Instance.HasFlag("F_RA_PLATE_GIVEN")) { CheatRunner.Toast("라의 엔딩은 이미 봤습니다"); return true; }
-                ClearOtherRooms(room);
                 SetFlag("F_RA_P5_DONE");
                 bool night = RaPhaseState.IsNight;
                 if (!night) SetFlag(RaPhaseState.NightFlag);
@@ -289,7 +290,6 @@ public static class GameCheats
             }
             case Room.Bastet:
             {
-                ClearOtherRooms(room);
                 SetFlag("F_BASTET_MAIN_DONE");
                 BastetEnding ending = UnityEngine.Object.FindFirstObjectByType<BastetEnding>(FindObjectsInactive.Include);
                 if (ending == null) ending = BastetEnding.CreateRuntime();
@@ -300,7 +300,6 @@ public static class GameCheats
             }
             case Room.Thoth:
             {
-                ClearOtherRooms(room);
                 foreach (string f in ThothSubFlags) SetFlag(f);
                 Grant(ThothIds.Notes);
                 SetFlag(ThothIds.SpellDone); // 다시 열리면 토트 피날레 (공개 컷 -> 형판)
@@ -310,7 +309,6 @@ public static class GameCheats
             }
             case Room.Horus:
             {
-                ClearOtherRooms(room);
                 foreach (string f in HorusSubFlags) SetFlag(f);
                 SetFlag("F_HO_H5_DONE"); // 이 순간 호루스 엔딩 (하늘이 돌아옴 -> 공개 컷 -> 형판)
                 CheatRunner.Toast("[치트] 호루스 메인 완료 -> 호루스 엔딩");
@@ -320,12 +318,10 @@ public static class GameCheats
             {
                 if (scene == SobekIds.MainScene || scene == SobekIds.HubScene)
                 {
-                    ClearOtherRooms(room);
                     ClearSobekMain(); // 메인 씬 = 마무리 연출, 허브 = 물 빠짐 연출
                     return true;
                 }
                 // S1~S4: 허브로 가서 물 빠짐 연출
-                ClearOtherRooms(room);
                 foreach (string f in SobekIds.AmuletClearFlags) SetFlag(f);
                 foreach (string f in RoomFlags(Room.Sobek)) SetFlag(f);
                 Grant(SobekIds.Plate);
@@ -337,7 +333,6 @@ public static class GameCheats
             {
                 var director = UnityEngine.Object.FindFirstObjectByType<AnubisTrialDirector>();
                 if (director == null) return false;
-                ClearOtherRooms(room);
                 CheatRunner.Toast("[치트] 아누비스 메인 통과 연출");
                 director.CheatClearMain(); // 공개 컷 -> 형판 -> 발굴 현장 엔딩
                 return true;

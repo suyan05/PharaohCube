@@ -49,21 +49,24 @@ public static class Loc
         // [추가] 치트키 메뉴
         { "settings.cheat", new[] { "치트키", "Cheats" } },
         { "cheat.title", new[] { "치트키 (시연, 테스트용)", "Cheats (Demo / Test)" } },
-        { "cheat.subs", new[] { "모든 서브 퍼즐 완료", "Clear All Sub Puzzles" } },
+        { "cheat.subs", new[] { "이 방 서브 퍼즐 모두 완료", "Clear This Room's Sub Puzzles" } }, // [수정] 지금 방만
         { "cheat.roommain", new[] { "이 방 메인 퍼즐 완료", "Clear This Room's Main Puzzle" } }, // [수정] 소베크 전용 -> 지금 방
-        { "cheat.allmains", new[] { "모든 메인 퍼즐 완료 (엔딩)", "Clear All Main Puzzles (Ending)" } },
         { "cheat.next", new[] { "다음 스테이지로 이동", "Go to Next Stage" } },
         { "cheat.steles", new[] { "비석 모두 해석", "Decode All Steles" } },
         { "cheat.torch", new[] { "횃불 지급", "Give Torch" } },
-        { "cheat.items", new[] { "아이템 전부 지급", "Give All Items" } },
-        { "cheat.ranight", new[] { "라 방: 밤으로 전환 (F9)", "Ra: Switch to Night (F9)" } },
-        { "cheat.raphase", new[] { "라 방: 지금 낮/밤 (F10)", "Ra: Show Day/Night (F10)" } },
+        { "cheat.ranight", new[] { "라 방: 밤으로 바꾸기", "Ra: Switch to Night" } }, // [수정] F9/F10 두 개 -> 하나
         { "cheat.speed", new[] { "이동 속도 +5", "Move Speed +5" } },
         { "cheat.speedreset", new[] { "이동 속도 원래대로", "Reset Move Speed" } },
         { "cheat.cards", new[] { "수첩 카드 모두 수집", "Unlock All Notebook Cards" } },
         { "cheat.godcut", new[] { "신 공개 컷 보기 (지금 방)", "Show God Reveal (This Room)" } },
         { "cheat.gameclear", new[] { "게임 클리어 엔딩", "Game Clear Ending" } },
         { "cheat.gamefail", new[] { "클리어 실패 엔딩 (암무트)", "Game Over Ending (Ammit)" } },
+        // [추가] 치트 창 묶음 제목
+        { "cheat.group.room", new[] { "지금 방 퍼즐", "This Room" } },
+        { "cheat.group.move", new[] { "이동", "Move" } },
+        { "cheat.group.ending", new[] { "엔딩", "Endings" } },
+        { "cheat.group.give", new[] { "지급, 해석", "Give / Decode" } },
+        { "cheat.group.ra", new[] { "라의 방", "Ra's Room" } },
         { "cheat.note", new[] { "방을 바꾸는 치트는 누르면 메뉴가 닫힙니다.", "Cheats that change the room close the menu." } },
     };
 

@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 public static class SobekIllusionArtPatch
 {
     private const string PlayerPrefabPath = "Assets/Prefabs/Player/Player.prefab";
-    private const string SceneFolder = "Assets/Scenes/Puzzle_Test";
+    private const string SceneFolder = "Assets/Scenes/Puzzle_Test/Sobeck"; // [수정] 소베크 씬은 Sobeck 폴더 (예전 경로로 다시 만들어져 같은 이름 씬이 두 벌 생겼음)
 
     [MenuItem("Tools/Sobek/6. 착시 퍼즐에 플레이어 그림 넣기 (S1~S4, 메인)", priority = 6)]
     private static void Menu()

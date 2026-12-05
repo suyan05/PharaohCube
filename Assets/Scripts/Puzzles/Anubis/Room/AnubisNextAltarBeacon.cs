@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // [추가] 아누비스 방 "지금 가야 할 제단" 길잡이
 // - 방이 어두워 불이 켜진 제단을 찾기 어렵다는 플레이 테스트 결과 반영
 // - 지금 제단 = A1 > A2 > A3 > A4 > A5(길을 여는 자) > 심판 순서에서, 봉인이 풀렸고 아직 통과하지 않은 첫 제단
-// - 제단 위: 금빛 빛무리 + 위아래로 흔들리는 아래 화살표
+// - 제단 위: 작은 금빛 빛무리 + 위아래로 흔들리는 "!" 말풍선 ([수정] 화살표가 너무 커서 "!"로)
 // - 제단이 화면 밖이면: 화면 가장자리에 그쪽을 가리키는 화살표
 // - 연출, 대사, 퍼즐 화면, 일시 정지, 시험장 안에서는 숨김
 // 붙이는 곳: 없음 (아누비스 제단(AnubisTrialAltar)이 있는 씬이 열리면 자동으로 생김)
@@ -14,7 +14,8 @@ using UnityEngine.UI;
 public class AnubisNextAltarBeacon : MonoBehaviour
 {
     private const float RefreshInterval = 0.5f; // 목표 제단을 다시 고르는 간격 (매 프레임 찾지 않음)
-    private const float MarkerHeight = 1.6f;    // 제단 위로 띄우는 높이 (월드 단위)
+    private const float MarkerHeight = 1.3f;    // 제단 위로 띄우는 높이 (월드 단위)
+    private const float MarkHeight = 0.5f;      // [추가] "!" 표시 높이 (월드 단위)
     private const float EdgeMargin = 70f;       // 화면 가장자리 화살표의 안쪽 여백 (캔버스 단위, 왼쪽, 오른쪽)
     private const float TopMargin = 150f;       // 위: 목표 안내 띠, 수첩 버튼 아래
     private const float BottomMargin = 170f;    // 아래: 상호작용 안내, 소지품 칸 위
@@ -65,18 +66,20 @@ public class AnubisNextAltarBeacon : MonoBehaviour
         glow = new GameObject("Glow").AddComponent<SpriteRenderer>();
         glow.transform.SetParent(marker, false);
         glow.sprite = FxSprites.Soft;
-        glow.transform.localScale = Vector3.one * 2.2f;
+        glow.transform.localScale = Vector3.one * 1.1f; // [수정] 2.2 -> 1.1 (작게)
         glow.sortingLayerName = TopLayer();
         glow.sortingOrder = 400;
         glow.color = new Color(Gold.r, Gold.g, Gold.b, 0.35f);
 
-        arrow = new GameObject("Arrow").AddComponent<SpriteRenderer>();
+        // [수정] 큰 화살표 -> 방마다 쓰는 "!" 말풍선 (UI_Prompt_New), 높이 약 0.5칸
+        arrow = new GameObject("Mark").AddComponent<SpriteRenderer>();
         arrow.transform.SetParent(marker, false);
-        arrow.sprite = ArrowSprite();
-        arrow.transform.localScale = Vector3.one * 3f;
+        arrow.sprite = MarkSprite();
+        float h = arrow.sprite != null ? arrow.sprite.bounds.size.y : 1f;
+        arrow.transform.localScale = Vector3.one * (MarkHeight / Mathf.Max(0.01f, h));
         arrow.sortingLayerName = TopLayer();
         arrow.sortingOrder = 401;
-        arrow.color = Gold;
+        arrow.color = Color.white; // 그림 색 그대로
         marker.gameObject.SetActive(false);
     }
 
@@ -84,7 +87,7 @@ public class AnubisNextAltarBeacon : MonoBehaviour
     {
         canvasRect = UIBuild.CreateCanvas(transform, "BeaconCanvas", 58, out GameObject canvasGo); // 목표 안내(60) 아래
         canvasGo.GetComponent<GraphicRaycaster>().enabled = false;
-        edgeArrow = UIBuild.Rect(canvasRect, "EdgeArrow", Vector2.zero, new Vector2(56f, 56f));
+        edgeArrow = UIBuild.Rect(canvasRect, "EdgeArrow", Vector2.zero, new Vector2(34f, 34f)); // [수정] 56 -> 34 (작게)
         edgeImage = edgeArrow.gameObject.AddComponent<Image>();
         edgeImage.sprite = ArrowSprite();
         edgeImage.color = Gold;
@@ -99,7 +102,35 @@ public class AnubisNextAltarBeacon : MonoBehaviour
         return layers.Length > 0 ? layers[layers.Length - 1].name : "Default";
     }
 
-    // 12x12 도트 아래 화살표 (한 번만 만들어 둘이 같이 씀)
+    // [추가] "!" 말풍선 그림: 씬에 있는 UI_Prompt_New(벽화, 비석 위 "!")를 빌려 씀, 없으면 코드로 그림
+    private static Sprite markSprite;
+    private static Sprite MarkSprite()
+    {
+        if (markSprite != null) return markSprite;
+        foreach (SpriteRenderer sr in FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (sr.sprite != null && sr.sprite.name.StartsWith("UI_Prompt_New")) { markSprite = sr.sprite; return markSprite; }
+
+        // 코드로 그린 12x14 "!" (금색 판 + 어두운 느낌표)
+        const int w = 12, hgt = 14;
+        var tex = new Texture2D(w, hgt, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[w * hgt];
+        Color32 gold = new Color32(240, 190, 70, 255), edge = new Color32(90, 55, 20, 255), clear = new Color32(0, 0, 0, 0);
+        for (int y = 0; y < hgt; y++)
+            for (int x = 0; x < w; x++)
+            {
+                bool inBox = y >= 2;                                         // 아래 2줄은 말풍선 꼬리 자리
+                bool tail = y < 2 && x >= 5 && x <= 6 + (y == 1 ? 1 : 0) - 1; // 작은 꼬리
+                bool border = inBox && (x == 0 || x == w - 1 || y == 2 || y == hgt - 1);
+                bool bang = x >= 5 && x <= 6 && ((y >= 7 && y <= 11) || (y >= 4 && y <= 5));
+                px[y * w + x] = !inBox ? (tail ? edge : clear) : border ? edge : bang ? edge : gold;
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        markSprite = Sprite.Create(tex, new Rect(0, 0, w, hgt), new Vector2(0.5f, 0.5f), 32f);
+        return markSprite;
+    }
+
+    // 12x12 도트 아래 화살표 (화면 가장자리 화살표에 씀)
     private static Sprite arrowSprite;
     private static Sprite ArrowSprite()
     {
@@ -143,7 +174,7 @@ public class AnubisNextAltarBeacon : MonoBehaviour
         // 제단 위 빛무리 + 흔들리는 화살표
         float t = Time.unscaledTime;
         marker.position = target.position + Vector3.up * MarkerHeight;
-        arrow.transform.localPosition = Vector3.up * (Mathf.Sin(t * 4f) * 0.12f);
+        arrow.transform.localPosition = Vector3.up * (Mathf.Sin(t * 4f) * 0.08f);
         Color g = glow.color; g.a = 0.25f + 0.15f * Mathf.Sin(t * 3f); glow.color = g;
 
         PlaceEdgeArrow(t);

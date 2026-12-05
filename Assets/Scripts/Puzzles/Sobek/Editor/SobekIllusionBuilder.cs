@@ -19,7 +19,7 @@ public static class SobekIllusionBuilder
     private const string Folder = SobekDataSetup.DataRoot + "/Illusion";
     private const string BlockMatPath = Folder + "/Mat_SobekIllusion_Block.mat";
     private const string MarkerMatPath = Folder + "/Mat_SobekIllusion_Marker.mat";
-    private const string SceneFolder = "Assets/Scenes/Puzzle_Test";
+    private const string SceneFolder = "Assets/Scenes/Puzzle_Test/Sobeck"; // [수정] 소베크 씬은 Sobeck 폴더 (예전 경로로 다시 만들어져 같은 이름 씬이 두 벌 생겼음)
     private const string PlayerPrefabPath = "Assets/Prefabs/Player/Player.prefab";
 
 
