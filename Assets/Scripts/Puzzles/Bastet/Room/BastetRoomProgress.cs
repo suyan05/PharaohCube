@@ -28,6 +28,11 @@ public class BastetRoomProgress : MonoBehaviour
 
     // 람다 대신 핸들러를 저장해 두고 OnDestroy에서 정확히 해제
     private Action[] handlers;
+
+    // [추가] 길잡이(BastetNextGoalBeacon)가 B1 > B5 순서로 퍼즐과 플래그를 읽음
+    public int Count => entries.Length;
+    public PuzzleBase PuzzleAt(int i) => i >= 0 && i < entries.Length && entries[i] != null ? entries[i].puzzle : null;
+    public string FlagAt(int i) => i >= 0 && i < entries.Length && entries[i] != null ? entries[i].flag : "";
     private bool[] granted; // [추가] 이미 보상을 준 항목 (두 번 주기 방지)
 
     private void Start()

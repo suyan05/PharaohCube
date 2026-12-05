@@ -103,6 +103,10 @@ public class SteleDecodeUI : MonoBehaviour
     {
         int total = Mathf.Max(1, cells.Count);
         int decoded = 0;
+        // [추가] 처음 보는 사람이 멈춰 있지 않게 조작 안내 (플레이 테스트: 해독 11%에서 멈춤)
+        const string HowTo = "마우스나 방향키로 돋보기를 움직여 글자를 비추자";
+        bool showHowTo = string.IsNullOrEmpty(hintText.text);
+        if (showHowTo) hintText.text = HowTo;
         while (decoded < total)
         {
             MoveLens(Time.unscaledDeltaTime);
@@ -110,6 +114,7 @@ public class SteleDecodeUI : MonoBehaviour
             noteText.text = $"해독 {decoded * 100 / total}%";
             yield return null;
         }
+        if (showHowTo && hintText.text == HowTo) hintText.text = "";
         yield return new WaitForSecondsRealtime(0.5f); // 마지막 글자가 떠오르는 것까지 보여줌
     }
 

@@ -48,6 +48,8 @@ public class BastetRoomGate : MonoBehaviour, IInteractable
     private bool subscribed;
 
     public bool IsOpen => opened;
+    public string ClearFlag => clearFlag;           // [추가] 길잡이가 지금 방의 봉인석을 찾을 때 씀
+    public string RequiredItemId => requiredItemId; // [추가]
     private string OpenFlag => $"F_BASTET_GATE_{name}_OPEN";
 
     // ================= 초기화 =================

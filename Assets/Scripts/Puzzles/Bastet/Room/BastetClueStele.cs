@@ -48,6 +48,7 @@ public class BastetClueStele : MonoBehaviour, IInteractable
     private BastetRoomArea room;
 
     private string Id => data != null ? data.ClueId : name;
+    public string ClueId => Id; // [추가] 길잡이가 입구 비석을 찾을 때 씀
     private string ReadFlag => $"F_CLUE_{Id}_READ";
     private string DecodedFlag => $"F_CLUE_{Id}_DECODED";
     private bool Unlocked => string.IsNullOrEmpty(unlockFlag) || HasFlag(unlockFlag);

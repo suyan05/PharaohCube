@@ -10,6 +10,7 @@ using UnityEngine.UI;
 // - 제단이 화면 밖이면: 화면 가장자리에 그쪽을 가리키는 화살표
 // - 연출, 대사, 퍼즐 화면, 일시 정지, 시험장 안에서는 숨김
 // 붙이는 곳: 없음 (아누비스 제단(AnubisTrialAltar)이 있는 씬이 열리면 자동으로 생김)
+// - [추가] 바스테트 방은 BastetNextGoalBeacon (이 클래스를 이어받아 목표만 다르게 고름)
 public class AnubisNextAltarBeacon : MonoBehaviour
 {
     private const float RefreshInterval = 0.5f; // 목표 제단을 다시 고르는 간격 (매 프레임 찾지 않음)
@@ -131,7 +132,7 @@ public class AnubisNextAltarBeacon : MonoBehaviour
             target = FindTarget();
         }
 
-        bool show = target != null && !Busy();
+        bool show = target != null && !Busy() && !PlayerNear(); // [추가] 바로 옆이면 상호작용 안내로 충분
         if (marker.gameObject.activeSelf != show) marker.gameObject.SetActive(show);
         if (!show)
         {
@@ -146,6 +147,14 @@ public class AnubisNextAltarBeacon : MonoBehaviour
         Color g = glow.color; g.a = 0.25f + 0.15f * Mathf.Sin(t * 3f); glow.color = g;
 
         PlaceEdgeArrow(t);
+    }
+
+    private const float HideDistance = 1.3f; // 이 거리 안이면 표시를 숨김 (월드 단위, 상호작용 거리와 비슷하게)
+
+    private bool PlayerNear()
+    {
+        if (player == null) player = FindFirstObjectByType<PlayerController2D>();
+        return player != null && ((Vector2)(player.transform.position - target.position)).sqrMagnitude < HideDistance * HideDistance;
     }
 
     // 제단이 화면 밖이면 가장자리 화살표가 그쪽을 가리킴
@@ -180,7 +189,18 @@ public class AnubisNextAltarBeacon : MonoBehaviour
         if (player == null) player = FindFirstObjectByType<PlayerController2D>();
         if (player != null && !player.enabled) return true;
         foreach (AnubisTrialAltar a in altars) if (a != null && a.Board != null && a.Board.IsActive) return true;
-        return false;
+        return ExtraBusy();
+    }
+
+    // [추가] 방마다 더 숨길 때 (바스테트: 걷는 퍼즐을 푸는 중)
+    protected virtual bool ExtraBusy() => false;
+
+    // [추가] 아누비스 말고 다른 방에서도 같은 길잡이를 쓸 때 (BastetNextGoalBeacon)
+    public static void SpawnIfMissing<T>(string label) where T : AnubisNextAltarBeacon
+    {
+        if (FindFirstObjectByType<AnubisNextAltarBeacon>() != null) return;
+        new GameObject(label).AddComponent<T>();
+        Debug.Log($"[{label}] 다음 목표 길잡이 켬");
     }
 
     // ================= 지금 갈 제단 고르기 =================
@@ -188,7 +208,7 @@ public class AnubisNextAltarBeacon : MonoBehaviour
     private AnubisIllusionGate[] gates = new AnubisIllusionGate[0];
     private readonly List<(string id, Transform where, bool open, bool done)> order = new List<(string, Transform, bool, bool)>();
 
-    private Transform FindTarget()
+    protected virtual Transform FindTarget()
     {
         // 입구 비석을 읽기 전에는 목표 안내가 "비석 읽기"라서 제단을 가리키지 않음
         if (GameManager.Instance != null && !GameManager.Instance.HasFlag(AnubisObjectiveGuide.FlagHallSteleRead)) return null;
