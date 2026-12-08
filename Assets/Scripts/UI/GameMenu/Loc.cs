@@ -67,6 +67,8 @@ public static class Loc
         { "cheat.group.ending", new[] { "엔딩", "Endings" } },
         { "cheat.group.give", new[] { "지급, 해석", "Give / Decode" } },
         { "cheat.group.ra", new[] { "라의 방", "Ra's Room" } },
+        { "cheat.group.puzzle", new[] { "지금 퍼즐 (단축키 F6)", "Current Puzzle (F6)" } }, // [추가]
+        { "cheat.solvenow", new[] { "지금 퍼즐 바로 풀기", "Solve Current Puzzle" } }, // [추가]
         { "cheat.note", new[] { "방을 바꾸는 치트는 누르면 메뉴가 닫힙니다.", "Cheats that change the room close the menu." } },
     };
 

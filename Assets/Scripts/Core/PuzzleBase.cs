@@ -11,6 +11,9 @@ public abstract class PuzzleBase : MonoBehaviour
 
     public bool IsCleared { get; private set; }
 
+    // [추가] 마지막으로 열린 퍼즐 (치트 F6 / 치트키 창에서 사용, 퍼즐 동작에는 영향 없음)
+    public static PuzzleBase LastOpened { get; private set; }
+
     public event Action OnSuccess;
     public event Action OnFail;
 
@@ -36,6 +39,7 @@ public abstract class PuzzleBase : MonoBehaviour
         }
 
         Debug.Log($"[{name}] 퍼즐 열림");
+        LastOpened = this; // [추가] 치트 "지금 퍼즐 바로 풀기"가 마지막으로 연 퍼즐을 찾을 때 씀
     }
 
     // 플레이어의 입력을 제출했을 때 호출 (자식 클래스가 구체적으로 구현)

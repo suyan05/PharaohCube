@@ -12244,6 +12244,7 @@ MonoBehaviour:
       \uC788\uB2E4. \uC11C\uCABD \uBCBD \uB108\uBA38\uB97C \uBC14\uB77C\uBCF4\uB294
       \uAC83 \uAC19\uB2E4."
     portrait: {fileID: 0}
+  eyeRestoredFlag: F_HO_H3_DONE
 --- !u!61 &406953465
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -13206,89 +13207,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1001 &515765735
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 791332193}
-    m_Modifications:
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 14.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -4
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6564126962241788482, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      propertyPath: m_Name
-      value: OBJ_HA2_TorchAltar
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6564126962241788482, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 515765738}
-  m_SourcePrefab: {fileID: 100100000, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
---- !u!4 &515765736 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 944319131912889395, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-  m_PrefabInstance: {fileID: 515765735}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &515765737 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6564126962241788482, guid: 1f60bbd57bf3cdd4289a31bd892d2cc1, type: 3}
-  m_PrefabInstance: {fileID: 515765735}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &515765738
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 515765737}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c792967bc8f688478e6c63072c3a365, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HorusEmberSkip
-  emberItem: ITEM_RA_EMBER
 --- !u!1 &538939379
 GameObject:
   m_ObjectHideFlags: 0
@@ -14896,7 +14814,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 81767531}
-  - {fileID: 515765736}
   - {fileID: 2034797137}
   - {fileID: 1679758261}
   - {fileID: 2030705313}

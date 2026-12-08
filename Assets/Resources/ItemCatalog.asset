@@ -34,7 +34,7 @@ MonoBehaviour:
   - id: PLATE_RA
     displayName: "\uD0DC\uC591 \uD615\uD310"
     description: "\uD050\uBE0C\uC758 \uCCAB \uBA74\uC5D0 \uC7A5\uCC29\uD558\uB77C"
-    icon: {fileID: 0}
+    icon: {fileID: 4524913410433130931, guid: c63ad91a41ec2894b8ec4e54d973a6d8, type: 3}
     hidden: 0
   - id: ITEM_RA_MAP
     displayName: "\uB77C\uC758 \uC9C0\uB3C4"

@@ -89,6 +89,10 @@ public class CheatWindow : MonoBehaviour
         Transform g5 = Group(right, "cheat.group.ra", 1);
         Add(g5, "RaNight", "cheat.ranight", GameCheats.RaNight, true);
 
+        // [추가] 오른쪽 3) 지금 퍼즐 하나만 바로 풀기 (퍼즐 화면이 열려 있을 때는 F6)
+        Transform g6 = Group(right, "cheat.group.puzzle", 1);
+        Add(g6, "SolveNow", "cheat.solvenow", CheatSolvePuzzle.SolveCurrent, true);
+
         status = MenuUI.Text("Status", panel.transform, null, 26f, th.textColor, TextAlignmentOptions.Center);
         MenuUI.Size(status, 0f, 40f);
         TextMeshProUGUI note = MenuUI.Text("Note", panel.transform, "cheat.note", 24f, th.disabledText, TextAlignmentOptions.Center);
