@@ -76,7 +76,13 @@ public class AnubisMural : MonoBehaviour, IInteractable
         int layer = psr != null ? psr.sortingLayerID : SortingLayer.NameToID("Objects");
         int order = psr != null ? psr.sortingOrder : 0;
         if (slab != null) { slab.sortingLayerID = layer; slab.sortingOrder = order - 2; }
-        if (newBubble != null) { newBubble.sortingLayerID = layer; newBubble.sortingOrder = order + 5; }
+        if (newBubble != null)
+        {
+            // [수정] "!"가 벽 윗단(더 앞 레이어)에 가려지지 않게 맨 위 정렬 레이어로
+            SortingLayer[] layers = SortingLayer.layers;
+            newBubble.sortingLayerID = layers.Length > 0 ? layers[layers.Length - 1].id : layer;
+            newBubble.sortingOrder = 500;
+        }
     }
 
     private void Update()

@@ -26,6 +26,10 @@ public class BastetRoomProgress : MonoBehaviour
     [Tooltip("[추가] 보상을 팀 공용 획득 팝업(ItemPopup)으로 보여 줌. 이름·설명·아이콘은 Resources/ItemCatalog")]
     [SerializeField] private bool showItemPopup = true;
 
+    [Header("횃불")]
+    [Tooltip("[추가] 이 방에서 횃불이 타는 시간 배율 (2 = 두 배 오래 탐, 라의 불씨가 있으면 원래 무한)")]
+    [Range(1f, 4f)] [SerializeField] private float torchBurnScale = 2f;
+
     // 람다 대신 핸들러를 저장해 두고 OnDestroy에서 정확히 해제
     private Action[] handlers;
 
@@ -37,6 +41,10 @@ public class BastetRoomProgress : MonoBehaviour
 
     private void Start()
     {
+        // [추가] 바스테트 방은 어둡고 넓어서 횃불이 너무 빨리 꺼짐 -> 타는 시간 늘림
+        PlayerTorchTemp torch = FindFirstObjectByType<PlayerTorchTemp>();
+        if (torch != null) torch.SetRoomBurnScale(torchBurnScale);
+
         handlers = new Action[entries.Length];
         granted = new bool[entries.Length];
         for (int i = 0; i < entries.Length; i++)

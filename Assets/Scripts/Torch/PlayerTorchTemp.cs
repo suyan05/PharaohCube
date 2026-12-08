@@ -83,6 +83,7 @@ public class PlayerTorchTemp : MonoBehaviour, ITorchLight
     private bool torchOwned;    // 횃불이 손에 있는지 (재가 되면 false)
     private bool lit;
     private float burnLeft;
+    private float roomBurnScale = 1f; // [추가] 방마다 횃불 시간 배율 (SetRoomBurnScale)
     private float holdTimer;
     private float currentRadius;
     private Light2D glowLight;
@@ -96,7 +97,16 @@ public class PlayerTorchTemp : MonoBehaviour, ITorchLight
     public float BurnSecondsLeft => BurnInfinite ? -1f : Mathf.Max(0f, burnLeft); // [추가] 남은 초 (꺼지지 않으면 -1)
     public float BurnRatio => BurnInfinite ? 1f : Mathf.Clamp01(burnLeft / Mathf.Max(1f, BurnTotal));
 
-    private float BurnTotal => burnSeconds * (HasVessel ? 2f : 1f);
+    private float BurnTotal => burnSeconds * (HasVessel ? 2f : 1f) * roomBurnScale; // [수정] 방 배율 곱함
+
+    // [추가] 방마다 횃불이 타는 시간 배율 (예: 바스테트 2 = 두 배 오래). 남은 비율은 그대로 유지
+    public void SetRoomBurnScale(float scale)
+    {
+        float before = Mathf.Max(1f, BurnTotal);
+        roomBurnScale = Mathf.Max(0.1f, scale);
+        burnLeft *= BurnTotal / before;
+        Debug.Log($"[PlayerTorchTemp] 횃불 시간 배율 {roomBurnScale} -> 총 {BurnTotal:0}초");
+    }
     private bool BurnInfinite => HasEmber && (HasVessel || emberNeverBurnsOut); // [수정] 불씨만 있어도 무한 (옵션)
 
     // ================= 초기화 =================
