@@ -196,7 +196,7 @@ public class HallRoute
             faceTitle = "큐브의 다섯 번째 면 - 악어",
             nextScene = AnubisScene,
             nextPrompt = "물이 빠진 길로 아누비스에게",
-            objective = "소베크의 문 아래, 물이 빠진 길로 아누비스의 신전에 가자",
+            objective = "물이 빠진 가운데 계단으로 내려가 아누비스의 신전에 가자", // [수정] 홀 가운데 계단 (HallPedestalArt)
             cubeLines = new[]
             {
                 new DialogueLine("???", "물의 면이 깨어났다."),

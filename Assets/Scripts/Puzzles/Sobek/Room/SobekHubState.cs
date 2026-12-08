@@ -72,7 +72,7 @@ public class SobekHubState : MonoBehaviour
     // 지금 해야 할 일
     public static string Goal()
     {
-        if (HasFlag(SobekIds.FlagMainDone)) return "물 밑에서 드러난 아누비스의 문으로 내려가자";
+        if (HasFlag(SobekIds.FlagMainDone)) return "남쪽 출구로 중앙 홀에 돌아가 악어 형판을 큐브에 끼우자"; // [수정] 아누비스는 중앙 홀 계단으로
         if (HasFlag(SobekIds.FlagDoorOpen)) return "소베크의 입(큰 문)으로 들어가자";
         int got = 0;
         foreach (string f in SobekIds.AmuletClearFlags) if (HasFlag(f)) got++;
@@ -103,7 +103,7 @@ public class SobekHubState : MonoBehaviour
         PlayerLock.Lock(this);
         yield return new WaitForSeconds(0.8f);
         if (cameraFollow != null) cameraFollow.Shake(drainTime, 0.08f);
-        AnubisToast.Show(drainMessage, drainTime + 1.5f);
+        AnubisToast.Show(HubDrainMessage, drainTime + 1.5f); // [수정] 아누비스 문 대신 중앙 홀 안내
         for (float t = 0f; t < drainTime; t += Time.deltaTime)
         {
             SetAlpha(1f - t / drainTime);
@@ -114,8 +114,16 @@ public class SobekHubState : MonoBehaviour
         PlayerLock.Unlock(this);
         Debug.Log("[SobekHubState] 물 빠짐 -> 수로 바닥·악어·출구 열림", this);
         yield return new WaitForSeconds(0.3f);
-        SobekStory.Say(drainedLines);
+        SobekStory.Say(HubDrainedLines);
     }
+
+    // [수정] 아누비스로는 중앙 홀의 물이 빠진 계단으로 감 (허브의 아누비스 문과 길이 겹쳐서 숨김)
+    private const string HubDrainMessage = "신전의 물이 빠진다... 물 밑에 잠겨 있던 수로 바닥이 드러났다.";
+    private static readonly string[] HubDrainedLines =
+    {
+        SobekStory.Khepri, "물이 빠졌어! 이제 중앙 홀로 돌아가서 악어 형판을 큐브에 끼우자.",
+        SobekStory.Khepri, "숨은 것을 더 찾고 싶으면 둘러보고, 다 됐으면 남쪽 출구로 나가자.",
+    };
 
     // 서브 씬에서 받은 부적은 그 씬의 ItemInventory에 들어갔다가 씬과 함께 사라짐 (Managers는 DontDestroyOnLoad가 아님)
     // 플래그(GameManager)는 남아 있으니, 푼 서브의 부적을 허브 인벤토리에 다시 넣어 줌 (문에 넣기 전까지만)
@@ -143,7 +151,7 @@ public class SobekHubState : MonoBehaviour
         SetAlpha(alpha);
         if (waterRenderers != null) foreach (var r in waterRenderers) if (r != null) r.enabled = !drained;
         if (waterBlockers != null) foreach (var c in waterBlockers) if (c != null) c.enabled = !drained;
-        if (showWhenDrained != null) foreach (var g in showWhenDrained) if (g != null) g.SetActive(drained);
+        if (showWhenDrained != null) foreach (var g in showWhenDrained) if (g != null) g.SetActive(drained && !g.name.Contains("Anubis")); // [수정] 허브의 아누비스 문은 항상 숨김
     }
 
     private void SetAlpha(float a)

@@ -57,6 +57,8 @@ public class HallDoorBoard : MonoBehaviour
         if (latest == null) return Find(e => e.god == firstGod);
         if (string.IsNullOrEmpty(latest.nextScene)) return null; // 마지막 신전까지 끝남
         Entry byScene = Find(e => e.door.NextScene == latest.nextScene);
+        // [수정] 아누비스는 홀 가운데 물이 빠진 계단으로 감 (HallPedestalArt) -> 방금 끝낸 소베크 문은 잠금 (길이 두 개로 겹치던 문제)
+        if (byScene == null && latest.nextScene == SobekIds.AnubisScene) return null;
         return byScene ?? Find(e => e.god == latest.god);
     }
 

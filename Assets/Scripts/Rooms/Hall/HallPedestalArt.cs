@@ -1,14 +1,17 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 
 // [추가] 중앙 홀 신전 받침, 동물 석판, 원초의 물 (김하연 님 그림 적용)
 // - 바닥의 AI 문양(Ra/Bastet/Thoth/Horus/Sobek Motif)을 숨기고 그 자리에 받침을 세움
 // - 그 신전을 끝냈으면: 받침에 금빛이 들어오고 그 위에 동물 석판 + 빛줄기 + 반짝임
 //   숨은 방 보물까지 찾았으면 금테 석판 (금테 / 눈 반짝임을 번갈아)
-// - 가운데 아누비스 문양 자리는 원초의 물 (소베크를 끝냈으면 물이 빠지고 계단)
-//   [추가] 소베크를 끝낸 뒤 홀에 처음 오면 물 빠지는 그림 2~7번을 차례로 보여 주는 연출 (한 번만)
+// - [수정] 홀의 물 타일(water_0)을 전부 원초의 물 그림으로 바꿔 그림 (웅덩이 크기에 맞춰 칸마다 잘라 붙임)
+// - [수정] 소베크를 끝내고 홀에 처음 오면: 큐브 끼우기 연출이 끝난 뒤 물이 소용돌이치며 빠짐 (그림 2~8번)
+//   -> 물 충돌이 없어지고 가운데 계단이 드러남 -> 계단에 닿으면 아누비스의 신전으로
 // 그림: Resources/HallArt (원본 Assets/image/Hall/World)
 // 씬에 안 놓아도 중앙 홀 씬이 열리면 자동으로 생김
 public class HallPedestalArt : MonoBehaviour
@@ -19,14 +22,23 @@ public class HallPedestalArt : MonoBehaviour
     private static readonly string[] Codes = { "RA", "BA", "TH", "HO", "SO", "AN" };
     private static readonly string[] HiddenItems = { "ITEM_RA_EMBER", "ITEM_BASTET_VESSEL", "ITEM_THOTH_TABLET", "ITEM_HORUS_BLESSING", "ITEM_SOBEK_TOOTH", "" };
     private const int WaterIndex = 5; // 아누비스 자리 = 원초의 물
+    private const int TilePixels = 32; // 홀 타일 1칸 = 32px
     private const string DrainSeenFlag = "F_HALL_WATER_DRAINED"; // 물 빠지는 연출을 봤는지
 
-    [Header("물 빠지는 연출")]
-    [Tooltip("그림 한 장(2~7번)을 보여 주는 시간 (초)")]
-    [Range(0.1f, 1f)] [SerializeField] private float drainFrameSeconds = 0.4f;
-    [Tooltip("홀 도착 연출이 시작될 때까지 기다리는 시간 (초)")]
-    [Range(0f, 5f)] [SerializeField] private float drainDelay = 1.5f;
-    private SpriteRenderer water;
+    [Header("물 빠지는 연출, 계단")]
+    [Tooltip("그림 한 장(2~8번)을 보여 주는 시간 (초)")]
+    [Range(0.1f, 1f)] [SerializeField] private float drainFrameSeconds = 0.45f;
+    [Tooltip("계단에 이 거리(유닛)만큼 다가가면 아누비스의 신전으로")]
+    [Range(0.3f, 2f)] [SerializeField] private float stairsEnterDistance = 0.8f;
+    [TextArea(1, 2)] [SerializeField] private string stairsMessage = "물이 빠진 계단을 따라 심판의 신전으로 내려간다...";
+
+    // 물 칸 (그림 조각을 바꿔 끼움)
+    private readonly List<SpriteRenderer> waterCells = new List<SpriteRenderer>();
+    private readonly List<Vector2Int> waterArt = new List<Vector2Int>(); // 칸마다 그림의 (열, 행)
+    private readonly List<KeyValuePair<Tilemap, Vector3Int>> waterTiles = new List<KeyValuePair<Tilemap, Vector3Int>>();
+    private readonly Dictionary<int, Sprite> pieces = new Dictionary<int, Sprite>();
+    private Vector3 poolCenter;
+    private bool stairsOpen, leaving;
 
     [Header("크기, 위치 (유닛)")]
     [SerializeField] private float slateHeight = 1.0f;     // 받침 가운데에서 석판 가운데까지
@@ -88,11 +100,11 @@ public class HallPedestalArt : MonoBehaviour
 
             Vector3 at = motif.transform.position;
             motif.enabled = false; // AI 문양 숨김
-            if (i == WaterIndex) MakeWater(at);
-            else MakePedestal(i, at);
+            if (i != WaterIndex) MakePedestal(i, at); // 가운데(아누비스) 자리는 물 웅덩이 -> 문양만 숨김
             made++;
         }
-        Debug.Log($"[HallPedestalArt] 받침, 물 {made}곳 적용");
+        int water = ConvertWaterTiles();
+        Debug.Log($"[HallPedestalArt] 받침 {made}곳, 물 타일 {water}칸 적용");
     }
 
     private void MakePedestal(int i, Vector3 at)
@@ -125,40 +137,122 @@ public class HallPedestalArt : MonoBehaviour
         RaGlowFx.PointLight(slate.transform, Vector3.zero, glowColor, glowRadius, glowIntensity);
     }
 
-    private void MakeWater(Vector3 at)
+    // [수정] 홀 물 타일을 원초의 물 그림으로: 옛 타일은 투명하게(충돌은 물이 빠질 때까지 남음), 같은 칸에 그림 조각을 깔아 줌
+    //  그림(192x128 = 6x4칸)을 웅덩이 가운데에 맞춰 칸 좌표로 잘라 붙임 -> 위아래 남는 줄은 가장자리 줄을 이어 씀
+    private int ConvertWaterTiles()
     {
-        // 소베크를 끝내면 각성으로 물이 빠져 계단이 드러남 (마지막 그림)
-        bool drained = IsCleared("소베크");
+        var cells = new Dictionary<Vector3Int, Vector3>();
+        var renderers = new Dictionary<Vector3Int, TilemapRenderer>();
+        foreach (Tilemap tm in FindObjectsByType<Tilemap>(FindObjectsSortMode.None))
+        {
+            TilemapRenderer tr = tm.GetComponent<TilemapRenderer>();
+            foreach (Vector3Int c in tm.cellBounds.allPositionsWithin)
+            {
+                TileBase tile = tm.GetTile(c);
+                if (tile == null || !tile.name.StartsWith("water", StringComparison.OrdinalIgnoreCase)) continue;
+                tm.SetTileFlags(c, TileFlags.None);
+                tm.SetColor(c, new Color(1f, 1f, 1f, 0f)); // 옛 물 타일 숨김
+                waterTiles.Add(new KeyValuePair<Tilemap, Vector3Int>(tm, c));
+                if (!cells.ContainsKey(c)) cells[c] = tm.GetCellCenterWorld(c);
+                if (tr != null && (!renderers.ContainsKey(c) || tr.sortingOrder > renderers[c].sortingOrder)) renderers[c] = tr; // 위에 그려지는 쪽에 맞춤
+            }
+        }
+        if (cells.Count == 0) return 0;
+
+        // 웅덩이 범위
+        int minX = int.MaxValue, maxX = int.MinValue, minY = int.MaxValue, maxY = int.MinValue;
+        Vector3 sum = Vector3.zero;
+        foreach (var kv in cells)
+        {
+            minX = Mathf.Min(minX, kv.Key.x); maxX = Mathf.Max(maxX, kv.Key.x);
+            minY = Mathf.Min(minY, kv.Key.y); maxY = Mathf.Max(maxY, kv.Key.y);
+            sum += kv.Value;
+        }
+        poolCenter = sum / cells.Count;
+        Sprite first = Load("Water_1");
+        if (first == null) return 0;
+        int cols = Mathf.Max(1, Mathf.RoundToInt(first.textureRect.width / TilePixels));
+        int rows = Mathf.Max(1, Mathf.RoundToInt(first.textureRect.height / TilePixels));
+        int offX = (maxX - minX + 1 - cols) / 2, offY = (maxY - minY + 1 - rows) / 2;
+
+        foreach (var kv in cells)
+        {
+            int col = Mathf.Clamp(kv.Key.x - minX - offX, 0, cols - 1);
+            int row = Mathf.Clamp(kv.Key.y - minY - offY, 0, rows - 1);
+            var go = new GameObject($"Floor_Water_{kv.Key.x}_{kv.Key.y}");
+            go.transform.SetParent(transform, false);
+            go.transform.position = kv.Value;
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            if (renderers.TryGetValue(kv.Key, out TilemapRenderer tr)) { sr.sortingLayerID = tr.sortingLayerID; sr.sortingOrder = tr.sortingOrder + 1; }
+            waterCells.Add(sr);
+            waterArt.Add(new Vector2Int(col, row));
+        }
+
+        bool sobekDone = IsCleared("소베크");
         bool seen = HasFlag(DrainSeenFlag);
-        water = MakeSprite("Floor_PrimordialWater", at, Load(drained && seen ? "Water_8" : "Water_1"), 0);
-        water.sortingLayerName = "Ground";
-        water.sortingOrder = 2; // 바닥 타일 위
-        if (drained && !seen) StartCoroutine(DrainRoutine()); // [추가] 처음 한 번 물 빠지는 연출
+        if (sobekDone && seen) { ShowWaterFrame(8); OpenStairs(); }
+        else ShowWaterFrame(1);
+        if (sobekDone && !seen) StartCoroutine(DrainRoutine());
+        return cells.Count;
     }
 
-    // [추가] 물이 소용돌이치며 빠지고 아누비스로 가는 계단이 드러남 (그림 1 -> 8)
+    // 물 그림 n번(1~8)으로 모든 칸을 바꿈 (조각은 한 번 만들면 다시 씀)
+    private void ShowWaterFrame(int n)
+    {
+        Sprite frame = Load("Water_" + n);
+        if (frame == null) return;
+        Rect r = frame.textureRect;
+        for (int i = 0; i < waterCells.Count; i++)
+        {
+            Vector2Int a = waterArt[i];
+            int key = n * 1000 + a.y * 100 + a.x;
+            if (!pieces.TryGetValue(key, out Sprite piece))
+            {
+                piece = Sprite.Create(frame.texture, new Rect(r.x + a.x * TilePixels, r.y + a.y * TilePixels, TilePixels, TilePixels), new Vector2(0.5f, 0.5f), TilePixels);
+                piece.name = $"HallWater_{n}_{a.x}_{a.y}";
+                pieces[key] = piece;
+            }
+            waterCells[i].sprite = piece;
+        }
+    }
+
+    // [추가] 소베크를 끝낸 뒤 첫 방문: 큐브 끼우기 등 홀 도착 연출이 끝나면 물이 빠짐 (한 번만)
     private IEnumerator DrainRoutine()
     {
-        yield return new WaitForSeconds(drainDelay);
+        yield return new WaitForSeconds(1.5f);
         float waited = 0f;
-        while (Cine.Running && waited < 60f) { waited += Time.unscaledDeltaTime; yield return null; } // 홀 도착 연출이 끝날 때까지
-        if (water == null) yield break;
+        while (Cine.Running && waited < 90f) { waited += Time.unscaledDeltaTime; yield return null; }
+        yield return new WaitForSeconds(0.3f);
+        while (Cine.Running) yield return null;
 
         Cine.Begin(true);
-        CineCamera.Focus(water.transform.position);
+        CineCamera.Focus(poolCenter);
         GameAudio.Play("sfx_rumble", 0.9f);
-        CineCamera.Shake(drainFrameSeconds * 7f, 0.06f);
-        yield return Cine.Wait(0.5f);
-        for (int i = 2; i <= 8; i++)
+        CineCamera.Shake(drainFrameSeconds * 8f, 0.06f);
+        yield return Cine.Wait(0.6f);
+        for (int n = 2; n <= 8; n++)
         {
-            water.sprite = Load("Water_" + i);
+            ShowWaterFrame(n);
             yield return Cine.Wait(drainFrameSeconds);
         }
+        OpenStairs();
         SetFlagOnce(DrainSeenFlag);
-        Debug.Log("[HallPedestalArt] 원초의 물이 빠짐 -> 계단");
-        yield return Cine.Say("나", "가운데 물이 소용돌이치며 빠졌어... 아래로 내려가는 계단이 드러났다!");
+        Debug.Log("[HallPedestalArt] 원초의 물이 빠짐 -> 가운데 계단 열림");
+        yield return Cine.Say("나", "가운데 물이 소용돌이치며 빠졌어... 아래로 내려가는 계단이 드러났다!", "저 계단이 아누비스의 신전으로 이어지는 길이야.");
         Cine.End();
     }
+
+    // 물 충돌 없애기 (충돌이 있는 타일맵의 물 칸만 지움) + 계단 입장 켜기
+    private void OpenStairs()
+    {
+        foreach (var kv in waterTiles)
+        {
+            if (kv.Key != null && kv.Key.GetComponent<TilemapCollider2D>() != null) kv.Key.SetTile(kv.Value, null);
+        }
+        stairsOpen = true;
+    }
+
+    private static int Mod(int a, int m) => ((a % m) + m) % m;
 
     private SpriteRenderer MakeSprite(string objName, Vector3 at, Sprite sprite, int order)
     {
@@ -175,6 +269,7 @@ public class HallPedestalArt : MonoBehaviour
     // ================= 애니메이션 (할당 없음) =================
     private void Update()
     {
+        if (stairsOpen && !leaving) CheckStairs();
         if (sparkleFrames == null) return;
         int f = (int)(Time.time * sparkleFps) % sparkleFrames.Length;
         bool b = Mathf.FloorToInt(Time.time / Mathf.Max(0.1f, goldBlinkSeconds)) % 2 == 1;
@@ -183,6 +278,23 @@ public class HallPedestalArt : MonoBehaviour
             if (sparkles[i] != null) sparkles[i].sprite = sparkleFrames[f];
             if (goldSlates[i] != null) goldSlates[i].sprite = b && goldB[i] != null ? goldB[i] : goldA[i];
         }
+    }
+
+    // 계단 가운데에 닿으면 아누비스의 신전으로 (팀 공용 어두워짐 + 글)
+    private void CheckStairs()
+    {
+        if (Cine.Running || DialogueBox.IsOpen || ItemPopup.IsShowing) return;
+        Transform player = CineActor.Player();
+        if (player == null) return;
+        Vector2 d = (Vector2)(player.position - poolCenter);
+        if (d.sqrMagnitude > stairsEnterDistance * stairsEnterDistance) return;
+        if (!Application.CanStreamedLevelBeLoaded(SobekIds.AnubisScene))
+        {
+            Debug.LogWarning($"[HallPedestalArt] '{SobekIds.AnubisScene}' 씬이 Scene List에 없음");
+            return;
+        }
+        leaving = true;
+        AnubisSceneFader.Begin(SobekIds.AnubisScene, stairsMessage, BastetMuralViewer.FindKoreanFont(), 0.8f, 0.6f, 0.8f);
     }
 
     // ================= 진행 확인 =================

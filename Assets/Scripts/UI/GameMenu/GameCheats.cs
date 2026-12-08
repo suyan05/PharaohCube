@@ -187,12 +187,22 @@ public static class GameCheats
             for (int i = 0; i < 3; i++) SetFlag("F_SOBEK_MAIN_STAGE_" + i);
             SetFlag(SobekIds.FlagMainDone);
             SetFlag(SobekIds.FlagTabletReady);
-            Grant(SobekIds.Plate);
-            CheatRunner.Toast("[치트] 소베크 메인 퍼즐 완료 + 악어 형판 -> 신전의 물이 빠진다");
-            ReloadScene(); // 허브가 메인 클리어 상태로 다시 열리며 물 빠짐 연출
+            CheatRunner.Toast("[치트] 소베크 메인 퍼즐 완료 -> 소베크 등장 연출 -> 악어 형판");
+            CheatRunner.Get().StartCoroutine(SobekHubCheatEnding()); // [수정] 허브에서 깨도 메인 엔딩(신 등장 연출)이 나오게
             return;
         }
         CheatRunner.Toast("소베크의 방(허브 또는 메인 퍼즐)에서만 쓸 수 있습니다");
+    }
+
+    // [추가] 허브에서 치트로 메인을 깼을 때: 메인 퍼즐 씬과 같은 소베크 등장 연출 -> 형판 팝업 -> 허브 다시 열기 (물 빠짐)
+    private static IEnumerator SobekHubCheatEnding(string loadScene = null)
+    {
+        yield return GodRevealCut.Play(4, "나일의 물이 너를 받아들였다. 범람과 건기를 모두 건넌 자여, 나의 형판을 가져가라.");
+        bool closed = ItemInventory.Instance == null || ItemInventory.Instance.Has(SobekIds.Plate);
+        if (!closed) ItemPopup.Grant(SobekIds.Plate, () => closed = true);
+        while (!closed) yield return null;
+        if (string.IsNullOrEmpty(loadScene)) ReloadScene(); // 허브가 메인 클리어 상태로 다시 열리며 물 빠짐 연출
+        else SceneManager.LoadScene(loadScene);
     }
 
     // ================= 1-3) 모든 메인 퍼즐 완료 =================
@@ -324,9 +334,8 @@ public static class GameCheats
                 // S1~S4: 허브로 가서 물 빠짐 연출
                 foreach (string f in SobekIds.AmuletClearFlags) SetFlag(f);
                 foreach (string f in RoomFlags(Room.Sobek)) SetFlag(f);
-                Grant(SobekIds.Plate);
-                CheatRunner.Toast("[치트] 소베크 메인 완료 -> 소베크 신전(허브)");
-                SceneManager.LoadScene(SobekIds.HubScene);
+                CheatRunner.Toast("[치트] 소베크 메인 완료 -> 소베크 등장 연출 -> 소베크 신전(허브)");
+                CheatRunner.Get().StartCoroutine(SobekHubCheatEnding(SobekIds.HubScene)); // [수정] 신 등장 연출 후 허브로
                 return true;
             }
             case Room.Anubis:

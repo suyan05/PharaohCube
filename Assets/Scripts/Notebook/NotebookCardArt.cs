@@ -29,15 +29,18 @@ public static class NotebookCardArt
         // [추가] 소베크 카드 7장 (Tools/SobekArt/sobek_cards.py)
         { "ACH_SOB_S1", "SOBEK_WHIRL_AMULET" }, { "ACH_SOB_S2", "SOBEK_CROC_AMULET" },
         { "ACH_SOB_S3", "SOBEK_FLOOD_AMULET" }, { "ACH_SOB_S4", "SOBEK_MIRROR_AMULET" },
-        { "ACH_SOB_MURAL", "SOBEK_MURALS" }, { "ACH_SOB_VAULT", "SOBEK_CROC_MUMMY" }, { "ACH_SOB_TOOTH", "SOBEK_TOOTH" }
+        { "ACH_SOB_MURAL", "SOBEK_MURALS" }, { "ACH_SOB_VAULT", "SOBEK_CROC_MUMMY" }, { "ACH_SOB_TOOTH", "SOBEK_TOOTH" },
+        // [추가] 벽화 카드 5장도 미리 잘라 둔 그림 파일로 (실행 중 자르기가 실패하면 아래 Murals로 다시 시도)
+        { "ACH_RA_VAULT", "RA_VAULT_MURAL" }, { "ACH_THO_FRESCO", "THOTH_FRESCO" }, { "ACH_THO_BOOK", "THOTH_TABLET_MURAL" },
+        { "ACH_HOR_MURAL", "HORUS_FOUR_MURAL" }, { "ACH_HOR_NEST", "HORUS_NEST_MURAL" }
     };
 
     // [추가] 카드 그림이 따로 없던 업적 5장 -> 게임 안의 벽화 그림을 정사각형으로 잘라서 씀 (Resources 경로, 가로 중심 0~1)
     private static readonly Dictionary<string, (string path, float focusX)> Murals = new Dictionary<string, (string, float)>
     {
-        { "ACH_RA_VAULT", ("Horus/Mural/MU_VaultRa_bg", 0.5f) },     // 열두 문의 벽화 (라의 숨은 방)
-        { "ACH_THO_FRESCO", ("Thoth/Fresco/ThFA_full", 0.5f) },      // 채색 벽화 조각 (글자를 만든 토트)
-        { "ACH_THO_BOOK", ("Horus/Mural/MU_VaultTh_bg", 0.5f) },     // 토트의 석판 (토트의 책)
+        { "ACH_RA_VAULT", ("Horus/Mural/MU_VaultRa_bg", 0.42f) },     // 열두 문의 벽화 (라의 숨은 방)
+        { "ACH_THO_FRESCO", ("Thoth/Fresco/ThFA_full", 0.33f) },      // 채색 벽화 조각 (글자를 만든 토트)
+        { "ACH_THO_BOOK", ("Horus/Mural/MU_VaultTh_bg", 0.25f) },     // 토트의 석판 (토트의 책)
         { "ACH_HOR_MURAL", ("Horus/Mural/MU_Wall4_bg", 0.5f) },      // 채색 벽화 네 폭 (왕관을 쓴 매)
         { "ACH_HOR_NEST", ("Horus/Mural/MU_VaultHo_bg", 0.5f) }      // 푸른 매 깃털 (매의 둥지)
     };
@@ -46,8 +49,9 @@ public static class NotebookCardArt
     {
         if (string.IsNullOrEmpty(achievementId)) return null;
         if (cache.TryGetValue(achievementId, out Sprite s)) return s;
-        if (Murals.TryGetValue(achievementId, out var mural)) return Cached(achievementId, MuralCrop(mural.path, mural.focusX));
-        if (!Files.TryGetValue(achievementId, out string file)) return null;
+        // [수정] 그림 파일을 먼저 찾고, 없을 때만 벽화를 잘라 씀
+        if (!Files.TryGetValue(achievementId, out string file))
+            return Murals.TryGetValue(achievementId, out var only) ? Cached(achievementId, MuralCrop(only.path, only.focusX)) : null;
         try
         {
             // [수정] 임포트 설정(Sprite 한 장 / Multiple 조각 / Default)에 상관없이 찾도록 세 가지 방법으로 시도
@@ -62,6 +66,7 @@ public static class NotebookCardArt
                 Texture2D tex = Resources.Load<Texture2D>(Folder + file);
                 if (tex != null) s = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
             }
+            if (s == null && Murals.TryGetValue(achievementId, out var mural)) s = MuralCrop(mural.path, mural.focusX); // [추가] 예비
             if (s == null) Debug.LogWarning($"[수첩 카드] 그림 없음: Resources/{Folder}{file} ({achievementId})");
         }
         catch (Exception e)

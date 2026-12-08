@@ -179,6 +179,15 @@ public class BastetEnding : MonoBehaviour
             yield break;
         }
 
+        // [수정] 소베크(5번째 칸): 큐브는 중앙 홀에서만 끼움 -> 여기서는 큐브 연출 없이 허브로 (허브 남쪽 출구 -> 중앙 홀)
+        if (bastetSlot == 4)
+        {
+            if (GameManager.Instance != null) GameManager.Instance.SetFlag(endingDoneFlag);
+            Debug.Log("[BastetEnding] 소베크 형판 획득 -> 허브 (큐브는 중앙 홀에서)", this);
+            GoNext();
+            yield break;
+        }
+
         // 3) 중앙 홀 복귀 + 큐브 공개
         hall.alpha = 1f;
         hallStatus.text = "중앙 홀로 돌아왔다. 큐브가 형판을 기다린다.";
