@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 // - 그 신전을 끝냈으면: 받침에 금빛이 들어오고 그 위에 동물 석판 + 빛줄기 + 반짝임
 //   숨은 방 보물까지 찾았으면 금테 석판 (금테 / 눈 반짝임을 번갈아)
 // - 가운데 아누비스 문양 자리는 원초의 물 (소베크를 끝냈으면 물이 빠지고 계단)
+//   [추가] 소베크를 끝낸 뒤 홀에 처음 오면 물 빠지는 그림 2~7번을 차례로 보여 주는 연출 (한 번만)
 // 그림: Resources/HallArt (원본 Assets/image/Hall/World)
 // 씬에 안 놓아도 중앙 홀 씬이 열리면 자동으로 생김
 public class HallPedestalArt : MonoBehaviour
@@ -18,6 +19,14 @@ public class HallPedestalArt : MonoBehaviour
     private static readonly string[] Codes = { "RA", "BA", "TH", "HO", "SO", "AN" };
     private static readonly string[] HiddenItems = { "ITEM_RA_EMBER", "ITEM_BASTET_VESSEL", "ITEM_THOTH_TABLET", "ITEM_HORUS_BLESSING", "ITEM_SOBEK_TOOTH", "" };
     private const int WaterIndex = 5; // 아누비스 자리 = 원초의 물
+    private const string DrainSeenFlag = "F_HALL_WATER_DRAINED"; // 물 빠지는 연출을 봤는지
+
+    [Header("물 빠지는 연출")]
+    [Tooltip("그림 한 장(2~7번)을 보여 주는 시간 (초)")]
+    [Range(0.1f, 1f)] [SerializeField] private float drainFrameSeconds = 0.4f;
+    [Tooltip("홀 도착 연출이 시작될 때까지 기다리는 시간 (초)")]
+    [Range(0f, 5f)] [SerializeField] private float drainDelay = 1.5f;
+    private SpriteRenderer water;
 
     [Header("크기, 위치 (유닛)")]
     [SerializeField] private float slateHeight = 1.0f;     // 받침 가운데에서 석판 가운데까지
@@ -120,9 +129,35 @@ public class HallPedestalArt : MonoBehaviour
     {
         // 소베크를 끝내면 각성으로 물이 빠져 계단이 드러남 (마지막 그림)
         bool drained = IsCleared("소베크");
-        SpriteRenderer water = MakeSprite("Floor_PrimordialWater", at, Load(drained ? "Water_8" : "Water_1"), 0);
+        bool seen = HasFlag(DrainSeenFlag);
+        water = MakeSprite("Floor_PrimordialWater", at, Load(drained && seen ? "Water_8" : "Water_1"), 0);
         water.sortingLayerName = "Ground";
         water.sortingOrder = 2; // 바닥 타일 위
+        if (drained && !seen) StartCoroutine(DrainRoutine()); // [추가] 처음 한 번 물 빠지는 연출
+    }
+
+    // [추가] 물이 소용돌이치며 빠지고 아누비스로 가는 계단이 드러남 (그림 1 -> 8)
+    private IEnumerator DrainRoutine()
+    {
+        yield return new WaitForSeconds(drainDelay);
+        float waited = 0f;
+        while (Cine.Running && waited < 60f) { waited += Time.unscaledDeltaTime; yield return null; } // 홀 도착 연출이 끝날 때까지
+        if (water == null) yield break;
+
+        Cine.Begin(true);
+        CineCamera.Focus(water.transform.position);
+        GameAudio.Play("sfx_rumble", 0.9f);
+        CineCamera.Shake(drainFrameSeconds * 7f, 0.06f);
+        yield return Cine.Wait(0.5f);
+        for (int i = 2; i <= 8; i++)
+        {
+            water.sprite = Load("Water_" + i);
+            yield return Cine.Wait(drainFrameSeconds);
+        }
+        SetFlagOnce(DrainSeenFlag);
+        Debug.Log("[HallPedestalArt] 원초의 물이 빠짐 -> 계단");
+        yield return Cine.Say("나", "가운데 물이 소용돌이치며 빠졌어... 아래로 내려가는 계단이 드러났다!");
+        Cine.End();
     }
 
     private SpriteRenderer MakeSprite(string objName, Vector3 at, Sprite sprite, int order)
@@ -159,6 +194,16 @@ public class HallPedestalArt : MonoBehaviour
             if (r != null && r.god == god && !string.IsNullOrEmpty(r.clearFlag) && GameManager.Instance.HasFlag(r.clearFlag)) return true;
         }
         return false;
+    }
+
+    private static bool HasFlag(string flag)
+    {
+        return !string.IsNullOrEmpty(flag) && GameManager.Instance != null && GameManager.Instance.HasFlag(flag);
+    }
+
+    private static void SetFlagOnce(string flag)
+    {
+        if (GameManager.Instance != null && !GameManager.Instance.HasFlag(flag)) GameManager.Instance.SetFlag(flag);
     }
 
     private static bool HasItem(string id)

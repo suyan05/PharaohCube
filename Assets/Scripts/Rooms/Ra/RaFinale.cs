@@ -107,9 +107,8 @@ public class RaFinale : MonoBehaviour
         yield return cut.Open();
         yield return Cine.Say(lines.appear);
         yield return Cine.Say(lines.gift);
-        GrantPlate(); // 큐브 칸이 채워지기 전에 넣어서 (형판 n / 6) 개수에 바로 반영
-        yield return cut.ShowCube(lines.cubeCaption);
-        yield return cut.HideCube();
+        GrantPlate(); // 형판 지급 (북쪽 문, 업적, 목표가 이 플래그를 봄)
+        // [수정] 큐브 끼우기는 중앙 홀(HallCubeInsert)에서 한 번만 -> 신전 안 큐브 연출 제거 (두 번 끼우던 문제)
         yield return Cine.Say(lines.farewell);
     }
 

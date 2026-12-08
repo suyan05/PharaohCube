@@ -69,6 +69,28 @@ public class HallCubeInsert : MonoBehaviour
         IsPlaying = false;
     }
 
+    // [추가] 중앙 홀 밖(아누비스 마지막 형판)에서 같은 큐브 끼우기 화면을 띄움
+    // - 그림: Resources/RaFinaleArt (큐브 + 여섯 면), 글꼴: 넘겨받은 것 -> 없으면 한글 글꼴 자동
+    // - 마지막 면이라 나머지 다섯 칸은 채워진 채로 보여 줌
+    public static IEnumerator PlayRemote(int slot, TMP_FontAsset f)
+    {
+        var go = new GameObject("CubeInsertRemote");
+        HallCubeInsert ci = go.AddComponent<HallCubeInsert>();
+        RaFinaleArt art = RaFinaleArt.Main;
+        if (art != null)
+        {
+            ci.cubeSprite = art.cubeSprite;
+            ci.faceSprites = new Sprite[GodNames.Length];
+            for (int i = 0; i < GodNames.Length; i++) ci.faceSprites[i] = art.Face(i);
+        }
+        else Debug.LogWarning("[HallCubeInsert] Resources/RaFinaleArt 없음 -> 큐브 그림 없이 진행");
+        ci.font = f != null ? f : BastetMuralViewer.FindKoreanFont();
+        var filled = new bool[GodNames.Length];
+        for (int i = 0; i < filled.Length; i++) filled[i] = i != slot;
+        yield return ci.Play(slot, filled);
+        Destroy(go);
+    }
+
     // ================= 연출 =================
     // 형판이 화면 아래 가운데에서 큐브 칸으로 날아가 박힘
     private IEnumerator FlyToSlot(int slot)

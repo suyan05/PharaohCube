@@ -144,6 +144,9 @@ public class AnubisTrialDirector : MonoBehaviour
             ItemPopup.Grant(plateItemId, () => closed = true);
             while (!closed) yield return null;
         }
+        // [추가] 마지막 형판은 중앙 홀로 돌아가지 않고 이 자리에서 큐브에 끼움 (여섯 면 완성)
+        yield return new WaitForSecondsRealtime(0.4f);
+        yield return HallCubeInsert.PlayRemote(5, art != null ? art.font : null);
         // [추가] 마지막 신전 -> 처음 시작한 발굴 현장으로 돌아가 게임 끝 (GameEpilogue)
         yield return new WaitForSecondsRealtime(0.8f);
         GameEpilogue.Begin(art != null ? art.font : null);
