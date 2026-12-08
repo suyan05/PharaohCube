@@ -51,6 +51,12 @@ public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] �
     [SerializeField] private int[] walkPattern = { 0, 1, 0, 2 };
     [Range(2f, 16f)] [SerializeField] private float walkFps = 8f;
 
+    [Header("[추가] 블록 뒤로 가려질 때 실루엣")]
+    [Tooltip("캐릭터가 블록 뒤에 가려지면 가려진 부분만 금빛 실루엣으로 보여 줌 (셰이더: Resources/Sobek/SobekSilhouette)")]
+    [SerializeField] private bool showSilhouette = true;
+    [SerializeField] private Color silhouetteColor = new Color(1f, 0.85f, 0.4f, 0.65f);
+    private SpriteRenderer silhouette;
+
     [Header("[추가] 그림 (비우면 Resources/Sobek/Illusion/ 에서 자동으로)")]
     [Tooltip("블록 무늬 그림 (32x32 칸 8개: 돌 윗면/옆면, 통나무 윗면/옆면, 악어 윗면/옆면, 발판)")]
     [SerializeField] private Texture2D blockAtlas;
@@ -317,6 +323,7 @@ public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] �
             float h = avatar.sprite.bounds.size.y;
             if (h > 0.001f) avatar.transform.localScale = Vector3.one * (avatarHeight / h);
         }
+        CreateSilhouette(); // [추가]
         if (goalProp != null && goalProp.sprite != null)
         {
             float h = goalProp.sprite.bounds.size.y;
@@ -431,6 +438,8 @@ public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] �
             avatar.transform.rotation = camT.rotation;
             // 그림의 발(아래 끝)이 칸 위에 오게 + 카메라 쪽으로 조금 당겨서 자기 발판에 묻히지 않게
             avatar.transform.position = avatarPos + camT.up * FootOffset(avatar) + toCam * 0.35f;
+            if (silhouette != null && silhouette.sprite != avatar.sprite) silhouette.sprite = avatar.sprite; // [추가] 걷기 프레임 따라가기
+            if (silhouette != null) silhouette.flipX = avatar.flipX;
         }
         if (goalProp != null)
         {
@@ -467,6 +476,30 @@ public class SobekIllusionBoard : MonoBehaviour, IAnimalHintSource // [수정] �
         else walkClock = 0f;
         Sprite s = frames[Mathf.Clamp(idx, 0, frames.Length - 1)];
         if (s != null && avatar.sprite != s) avatar.sprite = s;
+    }
+
+    // [추가] 블록 뒤(깊이가 더 먼 곳)에서만 그려지는 실루엣 (ZTest Greater)
+    private void CreateSilhouette()
+    {
+        if (!showSilhouette || avatar == null || silhouette != null) return;
+        Shader sh = Resources.Load<Shader>("Sobek/SobekSilhouette");
+        if (sh == null)
+        {
+            Debug.LogWarning("[SobekIllusionBoard] 실루엣 셰이더가 없음: Resources/Sobek/SobekSilhouette", this);
+            return;
+        }
+        var go = new GameObject("AvatarSilhouette");
+        go.transform.SetParent(avatar.transform, false);
+        // 카메라 쪽으로 조금 당김 -> 자기 발판과 살짝 겹친 정도로는 실루엣이 안 뜸
+        float s = Mathf.Max(0.01f, avatar.transform.localScale.z);
+        go.transform.localPosition = new Vector3(0f, 0f, -0.25f / s);
+        silhouette = go.AddComponent<SpriteRenderer>();
+        var mat = new Material(sh);
+        mat.SetColor("_Color", silhouetteColor);
+        silhouette.sharedMaterial = mat;
+        silhouette.sortingLayerID = avatar.sortingLayerID;
+        silhouette.sortingOrder = avatar.sortingOrder + 1;
+        silhouette.sprite = avatar.sprite;
     }
 
     // 피벗이 가운데든 아래든 그림 아래 끝이 발판에 닿도록 올릴 거리
