@@ -25,11 +25,23 @@ using UnityEngine.UI;
 // - [추가] 신 공개 컷 보기: 지금 방 신의 공개 컷 (라 엔딩 모양: 일러스트 + 신 이름 + 대사창). 신이 없는 방이면 여섯 신 차례로
 // - [추가] 게임 클리어 엔딩: 발굴 현장 에필로그 -> 끝 -> 타이틀 (GameEpilogue)
 // - [추가] 클리어 실패 엔딩: 아누비스 심판 실패 (암무트 1인칭 삼킴 -> 신전 삼킴 -> 미라). 다른 방이면 아누비스 방을 불러와서
-// 빌드에서 끄려면 AllowInBuild = false (에디터에서는 항상 켜짐)
+// [수정] 치트 다시 켬 (AllowInBuild = true): 단축키(F5, F6, F12, T 등)와 설정 창의 치트키 버튼이 항상 동작
+// - 개발자 키 조합(DevCheatKey: K A N G 입력 후 Shift + Backspace)으로도 치트키 창을 열고 닫을 수 있음
+// - 치트를 모두 끄려면 AllowInBuild = false (그때는 개발자 키 조합으로만 켜짐)
 public static class GameCheats
 {
     public const bool AllowInBuild = true;
-    public static bool Enabled => Application.isEditor || Debug.isDebugBuild || AllowInBuild;
+
+    // 개발자 키 조합으로 켬 (게임을 다시 켜면 다시 꺼짐)
+    public static bool DevUnlocked { get; private set; }
+    public static bool Enabled => AllowInBuild || DevUnlocked;
+
+    public static void UnlockDev()
+    {
+        if (DevUnlocked) return;
+        DevUnlocked = true;
+        Debug.Log("[GameCheats] 개발자 치트 켜짐 (이번 실행 동안)");
+    }
 
     public const float SpeedStep = 5f;
     public static float SpeedBonus { get; private set; }

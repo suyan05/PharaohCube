@@ -42,7 +42,8 @@ public class ItemInventory : MonoBehaviour
     private void Update()
     {
         // 기획서 2.1 개발자 치트: F5 = 아이템 전량 지급 (리허설용)
-        if (Input.GetKeyDown(KeyCode.F5))
+        // [수정] 최종 빌드: 개발자 키 조합으로 치트를 켰을 때만
+        if (GameCheats.Enabled && Input.GetKeyDown(KeyCode.F5))
         {
             GrantAll();
         }

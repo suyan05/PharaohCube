@@ -24,7 +24,7 @@ using UnityEngine.UI;
 // - 중앙 홀 -> 바스테트, 아누비스도 튜토리얼 방 없이 바로 실전 방 (HallRoute 기본값)
 public class DemoCheat : MonoBehaviour
 {
-    public static bool AllowInBuild = true;
+    public static bool AllowInBuild = false; // [수정] T 키는 GameCheats.Enabled(개발자 키 조합)일 때만. 순서 고정은 항상 동작
 
     private const KeyCode CheatKey = KeyCode.T;
     private const float Cooldown = 1.5f;
@@ -68,7 +68,7 @@ public class DemoCheat : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Create()
     {
-        if (!Application.isEditor && !AllowInBuild) return;
+        // [수정] 순서 고정(바스테트 다음 씬)은 치트가 아니라 항상 필요 -> 항상 만들고 T 키만 막음
         if (instance != null) return;
         var go = new GameObject("DemoCheat");
         DontDestroyOnLoad(go);
@@ -90,6 +90,7 @@ public class DemoCheat : MonoBehaviour
     private void Update()
     {
         UpdateToast();
+        if (!GameCheats.Enabled && !AllowInBuild) return; // [추가] 치트 T 키
         if (!Input.GetKeyDown(CheatKey)) return;
 
         try

@@ -100,7 +100,9 @@ public class SettingsWindow : MonoBehaviour
         h.childForceExpandWidth = false; h.childForceExpandHeight = true;
         h.padding = new RectOffset(0, 0, 14, 0);
         // [수정] 게임 중이면 치트키 버튼이 들어갈 자리만큼 버튼을 조금 줄임
-        bool cheat = PauseMenu.IsPaused && GameCheats.Enabled;
+        // [수정] 치트가 켜져 있으면(GameCheats.AllowInBuild = true) 게임 중 설정 창에 치트키 버튼 표시
+        //        AllowInBuild = false 이면 숨김 (개발자 키 조합으로 켠 경우에도 숨김, 창은 키 조합으로만)
+        bool cheat = PauseMenu.IsPaused && GameCheats.AllowInBuild;
         float bw = cheat ? 200f : 220f;
         TextMeshProUGUI hint = MenuUI.Text("Hint", bottom, "hint.back", 24f, th.disabledText, TextAlignmentOptions.Left);
         MenuUI.Size(hint, cheat ? 160f : 380f, 0f);

@@ -44,8 +44,9 @@ public class PauseMenu : MonoBehaviour
             if (IsPaused)
             {
                 // 설정 창 / 확인 창이 열려 있으면 그쪽이 Esc를 씀
-                if (!SettingsWindow.IsOpen && !ConfirmDialog.IsOpen &&
-                    SettingsWindow.ClosedFrame != Time.frameCount && ConfirmDialog.ClosedFrame != Time.frameCount)
+                if (!SettingsWindow.IsOpen && !ConfirmDialog.IsOpen && !CheatWindow.IsOpen && // [추가] 치트키 창
+                    SettingsWindow.ClosedFrame != Time.frameCount && ConfirmDialog.ClosedFrame != Time.frameCount &&
+                    CheatWindow.ClosedFrame != Time.frameCount)
                     Resume();
             }
             else if (!blocked && !blockedLastFrame) // 이번 프레임에 다른 화면이 Esc로 닫혔으면 열지 않음
@@ -59,7 +60,8 @@ public class PauseMenu : MonoBehaviour
     private static bool OtherUIOpen()
     {
         return PuzzleOverlayFocus.IsEscapeConsumed || DialogueBox.IsOpen || ItemPopup.IsShowing || Cine.Running
-               || NotebookUI.IsOpen || SettingsWindow.IsOpen || ConfirmDialog.IsOpen || MenuFader.Busy;
+               || NotebookUI.IsOpen || SettingsWindow.IsOpen || ConfirmDialog.IsOpen || MenuFader.Busy
+               || CheatWindow.IsOpen; // [추가] 개발자 키로 연 치트키 창이 Esc를 씀
     }
 
     // ================= 열기 / 닫기 =================

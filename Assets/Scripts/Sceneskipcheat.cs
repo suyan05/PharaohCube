@@ -6,8 +6,7 @@ using UnityEngine;
 // - 정식 빌드에서 끄고 싶으면 아래 AllowInBuild를 false로
 public class SceneSkipCheat : MonoBehaviour
 {
-    // 시연용이라 빌드에서도 켜둠. 최종 제출 빌드에서는 false로 바꾸기
-    private const bool AllowInBuild = true;
+    // [수정] 최종 빌드: GameCheats.Enabled(개발자 키 조합으로 켬)일 때만 F12 동작
 
     private const KeyCode SkipKey = KeyCode.F12;
 
@@ -21,7 +20,6 @@ public class SceneSkipCheat : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void CreateOnStart()
     {
-        if (!Application.isEditor && !Debug.isDebugBuild && !AllowInBuild) return;
         if (instance != null) return;
 
         var go = new GameObject("SceneSkipCheat");
@@ -31,6 +29,7 @@ public class SceneSkipCheat : MonoBehaviour
 
     private void Update()
     {
+        if (!GameCheats.Enabled) return; // [추가]
         if (!Input.GetKeyDown(SkipKey)) return;
         if (Time.unscaledTime < nextAllowedTime) return;
 

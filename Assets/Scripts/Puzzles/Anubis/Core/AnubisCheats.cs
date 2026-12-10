@@ -43,7 +43,8 @@ public class AnubisCheats : MonoBehaviour
         new[] { 8, 3, 4, 1, 5, 9, 6, 7, 2 },
     };
 
-    private bool CheatsAllowed => Debug.isDebugBuild || enableInReleaseBuild;
+    // [수정] 최종 빌드: 개발자 키 조합으로 치트를 켰을 때만 동작 (Development Build여도 꺼짐)
+    private bool CheatsAllowed => GameCheats.Enabled || (enableInReleaseBuild && GameCheats.AllowInBuild);
 
     private void Update()
     {

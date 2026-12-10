@@ -60,6 +60,10 @@ public class HallRoute
             InsertInOrder(list, d); // [수정] 토트는 바스테트 바로 뒤에 (LatestCleared가 순서를 봄)
             Debug.Log($"[HallRoute] 경로 추가: {d.god} (끝 플래그 {d.clearFlag})");
         }
+        // [수정] 버그: 씬의 Routes 칸이 비어 있으면 위의 RouteBastetToThoth가 아무것도 못 바꾸고,
+        //        방금 붙인 기본 바스테트 경로(BastetToHorus)가 그대로 남아 바스테트 -> 호루스로 토트를 건너뜀
+        //        -> 기본 경로를 모두 붙인 뒤에 한 번 더 바스테트 다음 문을 토트로 맞춤
+        if (thothReady) RouteBastetToThoth(list);
         return list.ToArray();
     }
 

@@ -10,10 +10,34 @@ using UnityEngine.UI;
 // - 서브, 메인 완료는 지금 방만 (다른 방 진행은 건드리지 않음). 모든 메인 완료, 아이템 전부 지급, 라 F10 버튼은 뺌
 // - 방을 바꾸는 치트(서브 퍼즐 완료, 소베크 메인 완료, 모든 메인 완료, 다음 스테이지, 라 밤 전환): 창·설정·일시 정지를 모두 닫고 다음 프레임에 실행
 // - 나머지: 창을 연 채로 바로 실행 (여러 개 연달아 누를 수 있음), 결과는 화면 위 알림
-// 치트 내용은 GameCheats, 끄려면 GameCheats.AllowInBuild = false
+// 치트 내용은 GameCheats
+// [추가] 최종 빌드: 개발자 키 조합(DevCheatKey)으로만 열림. 누를 때마다 열고 닫음 (Toggle)
+//        게임 중에 열면 그동안 시간을 멈추고, 닫히면 원래대로
 public class CheatWindow : MonoBehaviour
 {
     private static CheatWindow current;
+    private float restoreTimeScale = -1f; // [추가] Toggle로 열 때 멈춘 시간 (닫히면 되돌림, -1 = 건드리지 않음)
+
+    // [추가] 개발자 키 조합: 열려 있으면 닫고, 닫혀 있으면 열기
+    public static void Toggle()
+    {
+        if (current != null)
+        {
+            current.Close();
+            return;
+        }
+        if (!GameCheats.Enabled) return;
+        bool stopTime = !PauseMenu.IsPaused && Time.timeScale > 0f;
+        float prev = Time.timeScale;
+        if (stopTime) Time.timeScale = 0f;
+        Open();
+        if (current == null)
+        {
+            if (stopTime) Time.timeScale = prev;
+            return;
+        }
+        current.restoreTimeScale = stopTime ? prev : -1f;
+    }
 
     public static bool IsOpen => current != null;
     public static int ClosedFrame { get; private set; } = -1;
@@ -207,5 +231,8 @@ public class CheatWindow : MonoBehaviour
     private void OnDestroy()
     {
         if (current == this) current = null;
+        // [추가] Toggle로 열면서 멈춘 시간을 되돌림 (일시 정지 메뉴가 열려 있으면 그쪽이 관리)
+        if (restoreTimeScale >= 0f && !PauseMenu.IsPaused) Time.timeScale = restoreTimeScale;
+        restoreTimeScale = -1f;
     }
 }

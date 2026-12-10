@@ -28,7 +28,8 @@ public class RaPhaseDebug : MonoBehaviour
         "F_RA_CIRCUIT_3", "F_RA_P4_DONE", "F_RA_CIRCUIT_4", "F_RA_P5_DONE"
     };
 
-    private bool KeysAllowed => Application.isEditor || Debug.isDebugBuild || allowInBuild;
+    // [수정] 최종 빌드: 개발자 키 조합으로 치트를 켰을 때만 F9/F10 동작 (allowInBuild 칸은 같이 켜져 있어야 함)
+    private bool KeysAllowed => allowInBuild && GameCheats.Enabled;
 
     private void Update()
     {

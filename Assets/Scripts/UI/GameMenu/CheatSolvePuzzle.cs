@@ -215,7 +215,7 @@ public class CheatSolvePuzzleKey : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
     {
-        if (!GameCheats.Enabled || FindFirstObjectByType<CheatSolvePuzzleKey>() != null) return;
+        if (FindFirstObjectByType<CheatSolvePuzzleKey>() != null) return; // [수정] 항상 만들고, 키는 치트가 켜졌을 때만 동작
         var go = new GameObject("CheatSolvePuzzleKey");
         DontDestroyOnLoad(go);
         go.AddComponent<CheatSolvePuzzleKey>();
@@ -224,6 +224,7 @@ public class CheatSolvePuzzleKey : MonoBehaviour
     private void Update()
     {
         Keyboard kb = Keyboard.current;
+        if (!GameCheats.Enabled) return; // [추가] 개발자 키 조합으로 켜기 전에는 꺼짐
         if (kb == null || !kb.f6Key.wasPressedThisFrame) return;
         if (CheatWindow.IsOpen) return; // 창 안에서는 버튼으로
         CheatSolvePuzzle.SolveCurrent();
